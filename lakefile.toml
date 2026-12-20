@@ -1,0 +1,47 @@
+name = "Peixoto2017"
+version = "0.1.0"
+keywords = ["math", "network-science"]
+description = "A Lean 4 formalization of Peixoto 2017, Nonparametric Bayesian inference of the microcanonical stochastic block model"
+defaultTargets = ["Peixoto2017", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The root of the collection: the shared library of network science.
+[[require]]
+name = "NetworkScience"
+git = "https://github.com/formal-network-science/lean4-netsci"
+rev = "f30a273e667a811c7f18eae034a322fc6eee9eca"
+
+# The hub of this paper: Community detection.
+[[require]]
+name = "NetSciCommunityDetection"
+git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
+rev = "afc10457fd70413e4e20476c2db1871c46a08343"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# Every module of the project is in Peixoto2017/, but its Challenge and its Solution, which are in
+# palomar/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
+# directory, or a root whose file, does not exist.
+
+# The paper's library, in the namespace Peixoto2017: general mathematics in Peixoto2017/Basic/, the
+# results the paper cites in Peixoto2017/External/, the definitions of the Challenge in
+# Peixoto2017/Defs.lean, and the paper's sections.
+[[lean_lib]]
+name = "Peixoto2017"
+globs = ["Peixoto2017.+"]
+
+# The paper's Challenge and Solution, the modules Peixoto2017.Challenge and Peixoto2017.Solution of
+# the source directory palomar/ (Comparator: palomar/Peixoto2017/comparator.json). Declared last:
+# Lake gives a module to the last library whose patterns match it, and the glob above matches
+# these names when the paper's name is the root.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Peixoto2017.Challenge", "Peixoto2017.Solution"]
