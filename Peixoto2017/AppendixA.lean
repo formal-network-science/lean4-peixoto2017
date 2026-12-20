@@ -18,6 +18,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 
 /-! # Peixoto 2017, Appendix A: degree distributions of the uniform priors (exact parts)
 
@@ -165,25 +166,6 @@ Eq. (A2)): `P(k) = e^{-λ ∑_i k_i} / Z`, with `Z` of Eq. (A3). -/
 noncomputable def maxEntDegreeLaw (N : ℕ) (lam : ℝ) (k : Fin N → ℕ) : ℝ :=
   Real.exp (-lam * ∑ i, (k i : ℝ)) / degreePartitionFunction N lam
 
-/-- The sum over `∏_i X_i` of a product `∏_i F_i(x_i)` of nonnegative families with sums `s_i`
-is `∏_i s_i`. -/
-theorem appendixA_hasSum_pi_prod {n : ℕ} {X : Fin n → Type*} (F : ∀ i, X i → ℝ) (s : Fin n → ℝ)
-    (h0 : ∀ i x, 0 ≤ F i x) (h : ∀ i, HasSum (F i) (s i)) :
-    HasSum (fun x : (∀ i, X i) => ∏ i, F i (x i)) (∏ i, s i) := by
-  induction n with
-  | zero =>
-    simp only [Finset.univ_eq_empty, Finset.prod_empty]
-    exact hasSum_unique (fun _ : (∀ i : Fin 0, X i) => (1 : ℝ))
-  | succ n ih =>
-    have hrest := ih (fun i => F i.succ) (fun i => s i.succ) (fun i => h0 i.succ)
-      (fun i => h i.succ)
-    have hmul := (h 0).mul hrest ((h 0).summable.mul_of_nonneg hrest.summable (fun x => h0 0 x)
-      (fun x => Finset.prod_nonneg fun i _ => h0 _ _))
-    rw [← (Fin.consEquiv X).hasSum_iff, Fin.prod_univ_succ]
-    convert hmul using 1
-    funext x
-    simp [Fin.consEquiv, Fin.prod_univ_succ]
-
 /-- `e^{-λ ∑_i k_i} = ∏_i (e^{-λ})^{k_i}`. -/
 private theorem appendixA_exp_sum (lam : ℝ) {N : ℕ} (k : Fin N → ℕ) :
     Real.exp (-lam * ∑ i, (k i : ℝ)) = ∏ i, Real.exp (-lam) ^ k i := by
@@ -207,7 +189,7 @@ private theorem appendixA_hasSum_coord {N : ℕ} (i : Fin N) {p : ℝ} (hp0 : 0 
     {g : ℕ → ℝ} (hg0 : ∀ m, 0 ≤ g m) {t : ℝ} (hg : HasSum g t) :
     HasSum (fun k : Fin N → ℕ => g (k i) * ∏ j ∈ Finset.univ.erase i, p ^ k j)
       (t * ((1 - p)⁻¹) ^ (N - 1)) := by
-  have h := appendixA_hasSum_pi_prod (X := fun _ => ℕ)
+  have h := hasSum_pi_prod_of_nonneg (X := fun _ => ℕ)
     (fun j m => if j = i then g m else p ^ m) (fun j => if j = i then t else (1 - p)⁻¹)
     (fun j m => by split_ifs; exacts [hg0 m, pow_nonneg hp0 m])
     (fun j => by split_ifs; exacts [hg, hasSum_geometric_of_lt_one hp0 hp1])
@@ -253,7 +235,7 @@ theorem equationA3 {lam : ℝ} (hlam : 0 < lam) (N : ℕ) :
       (degreePartitionFunction N lam) := by
   -- the sum factorizes over the nodes into geometric series `∑_m e^{-λm} = (1 - e^{-λ})^{-1}`
   obtain ⟨hp0, hp1⟩ := appendixA_exp_neg_mem hlam
-  have h := appendixA_hasSum_pi_prod (X := fun _ : Fin N => ℕ)
+  have h := hasSum_pi_prod_of_nonneg (X := fun _ : Fin N => ℕ)
     (fun _ m => Real.exp (-lam) ^ m) (fun _ => (1 - Real.exp (-lam))⁻¹)
     (fun _ _ => by positivity) (fun _ => hasSum_geometric_of_lt_one hp0.le hp1)
   simp_rw [appendixA_exp_sum, appendixA_partition_eq]
@@ -687,7 +669,7 @@ private theorem appendixA_partial (lam : ℝ) {μ : ℝ} (hlam : 0 < lam) (hμ :
     rw [degreeCountFactor]
     field_simp
     ring
-  · have h := appendixA_hasSum_pi_prod (X := fun _ : Fin K => ℕ)
+  · have h := hasSum_pi_prod_of_nonneg (X := fun _ : Fin K => ℕ)
       (fun j m => Real.exp (-lam - μ * (j : ℕ)) ^ m) (fun j => degreeCountFactor lam μ j)
       (fun j m => by positivity) (fun j => ?_)
     · rw [← Fin.prod_univ_eq_prod_range]
@@ -735,7 +717,7 @@ theorem equationA8_marginal {lam μ : ℝ} (hlam : 0 < lam) (hμ : 0 < μ) (k m 
     (fun n => by split_ifs; exacts [div_nonneg (Real.exp_pos _).le (by linarith), le_rfl])
     (fun K hK => ?_) ?_
   · have hkK : k < K := by omega
-    have h := (appendixA_hasSum_pi_prod (X := fun _ : Fin K => ℕ)
+    have h := (hasSum_pi_prod_of_nonneg (X := fun _ : Fin K => ℕ)
       (fun j t => if (j : ℕ) = k then (if t = m then Real.exp (-lam - μ * (j : ℕ)) ^ m else 0)
         else Real.exp (-lam - μ * (j : ℕ)) ^ t)
       (fun j => if (j : ℕ) = k then Real.exp (-lam - μ * (j : ℕ)) ^ m

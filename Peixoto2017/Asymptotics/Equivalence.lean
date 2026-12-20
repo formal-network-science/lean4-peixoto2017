@@ -18,6 +18,7 @@ import IntegerPartitions.Conjugation.Basic
 import IntegerPartitions.Recurrence.Basic
 import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import Peixoto2017.Bridges
+import Peixoto2017.Model
 
 /-! # Peixoto 2017: the asymptotic claims of Sec. IV, the cost of the edge prior in Sec. V, and
 the cited asymptotics of `q(m, n)` and `p(m)` in Sec. III C
@@ -715,56 +716,29 @@ private theorem eq60_log_one_add_bounds {t : ℝ} (ht : 0 ≤ t) :
   · have h := Real.log_le_sub_one_of_pos (x := 1 + t) (by linarith)
     linarith
 
-/-- A sum over the pairs `s ≤ r` of a symmetric function: the pairs `r < s` and the diagonal. -/
-private theorem eq60_sum_Iic_eq (f : Fin B → Fin B → ℝ) (hf : ∀ r s, f r s = f s r) :
-    ∑ r, ∑ s ∈ Iic r, f r s = (∑ r, ∑ s ∈ Ioi r, f r s) + ∑ r, f r r := by
-  have h1 : ∀ r, ∑ s ∈ Iic r, f r s = ∑ s ∈ Iio r, f r s + f r r := by
-    intro r
-    rw [← Finset.insert_Iio, sum_insert (by simp), add_comm]
-  simp only [h1, sum_add_distrib]
-  congr 1
-  rw [Finset.sum_comm' (t' := univ) (s' := fun s => Ioi s)]
-  · exact sum_congr rfl fun s _ => sum_congr rfl fun r _ => hf r s
-  · intro r s
-    simp
-
 /-- The number of pairs of groups `s ≤ r` is `B(B+1)/2`. -/
 private theorem eq60_sum_Iic_one (B : ℕ) :
     ∑ r : Fin B, ∑ _s ∈ Iic r, (1 : ℝ) = (B : ℝ) * (B + 1) / 2 := by
-  simp only [sum_const, Fin.card_Iic, nsmul_eq_mul, mul_one]
-  rw [Fin.sum_univ_eq_sum_range (fun i => ((i + 1 : ℕ) : ℝ)) B]
-  induction B with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ, ih]
-    push_cast
-    ring
+  have h := Fin.sum_sum_Iic_ite (B := B) (1 : ℝ) 1
+  simp only [ite_self] at h
+  rw [h]
+  ring
 
 /-- `∑_{r ≥ s} e_rs/(1 + δ_rs) = E`: the edge counts between groups count each edge once. -/
 private theorem eq60_sum_Iic_blockEdges {A : Fin N → Fin N → ℕ} (hA : IsAdj A)
     (b : Fin N → Fin B) :
     ∑ r, ∑ s ∈ Iic r, (blockEdges A b r s : ℝ) / (if r = s then 2 else 1) =
       (numEdges A : ℝ) := by
-  have hsym : ∀ r s, blockEdges A b r s = blockEdges A b s r := fun r s => by
-    rw [blockEdges_eq_ofAdj hA, blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.blockEdges_comm _ _ _ _
-  rw [eq60_sum_Iic_eq _ (fun r s => by rw [hsym r s]; simp only [eq_comm (a := r)])]
+  have heA := isAdj_blockEdges_of_isAdj hA b
+  rw [Fin.sum_sum_Iic_of_symm _ (fun r s => by rw [heA.1 r s]; simp only [eq_comm (a := r)])]
   simp only [ite_true]
   have hIoi : ∀ r : Fin B, ∑ s ∈ Ioi r, (blockEdges A b r s : ℝ) / (if r = s then 2 else 1) =
       ∑ s ∈ Ioi r, (blockEdges A b r s : ℝ) := fun r =>
     sum_congr rfl fun s hs => by simp [(mem_Ioi.mp hs).ne]
-  simp only [hIoi]
-  have h := Fin.sum_lt_add_half_diag (F := fun r s => (blockEdges A b r s : ℝ))
-    (fun r s => by rw [hsym])
-  simp only [filter_lt_eq_Ioi] at h
-  rw [h]
-  have htot : ∑ r, ∑ s, blockEdges A b r s = 2 * numEdges A := by
-    have := (NetworkScience.Multigraph.ofAdj A).sum_blockDegree b
-    simp only [← edgeTotal_blockEdges_eq_ofAdj hA, ← numEdges_eq_ofAdj hA] at this
-    exact this
-  have htot' : ∑ r, ∑ s, (blockEdges A b r s : ℝ) = 2 * numEdges A := by exact_mod_cast htot
-  rw [htot']
-  ring
+  have hdiag : ∀ r : Fin B, (blockEdges A b r r : ℝ) / 2 = ((blockEdges A b r r / 2 : ℕ) : ℝ) :=
+    fun r => by rw [Nat.cast_div_charZero (even_iff_two_dvd.mp (heA.2 r)), Nat.cast_ofNat]
+  simp only [hIoi, hdiag]
+  exact_mod_cast sum_pairs_blockEdges_eq_numEdges hA b
 
 /-- **Eq. (60)** (`peixoto2017:eq60`). For a multigraph with at least one edge and a partition
 into nonempty groups, the log-ratio `ln Λ = ln P_2(A | b) - ln P_1(A | b)` of the marginal

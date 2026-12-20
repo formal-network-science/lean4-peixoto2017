@@ -11,8 +11,10 @@ normalization, with the facts about pairings that their proofs use: the multigra
 a multigraph with the degrees `k`, `Ω(e)` is `Ξ(e)` for the matrix `e` seen as a multigraph on the
 groups, and `2m` half-edges are paired in `(2m - 1)!!` ways. Also the facts about the counts that
 the later sections use: the edge counts between the groups of a multigraph form a multigraph, with
-the same total, which is twice the number of edges; and `Ξ(A)`, `((n k))` for `n > 0`, the group
-sizes of a partition onto its groups and `q(k, n)` for `n > 0` are positive.
+the same total, which is twice the number of edges; `Ξ(A)`, `((n k))` for `n > 0`, the group
+sizes of a partition onto its groups and `q(k, n)` for `n > 0` are positive; and the factors of
+the joints are nonnegative, the priors of the degrees and of the partition positive at a partition
+onto its groups.
 
 Also the remark of Sec. III D that the likelihood of Eq. (3) does not give the same probability to
 all the multigraphs that meet the constraints. -/
@@ -27,12 +29,12 @@ open scoped Nat
 variable {N B : ℕ}
 
 /-- Node `i` has `k_i` half-edges. -/
-private theorem card_stub_fst (k : Fin N → ℕ) (i : Fin N) :
+theorem card_stub_fst (k : Fin N → ℕ) (i : Fin N) :
     #{s : Stub k | s.1 = i} = k i := by
   rw [← Fintype.card_subtype, Fintype.card_congr (Equiv.sigmaSubtype i), Fintype.card_fin]
 
 /-- Group `r` has `∑_{i ∈ r} k_i` half-edges. -/
-private theorem card_stub_block (k : Fin N → ℕ) (b : Fin N → Fin B) (r : Fin B) :
+theorem card_stub_block (k : Fin N → ℕ) (b : Fin N → Fin B) (r : Fin B) :
     #{s : Stub k | b s.1 = r} = degreeTotal k b r := by
   rw [card_eq_sum_card_fiberwise (f := Sigma.fst) (t := {i | b i = r})
     (fun s hs => by simpa using hs), degreeTotal]
@@ -77,12 +79,6 @@ theorem equation2 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) :
   rw [numPairingsOf_eq_card, xi]
   exact card_isPairing_classPairCount_eq Sigma.fst hA (degree A) (fun _ => rfl)
     (card_stub_fst (degree A))
-
-/-- The multigraph of a permutation of the half-edges is its class-pair count by node, as
-matrices. -/
-private theorem pairingAdj_eq (k : Fin N → ℕ) (σ : Equiv.Perm (Stub k)) :
-    pairingAdj k σ = Equiv.Perm.classPairCount Sigma.fst σ :=
-  funext fun i => funext fun j => pairingAdj_eq_classPairCount k σ i j
 
 /-- The multigraph of a pairing is a multigraph: its class-pair counts by node are symmetric with
 an even diagonal (`Equiv.Perm.classPairCount_symm`, `Equiv.Perm.even_classPairCount_self`). -/
@@ -162,7 +158,7 @@ theorem restrictedPartitionCount_pos_of_pos (k : ℕ) {n : ℕ} (hn : 0 < n) :
     omega
 
 /-- The degrees of a matrix fit its edge counts between groups: `∑_{i ∈ r} k̂_i(A) = ê_r(A, b)`. -/
-private theorem degreesFit_blockEdges (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) :
+theorem degreesFit_blockEdges (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) :
     DegreesFit (degree A) b (blockEdges A b) := by
   intro r
   simp only [degreeTotal, edgeTotal, blockEdges, degree]
@@ -173,6 +169,74 @@ private theorem omega_pos (e : Fin B → Fin B → ℕ) : 0 < omega e :=
   div_pos (prod_pos fun r _ => by positivity)
     (mul_pos (prod_pos fun r _ => prod_pos fun s _ => by positivity)
       (prod_pos fun r _ => by exact_mod_cast Nat.doubleFactorial_pos _))
+
+/-- The likelihood of Eq. (3) is nonnegative. -/
+theorem likelihood_nonneg {n m : ℕ} (k : Fin n → ℕ) (e : Fin m → Fin m → ℕ)
+    (b : Fin n → Fin m) (A : Fin n → Fin n → ℕ) : 0 ≤ likelihood k e b A := by
+  unfold likelihood
+  positivity
+
+/-- Each prior of the degrees is nonnegative. -/
+theorem degreePrior_nonneg (kind : DegreePriorKind) (e : Fin B → Fin B → ℕ)
+    (b : Fin N → Fin B) (k : Fin N → ℕ) : 0 ≤ degreePrior kind e b k := by
+  unfold degreePrior
+  split_ifs
+  · cases kind <;> dsimp only <;> positivity
+  · exact le_rfl
+
+/-- Each prior of the degrees is positive at a degree sequence that fits the edge counts, for a
+partition onto its groups. -/
+theorem degreePrior_pos_of_surjective (kind : DegreePriorKind) {e : Fin B → Fin B → ℕ}
+    {b : Fin N → Fin B} {k : Fin N → ℕ} (hb : Function.Surjective b) (hk : DegreesFit k b e) :
+    0 < degreePrior kind e b k := by
+  unfold degreePrior
+  rw [ite_eq_left hk]
+  have hn := fun r => blockSize_pos_of_surjective hb r
+  cases kind
+  · exact prod_pos fun r _ => div_pos (by positivity)
+      (mul_pos (pow_pos (by exact_mod_cast hn r) _) (by positivity))
+  · exact prod_pos fun r _ => inv_pos.2 (by exact_mod_cast Nat.multichoose_pos (hn r) _)
+  · exact prod_pos fun r _ => div_pos (by positivity)
+      (by exact_mod_cast restrictedPartitionCount_pos_of_pos _ (hn r))
+
+/-- The uniform prior of the edge counts (Eq. (40)) is nonnegative. -/
+theorem edgePriorUniform_nonneg (E : ℕ) (e : Fin B → Fin B → ℕ) :
+    0 ≤ edgePriorUniform E e := by
+  unfold edgePriorUniform
+  split_ifs <;> positivity
+
+/-- The prior of Eq. (23) is nonnegative. -/
+theorem partitionPrior_nonneg {n m : ℕ} (b : Fin n → Fin m) : 0 ≤ partitionPrior b := by
+  unfold partitionPrior
+  split_ifs <;> positivity
+
+/-- The prior of Eq. (23) is positive at a partition of `n ≥ 1` objects onto its groups. -/
+theorem partitionPrior_pos_of_surjective {n m : ℕ} {b : Fin n → Fin m}
+    (hb : Function.Surjective b) (hn : 1 ≤ n) : 0 < partitionPrior b := by
+  have hmn : m ≤ n := by simpa using Fintype.card_le_of_surjective b hb
+  have hm : 0 < m := Fin.pos (b ⟨0, hn⟩)
+  have hC : 0 < (n - 1).choose (m - 1) := Nat.choose_pos (by omega)
+  unfold partitionPrior
+  rw [ite_eq_left hb]
+  exact div_pos (div_pos (div_pos (by positivity) (by positivity)) (by exact_mod_cast hC))
+    (by exact_mod_cast hn)
+
+/-- The multigraph SBM of the upper levels (Eq. (42)) is nonnegative. -/
+theorem multigraphSBM_nonneg {n m : ℕ} (G : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
+    0 ≤ multigraphSBM G b := by
+  unfold multigraphSBM
+  split_ifs <;> positivity
+
+/-- The prior of the upper levels of a hierarchy is nonnegative. -/
+theorem hierarchyPrior_nonneg (E : ℕ) :
+    ∀ {n : ℕ} (e : Fin n → Fin n → ℕ) (h : Hierarchy n), 0 ≤ hierarchyPrior E e h
+  | _, e, .top => by
+      simp only [hierarchyPrior]
+      split_ifs <;> norm_num
+  | _, e, .step _ b h => by
+      simp only [hierarchyPrior]
+      exact mul_nonneg (mul_nonneg (multigraphSBM_nonneg e b) (partitionPrior_nonneg b))
+        (hierarchyPrior_nonneg E _ h)
 
 open scoped Classical in
 /-- **Eq. (3)** (`peixoto2017:eq:model_dc`). The microcanonical likelihood is `Ξ(A)/Ω(e)` when `A`

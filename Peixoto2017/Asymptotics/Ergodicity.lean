@@ -652,96 +652,17 @@ noncomputable def hierarchyPosterior (kind : DegreePriorKind) (E : ℕ) (A : Fin
 
 /-! ### The factors of the joint -/
 
-private theorem xi_pos {n : ℕ} (A : Fin n → Fin n → ℕ) : 0 < xi A := by
-  unfold xi
-  positivity
-
-private theorem multichoose_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < Nat.multichoose n k := by
-  rw [Nat.multichoose_eq]
-  exact Nat.choose_pos (by omega)
-
-private theorem blockSize_pos {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)
-    (r : Fin m) : 0 < blockSize b r := by
-  obtain ⟨i, hi⟩ := hb r
-  exact card_pos.2 ⟨i, by simp [hi]⟩
-
-private theorem restrictedPartitionCount_pos (k : ℕ) {n : ℕ} (hn : 0 < n) :
-    0 < restrictedPartitionCount k n := by
-  refine card_pos.2 ⟨Nat.Partition.indiscrete k, ?_⟩
-  simp only [mem_filter, mem_univ, true_and]
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp
-  · rw [Nat.Partition.indiscrete_parts hk.ne']
-    simp only [Multiset.card_singleton]
-    omega
-
-/-- The number `e_r` of half-edges of group `r` is the sum of the degrees of its nodes. -/
-private theorem edgeTotal_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m)
-    (r : Fin m) : edgeTotal (blockEdges A b) r = degreeTotal (degree A) b r := by
-  simp only [edgeTotal, blockEdges, degreeTotal, degree]
-  rw [sum_comm]
-  exact sum_congr rfl fun i _ => sum_fiberwise univ b (A i)
-
-/-- `∑_rs e_rs = ∑_ij A_ij`. -/
-private theorem sum_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
-    ∑ r, ∑ s, blockEdges A b r s = ∑ i, ∑ j, A i j := by
-  have h := fun r => edgeTotal_blockEdges A b r
-  simp only [edgeTotal] at h
-  simp only [h, degreeTotal, degree]
-  exact sum_fiberwise univ b _
-
-/-- The edge counts between the groups of a multigraph are the adjacency counts of a multigraph
-on the groups. -/
-private theorem isAdj_blockEdges {n m : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
-    (b : Fin n → Fin m) : IsAdj (blockEdges A b) := by
-  refine ⟨fun r s => ?_, fun r => ?_⟩
-  · rw [blockEdges_eq_ofAdj hA, blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.blockEdges_comm _ _ _ _
-  · rw [blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.even_blockEdges_self _ _ _
-
-/-- The handshake lemma: `∑_ij A_ij = 2E`. -/
-private theorem sum_eq_two_mul_numEdges {n : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :
-    ∑ i, ∑ j, A i j = 2 * numEdges A := by
-  have h : ∑ i, ∑ j, A i j = 2 * (NetworkScience.Multigraph.ofAdj A).numEdges := by
-    rw [← NetworkScience.Multigraph.sum_adj_prod, adj_ofAdj hA, Fintype.sum_prod_type]
-  rw [numEdges, h]
-  omega
-
-private theorem degreePrior_pos (kind : DegreePriorKind) {n m : ℕ} {e : Fin m → Fin m → ℕ}
-    {b : Fin n → Fin m} {k : Fin n → ℕ} (hb : Function.Surjective b) (hk : DegreesFit k b e) :
-    0 < degreePrior kind e b k := by
-  unfold degreePrior
-  rw [ite_eq_left hk]
-  have hn := fun r => blockSize_pos hb r
-  cases kind
-  · exact prod_pos fun r _ => div_pos (by positivity)
-      (mul_pos (pow_pos (by exact_mod_cast hn r) _) (by positivity))
-  · exact prod_pos fun r _ => inv_pos.2 (by exact_mod_cast multichoose_pos (hn r) _)
-  · exact prod_pos fun r _ => div_pos (by positivity)
-      (by exact_mod_cast restrictedPartitionCount_pos _ (hn r))
-
-private theorem partitionPrior_pos {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)
-    (hn : 1 ≤ n) : 0 < partitionPrior b := by
-  have hmn : m ≤ n := by simpa using Fintype.card_le_of_surjective b hb
-  have hm : 0 < m := Fin.pos (b ⟨0, hn⟩)
-  have hC : 0 < (n - 1).choose (m - 1) := Nat.choose_pos (by omega)
-  unfold partitionPrior
-  rw [ite_eq_left hb]
-  exact div_pos (div_pos (div_pos (by positivity) (by positivity)) (by exact_mod_cast hC))
-    (by exact_mod_cast hn)
-
 private theorem multigraphSBM_pos {n m : ℕ} {G : Fin n → Fin n → ℕ} (hG : IsAdj G)
     {b : Fin n → Fin m} (hb : Function.Surjective b) : 0 < multigraphSBM G b := by
   rw [multigraphSBM, ite_eq_left hG]
-  have hn := fun r => blockSize_pos hb r
+  have hn := fun r => blockSize_pos_of_surjective hb r
   refine mul_pos (prod_pos fun r _ => prod_pos fun s _ => inv_pos.2 ?_)
     (prod_pos fun r _ => inv_pos.2 ?_)
-  · exact_mod_cast multichoose_pos (Nat.mul_pos (hn r) (hn s)) _
+  · exact_mod_cast Nat.multichoose_pos (Nat.mul_pos (hn r) (hn s)) _
   · have h2 : 2 ≤ blockSize b r * (blockSize b r + 1) := by
       have := hn r
       nlinarith
-    exact_mod_cast multichoose_pos (Nat.div_pos h2 two_pos) _
+    exact_mod_cast Nat.multichoose_pos (Nat.div_pos h2 two_pos) _
 
 /-- The prior of the top level, one group holding the `2E` half-edges, is `1`. -/
 private theorem hierarchyPrior_top_pos (E : ℕ) {e : Fin 1 → Fin 1 → ℕ}
@@ -764,9 +685,10 @@ private theorem hierarchyPrior_toHierarchy_pos (E : ℕ) : ∀ {n L : ℕ} (x : 
       rw [LabelledHierarchy.toHierarchy_of_one]
       exact hierarchyPrior_top_pos E hs
     rw [LabelledHierarchy.toHierarchy_succ_of_ne x hn, hierarchyPrior]
-    exact mul_pos (mul_pos (multigraphSBM_pos he x.2.1.2) (partitionPrior_pos x.2.1.2 x.pos))
-      (hierarchyPrior_toHierarchy_pos E x.2.2 (isAdj_blockEdges he _)
-        (by rw [sum_blockEdges, hs]))
+    exact mul_pos (mul_pos (multigraphSBM_pos he x.2.1.2)
+      (partitionPrior_pos_of_surjective x.2.1.2 x.pos))
+      (hierarchyPrior_toHierarchy_pos E x.2.2 (isAdj_blockEdges_of_isAdj he _)
+        (by rw [sum_sum_blockEdges, hs]))
 
 /-- The posterior on the labelled hierarchies of depth `L ≥ 1` is the posterior of the nested
 states of the library with the prior `P(L') = 1/L` on the depth `L' ≤ L` (Sec. III D,
@@ -825,11 +747,12 @@ theorem hierarchyJoint_pos (kind : DegreePriorKind) {E : ℕ} {A : Fin N → Fin
     have hL : likelihood (degree A) (blockEdges A b) b A = xi A / omega (blockEdges A b) := by
       rw [equation3, ite_eq_left ⟨hA, rfl, rfl⟩]
     rw [nestedJoint, hL]
-    exact mul_pos (mul_pos (mul_pos (div_pos (xi_pos A) (by rw [omega_eq_xi]; exact xi_pos _))
-      (degreePrior_pos kind hb fun r => (edgeTotal_blockEdges A b r).symm))
-      (partitionPrior_pos hb hN)) hh
+    exact mul_pos (mul_pos (mul_pos
+      (div_pos (zero_lt_xi A) (by rw [omega_eq_xi]; exact zero_lt_xi _))
+      (degreePrior_pos_of_surjective kind hb (degreesFit_blockEdges A b)))
+      (partitionPrior_pos_of_surjective hb hN)) hh
   have hs : ∀ {B : ℕ} (b : Fin N → Fin B), ∑ r, ∑ s, blockEdges A b r s = 2 * E := fun b => by
-    rw [sum_blockEdges, sum_eq_two_mul_numEdges hA, hE]
+    rw [sum_sum_blockEdges, sum_sum_eq_two_mul_numEdges hA, hE]
   cases L with
   | zero =>
     have hsurj : Function.Surjective (fun _ : Fin N => (0 : Fin 1)) :=
@@ -837,7 +760,7 @@ theorem hierarchyJoint_pos (kind : DegreePriorKind) {E : ℕ} {A : Fin N → Fin
     exact key _ .top hsurj (hierarchyPrior_top_pos E (hs _))
   | succ L =>
     exact key x.2.1.1 x.2.2.toHierarchy x.2.1.2
-      (hierarchyPrior_toHierarchy_pos E x.2.2 (isAdj_blockEdges hA _) (hs _))
+      (hierarchyPrior_toHierarchy_pos E x.2.2 (isAdj_blockEdges_of_isAdj hA _) (hs _))
 
 /-- For a multigraph `A` with `E` edges, the posterior on the labelled hierarchies is a positive
 probability vector. -/

@@ -12,7 +12,6 @@ peixoto2017:eqA2	-peixoto2017:eqA1	the law and its normalization are computed di
 peixoto2017:eqA2	+peixoto2017:eqA3	the mean is minus the derivative of ln Z, with Z of Eq. (A3), as the paper derives it
 peixoto2017:eqA5	-peixoto2017:eqA4	the mean is that of the geometric law at p = exp(-lambda), computed directly
 peixoto2017:eqA6	+peixoto2017:eqA7	the product of Eq. (A6) is taken with the factors Z_k of Eq. (A7)
-peixoto2017:eq56	-peixoto2017:eq58	Eq. (58) is stated after Eq. (56) in the file; the proof uses a private lemma with its content
 peixoto2017:eq75	+peixoto2017:eq:model_dc	the counterexamples to the second equality of Eq. (75) (equation75_counterexample, equation75_not_summable, under the same label) evaluate the likelihood of the two-node network on its support by Eq. (3)
 peixoto2017:eq75	+peixoto2017:eq:omega	the counterexamples to the second equality of Eq. (75) (equation75_counterexample, equation75_not_summable, under the same label) evaluate the likelihood of the two-node network by Eq. (3), as Xi(A)/Omega(e) with Omega(e) = Xi(e)
 peixoto2017:eq:l_posterior	+peixoto2017:eq:model_dc	the conditional is computed on the networks where Eq. (3) gives a positive likelihood

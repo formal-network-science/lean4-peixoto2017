@@ -71,6 +71,9 @@ import all Peixoto2017.Asymptotics.Equivalence
 import all Peixoto2017.Asymptotics.Ergodicity
 import all Peixoto2017.Asymptotics.Model
 import all Peixoto2017.Asymptotics.Resolution
+import all Peixoto2017.Basic.Algebra.BigOperators
+import all Peixoto2017.Basic.Algebra.Order.Antidiag
+import all Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import all Peixoto2017.Bridges
 import all Peixoto2017.Comparison
 import all Peixoto2017.Defs

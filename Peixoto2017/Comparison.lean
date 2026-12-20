@@ -5,6 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Peixoto2017.Model
 
 /-! # Peixoto 2017, Sec. VII: model comparison
 
@@ -181,41 +182,6 @@ noncomputable def posteriorEntropy (kind : DegreePriorKind) (E : ℕ) (A : Fin N
     partitionPosterior kind E A x * Real.log (partitionPosterior kind E A x)
 
 /-! ### Nonnegativity of the joint -/
-
-private theorem likelihood_nonneg {B : ℕ} (k : Fin N → ℕ) (e : Fin B → Fin B → ℕ)
-    (b : Fin N → Fin B) (A : Fin N → Fin N → ℕ) : 0 ≤ likelihood k e b A := by
-  unfold likelihood
-  positivity
-
-private theorem degreePrior_nonneg {B : ℕ} (kind : DegreePriorKind) (e : Fin B → Fin B → ℕ)
-    (b : Fin N → Fin B) (k : Fin N → ℕ) : 0 ≤ degreePrior kind e b k := by
-  unfold degreePrior
-  split_ifs
-  · cases kind <;> dsimp only <;> positivity
-  · exact le_rfl
-
-private theorem partitionPrior_nonneg {n m : ℕ} (b : Fin n → Fin m) : 0 ≤ partitionPrior b := by
-  unfold partitionPrior
-  split_ifs
-  · positivity
-  · exact le_rfl
-
-private theorem multigraphSBM_nonneg {n m : ℕ} (G : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
-    0 ≤ multigraphSBM G b := by
-  unfold multigraphSBM
-  split_ifs
-  · positivity
-  · exact le_rfl
-
-private theorem hierarchyPrior_nonneg (E : ℕ) :
-    ∀ {n : ℕ} (e : Fin n → Fin n → ℕ) (h : Hierarchy n), 0 ≤ hierarchyPrior E e h
-  | _, e, .top => by
-    simp only [hierarchyPrior]
-    split_ifs <;> norm_num
-  | _, e, .step _ b h => by
-    simp only [hierarchyPrior]
-    exact mul_nonneg (mul_nonneg (multigraphSBM_nonneg e b) (partitionPrior_nonneg b))
-      (hierarchyPrior_nonneg E _ h)
 
 private theorem nestedJoint_nonneg {B : ℕ} (kind : DegreePriorKind) (E : ℕ)
     (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (h : Hierarchy B) :

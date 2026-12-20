@@ -12,6 +12,7 @@ import Mathlib.Algebra.Order.Floor.Semifield
 import IntegerPartitions.Recurrence.Basic
 import IntegerPartitions.UpperBound.Basic
 import Peixoto2017.Equivalence
+import Peixoto2017.Model
 import NetworkScience.Partition.Basic
 
 /-! # Peixoto 2017, Sec. V: the resolution limit (asymptotic claims)
@@ -189,25 +190,6 @@ private theorem realLogMultichoose_natCast {n m : ℕ} (hn : 1 ≤ n) :
   push_cast
   rfl
 
-/-- `((n m)) > 0` for `n ≥ 1`. -/
-private theorem multichoose_pos {n m : ℕ} (hn : 1 ≤ n) : 0 < Nat.multichoose n m := by
-  rw [Nat.multichoose_eq]
-  exact Nat.choose_pos (by omega)
-
-/-- `Ξ(A) > 0`. -/
-private theorem xi_pos {N : ℕ} (A : Fin N → Fin N → ℕ) : 0 < xi A := by
-  unfold xi
-  refine div_pos (prod_pos fun i _ => by positivity) (mul_pos
-    (prod_pos fun i _ => prod_pos fun j _ => by positivity)
-    (prod_pos fun i _ => by exact_mod_cast Nat.doubleFactorial_pos _))
-
-/-- The degrees fit the edge counts of their own multigraph: `∑_{i ∈ r} k_i = e_r`. -/
-private theorem degreesFit_blockEdges {N B : ℕ} (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) :
-    DegreesFit (degree A) b (blockEdges A b) := by
-  intro r
-  simp only [degreeTotal, edgeTotal, blockEdges, degree]
-  exact (sum_comm.trans (sum_congr rfl fun i _ => sum_fiberwise univ b (A i))).symm
-
 /-- The sizes of a partition into `q` groups of `N/q` nodes: `q (N/q) = N`, and `N/q ≥ 1` when
 `0 < q ≤ N`. -/
 private theorem planted_sizes {N q : ℕ} (hq : 0 < q) (hqN : q ≤ N) (b : Fin N → Fin q)
@@ -293,7 +275,7 @@ private theorem log_base_closed {N q : ℕ} (hq : 0 < q) (hqN : q ≤ N) (hqn : 
   rw [hE1, hE2, hNq, hN1, hq1, realLogFactorial_natCast, realLogFactorial_natCast,
     realLogFactorial_natCast, realLogFactorial_natCast, realLogMultichoose_natCast hn,
     realLogChoose_natCast (by omega : q - 1 ≤ N - 1)]
-  have h1 : (0 : ℝ) < Nat.multichoose (N / q) (2 * m) := by exact_mod_cast multichoose_pos hn
+  have h1 : (0 : ℝ) < Nat.multichoose (N / q) (2 * m) := by exact_mod_cast Nat.multichoose_pos hn _
   have h3 : (0 : ℝ) < (N - 1).choose (q - 1) := by exact_mod_cast Nat.choose_pos (by omega)
   have h4 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   rw [Nat.cast_mul (α := ℝ) (2 ^ m) (m !), Nat.cast_pow, Nat.cast_ofNat]
@@ -358,7 +340,8 @@ private theorem eq71_level {σ : ℕ} (hσ : 2 ≤ σ) {L l : ℕ} (c : ℕ) (hl
   have hM1 : 1 ≤ σ * (σ + 1) / 2 := by
     have : 2 ≤ σ * (σ + 1) := by nlinarith
     omega
-  have h1 : (0 : ℝ) < Nat.multichoose (σ * (σ + 1) / 2) x := by exact_mod_cast multichoose_pos hM1
+  have h1 : (0 : ℝ) < Nat.multichoose (σ * (σ + 1) / 2) x := by
+    exact_mod_cast Nat.multichoose_pos hM1 _
   have h2 : (0 : ℝ) < (σ * σ ^ k - 1).choose (σ ^ k - 1) := by
     exact_mod_cast Nat.choose_pos (by omega)
   have h3 : (0 : ℝ) < ((σ * σ ^ k : ℕ) : ℝ) := by exact_mod_cast (by positivity : 0 < σ * σ ^ k)
@@ -431,12 +414,12 @@ theorem log_flatJoint_planted {N q : ℕ} (hq : 0 < q) (hqN : q ≤ N) (E : ℕ)
   rw [hE1, hE2, hNq, hM, hN1, hq1, realLogFactorial_natCast, realLogFactorial_natCast,
     realLogFactorial_natCast, realLogFactorial_natCast, realLogMultichoose_natCast hn,
     realLogMultichoose_natCast hM1, realLogChoose_natCast (by omega : q - 1 ≤ N - 1)]
-  have h1 : (0 : ℝ) < Nat.multichoose (N / q) (2 * m) := by exact_mod_cast multichoose_pos hn
+  have h1 : (0 : ℝ) < Nat.multichoose (N / q) (2 * m) := by exact_mod_cast Nat.multichoose_pos hn _
   have h2 : (0 : ℝ) < Nat.multichoose (q * (q + 1) / 2) (q * m) := by
-    exact_mod_cast multichoose_pos hM1
+    exact_mod_cast Nat.multichoose_pos hM1 _
   have h3 : (0 : ℝ) < (N - 1).choose (q - 1) := by exact_mod_cast Nat.choose_pos (by omega)
   have h4 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have h5 := xi_pos A
+  have h5 := zero_lt_xi A
   push_cast
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
     Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
@@ -488,11 +471,11 @@ theorem log_nestedJoint_planted (σ : ℕ) (hσ : 2 ≤ σ) (L : ℕ) {N : ℕ} 
   rw [he, equation63 A hA b _ he, equation66 b (degree A) _ hb hfit, equation64 b hb, h71, hxi,
     h2m, Nat.doubleFactorial_two_mul]
   have h1 : (0 : ℝ) < Nat.multichoose (N / σ ^ L) (2 * c) := by
-    exact_mod_cast multichoose_pos hn
+    exact_mod_cast Nat.multichoose_pos hn _
   have h3 : (0 : ℝ) < (N - 1).choose (σ ^ L - 1) := by
     exact_mod_cast Nat.choose_pos (by omega)
   have h4 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have h5 := xi_pos A
+  have h5 := zero_lt_xi A
   rw [Real.log_mul (by positivity)
       (prod_pos fun l hl => (eq71_level hσ c (mem_Icc.1 hl).1 (mem_Icc.1 hl).2).1).ne',
     Real.log_prod fun l hl => (eq71_level hσ c (mem_Icc.1 hl).1 (mem_Icc.1 hl).2).1.ne',
@@ -556,7 +539,7 @@ theorem log_marginalOption1_planted {N q : ℕ} (hq : 0 < q) (hqN : q ≤ N) (E 
     realLogChoose_natCast (by omega : q - 1 ≤ N - 1)]
   have h4 : (0 : ℝ) < (N - 1).choose (q - 1) := by exact_mod_cast Nat.choose_pos (by omega)
   have h5 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have h6 := xi_pos A
+  have h6 := zero_lt_xi A
   have h7 : (0 : ℝ) < ((N / q : ℕ) : ℝ) := by exact_mod_cast hn
   have h8 : (0 : ℝ) < q * m := by exact_mod_cast hE0
   have hK : ((q * (q - 1) / 2 : ℕ) : ℝ) = (q : ℝ) * ((q - 1 : ℕ) : ℝ) / 2 := by
@@ -3448,7 +3431,7 @@ theorem log_flatJoint_regular_planted {N q : ℕ} (hq : 0 < q) (hqN : q ≤ N) (
   have hDdpos : (0 : ℝ) < ((restrictedPartitionCount (k * (N / q)) (N / q) : ℕ) : ℝ)⁻¹ ^ q := by
     positivity
   have hmc : (0 : ℝ) < Nat.multichoose (N / q) (2 * E / q) := by
-    exact_mod_cast multichoose_pos hn
+    exact_mod_cast Nat.multichoose_pos hn _
   have hDupos : (0 : ℝ) < ((Nat.multichoose (N / q) (2 * E / q) : ℕ) : ℝ)⁻¹ ^ q := by positivity
   -- the joint of the uniform prior is positive
   have hpos : 0 < flatJoint .uniform E A b := by
@@ -3460,13 +3443,14 @@ theorem log_flatJoint_regular_planted {N q : ℕ} (hq : 0 < q) (hqN : q ≤ N) (
     unfold flatJoint
     rw [he, equation63 A hA b (q * m) he, hDu, equation65 q (q * m) (dvd_mul_right q m),
       equation64 b hb, hxi, h2m, Nat.doubleFactorial_two_mul]
-    have h5 := xi_pos A
-    have h1 : (0 : ℝ) < Nat.multichoose (N / q) (2 * m) := by exact_mod_cast multichoose_pos hn
+    have h5 := zero_lt_xi A
+    have h1 : (0 : ℝ) < Nat.multichoose (N / q) (2 * m) := by
+      exact_mod_cast Nat.multichoose_pos hn _
     have hM1 : 1 ≤ q * (q + 1) / 2 := by
       have : 2 ≤ q * (q + 1) := by nlinarith
       omega
     have h2 : (0 : ℝ) < Nat.multichoose (q * (q + 1) / 2) (q * m) := by
-      exact_mod_cast multichoose_pos hM1
+      exact_mod_cast Nat.multichoose_pos hM1 _
     have h3 : (0 : ℝ) < (N - 1).choose (q - 1) := by exact_mod_cast Nat.choose_pos (by omega)
     have h4 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
     positivity

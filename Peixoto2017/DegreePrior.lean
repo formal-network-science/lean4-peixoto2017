@@ -8,6 +8,8 @@ public import NetworkScience.ForMathlib.Combinatorics.ClassCount
 public import IntegerPartitions.Recurrence.Basic
 public import IntegerPartitions.EulerRecurrence.Basic
 public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
+import Peixoto2017.Basic.Algebra.BigOperators
+import Peixoto2017.Basic.Algebra.Order.Antidiag
 
 /-! # Peixoto 2017, Sec. III C: the prior of the degrees
 
@@ -80,32 +82,6 @@ theorem equation24 (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B) (k : Fin 
   refine prod_congr rfl fun r _ => ?_
   rw [card_placements_degree k b r _ (hk r), div_div, mul_comm (∏ i with b i = r, _)]
 
-/-- The sum over the degree sequences of a product over the groups, each factor depending only
-on the degrees of its group, is the product over the groups of the sums over their degrees: the
-degree sequences of the nodes are the families of the degree sequences of the groups. -/
-private theorem sum_prod_groups (b : Fin N → Fin B) (t : Fin B → Finset ℕ)
-    (g : (r : Fin B) → ({i // b i = r} → ℕ) → ℝ) :
-    ∑ k ∈ Fintype.piFinset (fun i => t (b i)), ∏ r, g r (fun i => k i.1) =
-      ∏ r, ∑ κ ∈ Fintype.piFinset (fun _ : {i // b i = r} => t r), g r κ := by
-  rw [prod_univ_sum]
-  refine sum_nbij' (fun k r i => k i.1) (fun x i => x (b i) ⟨i, rfl⟩) ?_ ?_ ?_ ?_ ?_
-  · intro k hk
-    simp only [Fintype.mem_piFinset] at hk ⊢
-    intro r i
-    have := hk i.1
-    rwa [i.2] at this
-  · intro x hx
-    simp only [Fintype.mem_piFinset] at hx ⊢
-    exact fun i => hx (b i) ⟨i, rfl⟩
-  · intro k _
-    rfl
-  · intro x _
-    funext r i
-    obtain ⟨i, rfl⟩ := i
-    rfl
-  · intro k _
-    rfl
-
 /-- A product over the groups whose factor for group `r` vanishes unless the degrees of `r` are
 at most `M r`, and sums to `1` over those degrees, is a probability distribution of the degree
 sequences. -/
@@ -117,7 +93,7 @@ private theorem hasSum_prod_groups (b : Fin N → Fin B) (M : Fin B → ℕ)
   have h := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional _)
     (f := fun k : Fin N → ℕ => ∏ r, g r (fun i => k i.1))
     (s := Fintype.piFinset (fun i => range (M (b i) + 1))) ?_
-  · rwa [sum_prod_groups b (fun r => range (M r + 1)) g, prod_eq_one fun r _ => h1 r] at h
+  · rwa [sum_piFinset_prod_fibers b (fun r => range (M r + 1)) g, prod_eq_one fun r _ => h1 r] at h
   · intro k hk
     simp only [Fintype.mem_piFinset, mem_range, not_forall, not_lt] at hk
     obtain ⟨i, hi⟩ := hk
@@ -187,18 +163,6 @@ private theorem degreePrior_eq_prod (kind : DegreePriorKind) (e : Fin B → Fin 
     rw [ite_eq_right]
     rwa [← hsub]
 
-/-- The functions `κ : ι → ℕ` with `∑ κ = m` have their values in `{0, …, m}`: they are the
-antidiagonal `piAntidiag univ m`. -/
-private theorem filter_sum_eq_piAntidiag {ι : Type*} [Fintype ι] [DecidableEq ι] (m : ℕ) :
-    {κ ∈ Fintype.piFinset (fun _ : ι => range (m + 1)) | ∑ i, κ i = m} =
-      piAntidiag univ m := by
-  ext κ
-  simp only [mem_filter, Fintype.mem_piFinset, mem_range, mem_piAntidiag, mem_univ,
-    implies_true, and_true]
-  refine ⟨fun h => h.2, fun h => ⟨fun i => ?_, h⟩⟩
-  exact Nat.lt_succ_of_le
-    (le_of_le_of_eq (single_le_sum (f := κ) (fun j _ => Nat.zero_le _) (mem_univ i)) h)
-
 /-- The group sums of the non-degree-corrected prior. By the multinomial theorem,
 `∑_κ e_r!/∏_i κ_i! = n_r^{e_r}`, the sum over the degree sequences `κ` of the group with sum
 `e_r`. -/
@@ -217,7 +181,7 @@ private theorem sum_groupFactor_ndc (e : Fin B → Fin B → ℕ) (b : Fin N →
   rw [Fintype.card_subtype] at hmt
   unfold groupFactor
   dsimp only
-  rw [← sum_filter, filter_sum_eq_piAntidiag]
+  rw [← sum_filter, filter_piFinset_range_sum_eq_piAntidiag]
   have hterm : ∀ κ ∈ piAntidiag (univ : Finset {i // b i = r}) (edgeTotal e r),
       ((edgeTotal e r)! : ℝ) / ((blockSize b r : ℝ) ^ edgeTotal e r * ∏ i, ((κ i)! : ℝ)) =
         (Nat.multinomial univ κ : ℝ) / (blockSize b r : ℝ) ^ edgeTotal e r := by
@@ -242,16 +206,6 @@ theorem equation24_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
   exact hasSum_prod_groups b (fun r => edgeTotal e r) (groupFactor .ndc e b)
     (fun _ _ hκ => le_of_groupFactor_ne_zero hκ) fun r => sum_groupFactor_ndc e b r (h r)
 
-/-- The degrees of a multigraph fit its edge counts between groups: `∑_{i ∈ r} k̂_i(A) = ê_r(A, b)`,
-both counting the half-edges at the nodes of `r`. -/
-private theorem degreesFit_degree (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) :
-    DegreesFit (degree A) b (blockEdges A b) := by
-  intro r
-  simp only [degreeTotal, edgeTotal, blockEdges, degree]
-  calc ∑ i with b i = r, ∑ j, A i j = ∑ i with b i = r, ∑ s, ∑ j with b j = s, A i j :=
-        sum_congr rfl fun i _ => (sum_fiberwise univ b (A i)).symm
-    _ = ∑ s, ∑ i with b i = r, ∑ j with b j = s, A i j := sum_comm
-
 /-- A group with no nodes has no half-edges. -/
 private theorem degreeTotal_eq_zero (k : Fin N → ℕ) (b : Fin N → Fin B) (r : Fin B)
     (h : blockSize b r = 0) : degreeTotal k b r = 0 := by
@@ -269,7 +223,7 @@ theorem equation25 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
           (∏ r, (blockSize b r : ℝ) ^ edgeTotal e r) *
         (1 / ((∏ i, ∏ j ∈ Ioi i, ((A i j)! : ℝ)) * ∏ i, ((A i i)‼ : ℝ))) := by
   intro e
-  have hfit : DegreesFit (degree A) b e := degreesFit_degree A b
+  have hfit : DegreesFit (degree A) b e := degreesFit_blockEdges A b
   rw [equation3, ite_eq_left ⟨hA, rfl, rfl⟩, equation24 e b (degree A) hfit,
     prod_congr rfl fun r _ => by rw [card_placements_degree (degree A) b r _ (hfit r)]]
   simp only [xi, omega]
@@ -295,20 +249,14 @@ theorem equation25 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
 
 /-! ## The degree sequences with a given sum, and with given degree counts -/
 
-/-- **Stars and bars.** The functions `κ : ι → ℕ` with `∑ κ = m` number `((|ι| m))`: they are the
-multisets of size `m` on `ι`. -/
-private theorem card_piAntidiag_univ {ι : Type*} [Fintype ι] [DecidableEq ι] (m : ℕ) :
-    #(piAntidiag (univ : Finset ι) m) = (Fintype.card ι).multichoose m := by
-  rw [← card_univ, ← card_finsuppAntidiag_nat_eq_multichoose, finsuppAntidiag, card_map,
-    card_attach]
-
 /-- **Eq. (26)** (`peixoto2017:eq:k_uniform_prior`). `((n_r e_r))` counts the degree sequences of
 the `n_r` nodes of group `r` whose sum is `m = e_r`. By stars and bars: such a degree sequence is a
 multiset of size `m` on the nodes of the group. -/
 theorem equation26 (b : Fin N → Fin B) (r : Fin B) (m : ℕ) :
     #{κ ∈ Fintype.piFinset (fun _ : {i // b i = r} => range (m + 1)) | ∑ i, κ i = m} =
       Nat.multichoose (blockSize b r) m := by
-  rw [filter_sum_eq_piAntidiag, card_piAntidiag_univ, Fintype.card_subtype, blockSize]
+  rw [filter_piFinset_range_sum_eq_piAntidiag, card_piAntidiag_nat_eq_multichoose, card_univ,
+    Fintype.card_subtype, blockSize]
 
 /-- The maps from a finite type `T` to `C` that send `k_s` elements to each `s`, when
 `∑_s k_s = |T|`, number `|T|!/∏_s k_s!`: through an enumeration of `T`, they are the words of

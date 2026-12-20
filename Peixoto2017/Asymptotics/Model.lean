@@ -21,6 +21,8 @@ import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import Peixoto2017.Model
 import Peixoto2017.DegreePrior
 import Peixoto2017.Bridges
+import Peixoto2017.Basic.Algebra.BigOperators
+import Peixoto2017.Basic.Algebra.Order.Antidiag
 
 /-! # Peixoto 2017, Secs. II and III: the asymptotic claims on the model and its priors
 
@@ -981,12 +983,6 @@ theorem sec2_multiedge_star (h : ℕ) :
       rw [Nat.cast_choose_two, div_le_div_iff₀ (by norm_num) (by linarith)]
       nlinarith
 
-/-- `Ξ(A) > 0`. -/
-private theorem model_xi_pos (A : Fin N → Fin N → ℕ) : 0 < xi A :=
-  div_pos (prod_pos fun i _ => by positivity)
-    (mul_pos (prod_pos fun i _ => prod_pos fun j _ => by positivity)
-      (prod_pos fun i _ => by exact_mod_cast Nat.doubleFactorial_pos _))
-
 /-- With every node in a group of its own (`b = id`), the edge counts between groups are the
 adjacency counts. -/
 private theorem model_blockEdges_id (A : Fin N → Fin N → ℕ) : blockEdges A id = A := by
@@ -998,7 +994,7 @@ the likelihood of Eq. (3): `Ξ(A)/Ω(A) = 1`. -/
 private theorem model_likelihood_id (A : Fin N → Fin N → ℕ) (hA : IsAdj A) :
     likelihood (degree A) A id A = 1 := by
   rw [equation3, ite_eq_left ⟨hA, rfl, model_blockEdges_id A⟩, omega_eq_xi]
-  exact div_self (model_xi_pos A).ne'
+  exact div_self (zero_lt_xi A).ne'
 
 /-- **Sec. II** (`peixoto2017:sec2:multiedge`), with more than one group. The paper states that
 multiple edges become rare in sparse networks for the model of Eq. (3) as for the configuration
@@ -1134,11 +1130,6 @@ private theorem model_le_log_factorial {m : ℕ} (hm : 1 ≤ m) :
   linarith
 
 /-! ### The method of types -/
-
-/-- The functions `κ : ι → ℕ` with support in `s` and `∑ κ = m` number `((|s| m))`. -/
-private theorem model_card_piAntidiag {ι : Type*} [DecidableEq ι] (s : Finset ι) (m : ℕ) :
-    #(piAntidiag s m) = (#s).multichoose m := by
-  rw [← card_finsuppAntidiag_nat_eq_multichoose, finsuppAntidiag, card_map, card_attach]
 
 /-- `n! n^m ≤ m! n^n` for all natural numbers `n` and `m`, that is `n^m/m! ≤ n^n/n!`: the terms
 of the exponential series of `e^n` are largest at `m = n`. -/
@@ -1280,7 +1271,7 @@ private theorem model_log_multinomial_bounds (b : Fin N → Fin B) :
   have h1 := model_multinomial_mul_prod_pow_le univ (blockSize b)
   have h2 := model_pow_le_card_mul_multinomial univ (blockSize b)
   rw [hsum] at h1 h2
-  rw [model_card_piAntidiag, card_univ, Fintype.card_fin] at h2
+  rw [card_piAntidiag_nat_eq_multichoose, card_univ, Fintype.card_fin] at h2
   have hM : (0 : ℝ) < Nat.multinomial univ (blockSize b) := by
     exact_mod_cast Nat.multinomial_pos _ _
   have hP : (0 : ℝ) < ∏ r, ((blockSize b r : ℝ) ^ blockSize b r) := prod_pos fun r _ => by
@@ -1291,7 +1282,7 @@ private theorem model_log_multinomial_bounds (b : Fin N → Fin B) :
     have : 0 < #(piAntidiag (univ : Finset (Fin B)) N) := by
       rw [← hsum]
       exact card_pos.2 ⟨blockSize b, mem_piAntidiag.2 ⟨rfl, by simp⟩⟩
-    rw [model_card_piAntidiag, card_univ, Fintype.card_fin] at this
+    rw [card_piAntidiag_nat_eq_multichoose, card_univ, Fintype.card_fin] at this
     exact_mod_cast this
   have hNN : Real.log ((N : ℝ) ^ N) = (N : ℝ) * Real.log N := Real.log_pow _ _
   constructor
@@ -1743,31 +1734,6 @@ noncomputable def ndcDegreeLaw (e n d : ℕ) : ℝ :=
 
 /-! ### The law of the degree of one node under a prior that is a product over the groups -/
 
-/-- The sum over the degree sequences of a product over the groups, each factor depending only
-on the degrees of its group, is the product over the groups of the sums over their degrees. -/
-private theorem model_sum_prod_groups (b : Fin N → Fin B) (t : Fin B → Finset ℕ)
-    (g : (r : Fin B) → ({i // b i = r} → ℕ) → ℝ) :
-    ∑ k ∈ Fintype.piFinset (fun i => t (b i)), ∏ r, g r (fun i => k i.1) =
-      ∏ r, ∑ κ ∈ Fintype.piFinset (fun _ : {i // b i = r} => t r), g r κ := by
-  rw [prod_univ_sum]
-  refine sum_nbij' (fun k r i => k i.1) (fun x i => x (b i) ⟨i, rfl⟩) ?_ ?_ ?_ ?_ ?_
-  · intro k hk
-    simp only [Fintype.mem_piFinset] at hk ⊢
-    intro r i
-    have := hk i.1
-    rwa [i.2] at this
-  · intro x hx
-    simp only [Fintype.mem_piFinset] at hx ⊢
-    exact fun i => hx (b i) ⟨i, rfl⟩
-  · intro k _
-    rfl
-  · intro x _
-    funext r i
-    obtain ⟨i, rfl⟩ := i
-    rfl
-  · intro k _
-    rfl
-
 /-- The law of the degree of the node `i` under a distribution of the degree sequences that is a
 product over the groups of factors `g r`, each vanishing unless the degrees of its group are at
 most `M r`, and summing to `1` over them for every group other than that of `i`: the sum of the
@@ -1812,7 +1778,7 @@ private theorem model_hasSum_marginal (b : Fin N → Fin B) (M : Fin B → ℕ)
     simp only [hg']
     split_ifs <;> simp [hgz]
   have h := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional _) hzero
-  rw [model_sum_prod_groups b (fun r => range (M r + 1)) g'] at h
+  rw [sum_piFinset_prod_fibers b (fun r => range (M r + 1)) g'] at h
   convert h using 1
   rw [prod_eq_single (b i)]
   · simp only [hg', dite_true]
@@ -1822,18 +1788,6 @@ private theorem model_hasSum_marginal (b : Fin N → Fin B) (M : Fin B → ℕ)
     exact h1 r hr
   · intro h
     exact absurd (mem_univ _) h
-
-/-- The functions `κ : ι → ℕ` with `∑ κ = m` have their values in `{0, …, m}`: they are the
-antidiagonal `piAntidiag univ m`. -/
-private theorem model_filter_sum_eq_piAntidiag {ι : Type*} [Fintype ι] [DecidableEq ι] (m : ℕ) :
-    {κ ∈ Fintype.piFinset (fun _ : ι => range (m + 1)) | ∑ i, κ i = m} =
-      piAntidiag univ m := by
-  ext κ
-  simp only [mem_filter, Fintype.mem_piFinset, mem_range, mem_piAntidiag, mem_univ,
-    implies_true, and_true]
-  refine ⟨fun h => h.2, fun h => ⟨fun i => ?_, h⟩⟩
-  exact Nat.lt_succ_of_le
-    (le_of_le_of_eq (single_le_sum (f := κ) (fun j _ => Nat.zero_le _) (mem_univ i)) h)
 
 /-- The degree sequences `κ` of a group with sum `e` in which the node `i₀` has degree `d ≤ e`
 are those of the other nodes with sum `e - d`, completed by `κ i₀ = d`. -/
@@ -1884,7 +1838,7 @@ private theorem model_sum_piFinset_filter {ι : Type*} [Fintype ι] [DecidableEq
     ∑ κ ∈ Fintype.piFinset (fun _ : ι => range (e + 1)) with κ i₀ = d,
         (if ∑ j, κ j = e then F κ else 0) =
       ∑ κ ∈ piAntidiag (univ.erase i₀) (e - d), F (Function.update κ i₀ d) := by
-  rw [← model_sum_piAntidiag_filter i₀ hd, ← model_filter_sum_eq_piAntidiag, filter_filter,
+  rw [← model_sum_piAntidiag_filter i₀ hd, ← filter_piFinset_range_sum_eq_piAntidiag, filter_filter,
     ← sum_filter, filter_filter]
   congr 1
   ext κ
@@ -1941,7 +1895,7 @@ private theorem model_sum_ndcFactor (e : Fin B → Fin B → ℕ) (b : Fin N →
   simp only [sum_const, card_univ, one_pow, prod_const_one, mul_one, nsmul_eq_mul] at hmt
   rw [Fintype.card_subtype] at hmt
   unfold model_ndcFactor
-  rw [← sum_filter, model_filter_sum_eq_piAntidiag]
+  rw [← sum_filter, filter_piFinset_range_sum_eq_piAntidiag]
   have hterm : ∀ κ ∈ piAntidiag (univ : Finset {i // b i = r}) (edgeTotal e r),
       ((edgeTotal e r)! : ℝ) / ((blockSize b r : ℝ) ^ edgeTotal e r * ∏ i, ((κ i)! : ℝ)) =
         (Nat.multinomial univ κ : ℝ) / (blockSize b r : ℝ) ^ edgeTotal e r := by
@@ -2194,7 +2148,7 @@ private theorem model_uniform_marginal {ι : Type*} [Fintype ι] [DecidableEq ι
       uniformDegreeLaw m (Fintype.card ι) d := by
   set n := Fintype.card ι with hn_def
   rcases le_or_gt d m with hd | hd
-  · rw [model_sum_piFinset_filter i₀ hd, sum_const, model_card_piAntidiag,
+  · rw [model_sum_piFinset_filter i₀ hd, sum_const, card_piAntidiag_nat_eq_multichoose,
       card_erase_of_mem (mem_univ _), card_univ, ← hn_def, nsmul_eq_mul, uniformDegreeLaw,
       ite_eq_left hd, Nat.multichoose_eq, Nat.multichoose_eq, ← div_eq_mul_inv]
     congr 2

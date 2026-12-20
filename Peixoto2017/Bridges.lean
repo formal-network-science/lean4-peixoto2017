@@ -111,7 +111,7 @@ theorem pairingAdj_eq_classPairCount (k : Fin N → ℕ) (σ : Equiv.Perm (Stub 
 
 /-- The multigraph of a pairing is its class-pair count by the node of each half-edge, as
 matrices. -/
-private theorem pairingAdj_eq (k : Fin N → ℕ) (σ : Equiv.Perm (Stub k)) :
+theorem pairingAdj_eq (k : Fin N → ℕ) (σ : Equiv.Perm (Stub k)) :
     pairingAdj k σ = Equiv.Perm.classPairCount Sigma.fst σ :=
   funext fun i => funext fun j => pairingAdj_eq_classPairCount k σ i j
 

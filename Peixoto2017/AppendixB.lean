@@ -7,6 +7,7 @@ import Mathlib.GroupTheory.Perm.DomMulAct
 import NetworkScience.Count.Directed
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Peixoto2017.DegreePrior
+import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 
 /-! # Peixoto 2017, Appendix B: directed networks (exact parts)
 
@@ -183,27 +184,6 @@ theorem appendixB_card_equiv_classPair {C D : Type*} [Fintype C] [DecidableEq C]
 
 end Count
 
-/-! ## The half-edges -/
-
-/-- The half-edges of `k` at node `i` number `k i`. -/
-theorem appendixB_card_stub_fst (k : Fin N → ℕ) (i : Fin N) : #{x : Stub k | x.1 = i} = k i := by
-  rw [← Fintype.card_subtype, Fintype.card_congr (Equiv.sigmaSubtype i), Fintype.card_fin]
-
-/-- The half-edges of `k` in group `r` number `∑_{i ∈ r} k_i`. -/
-theorem appendixB_card_stub_block (k : Fin N → ℕ) (b : Fin N → Fin B) (r : Fin B) :
-    #{x : Stub k | b x.1 = r} = degreeTotal k b r := by
-  rw [degreeTotal, Finset.card_eq_sum_card_fiberwise (f := Sigma.fst) (t := {i | b i = r})
-    (fun x hx => by simpa using hx)]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  rw [Finset.filter_filter, ← appendixB_card_stub_fst k i]
-  congr 1
-  ext x
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · exact fun h => h.2
-  · intro h
-    exact ⟨h ▸ (Finset.mem_filter.1 hi).2, h⟩
-
 /-! ## Degrees and edge counts -/
 
 /-- The in-degree `k⁺_i = ∑_j A_ji` of a directed multigraph (Peixoto 2017, Appendix B); the
@@ -301,7 +281,7 @@ theorem appendixB_dirPairingAdj_eq_iff (kin kout : Fin N → ℕ) (σ : Stub kou
 theorem appendixB_degree_dirPairingAdj (kin kout : Fin N → ℕ) (σ : Stub kout ≃ Stub kin) :
     degree (dirPairingAdj kin kout σ) = kout := by
   funext i
-  rw [degree, ← appendixB_card_stub_fst kout i, Finset.card_eq_sum_card_fiberwise
+  rw [degree, ← card_stub_fst kout i, Finset.card_eq_sum_card_fiberwise
     (f := fun x => (σ x).1) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.filter_filter, dirPairingAdj]
@@ -311,7 +291,7 @@ theorem appendixB_inDegree_dirPairingAdj (kin kout : Fin N → ℕ) (σ : Stub k
     inDegree (dirPairingAdj kin kout σ) = kin := by
   funext j
   have h1 : #{x : Stub kout | (σ x).1 = j} = kin j := by
-    rw [← appendixB_card_stub_fst kin j]
+    rw [← card_stub_fst kin j]
     refine Finset.card_nbij' σ σ.symm ?_ ?_ ?_ ?_ <;> intro x hx <;> simp_all
   rw [inDegree, ← h1, Finset.card_eq_sum_card_fiberwise (f := Sigma.fst) (t := Finset.univ)
     (fun _ _ => Finset.mem_univ _)]
@@ -354,9 +334,9 @@ theorem appendixB_numDirPairings_mul (kin kout : Fin N → ℕ) (b : Fin N → F
       (∏ r, (edgeTotal e r)!) * ∏ s, (edgeInTotal e s)! := by
   have h := appendixB_card_equiv_classPair (X := Stub kout) (Y := Stub kin)
     (fun x => b x.1) (fun y => b y.1) e
-    (fun r => by rw [appendixB_card_stub_block, (hk r).2, edgeTotal])
-    (fun s => by rw [appendixB_card_stub_block, (hk s).1, edgeInTotal])
-  simp only [appendixB_card_stub_block, (hk _).1, (hk _).2] at h
+    (fun r => by rw [card_stub_block, (hk r).2, edgeTotal])
+    (fun s => by rw [card_stub_block, (hk s).1, edgeInTotal])
+  simp only [card_stub_block, (hk _).1, (hk _).2] at h
   rw [← h, numDirPairings]
   congr 2
   ext σ
@@ -376,8 +356,8 @@ theorem appendixB_card_dirPairingAdj_mul (A : Fin N → Fin N → ℕ) :
       (∏ i, (degree A i)!) * ∏ j, (inDegree A j)! := by
   have h := appendixB_card_equiv_classPair (X := Stub (degree A)) (Y := Stub (inDegree A))
     Sigma.fst Sigma.fst A
-    (fun i => by rw [appendixB_card_stub_fst]; rfl) (fun j => by rw [appendixB_card_stub_fst]; rfl)
-  simp only [appendixB_card_stub_fst] at h
+    (fun i => by rw [card_stub_fst]; rfl) (fun j => by rw [card_stub_fst]; rfl)
+  simp only [card_stub_fst] at h
   rw [← h]
   congr 2
   ext σ
@@ -553,32 +533,13 @@ def appendixB_groupEquiv (b : Fin N → Fin B) (L : Type*) :
     obtain ⟨i, rfl⟩ := v
     rfl
 
-/-- The sum over `∏_r X_r` of a product `∏_r F_r(x_r)` of nonnegative families with sums `s_r` is
-`∏_r s_r`. -/
-private theorem appendixB_hasSum_pi_prod {n : ℕ} {X : Fin n → Type*} (F : ∀ i, X i → ℝ)
-    (s : Fin n → ℝ) (h0 : ∀ i x, 0 ≤ F i x) (h : ∀ i, HasSum (F i) (s i)) :
-    HasSum (fun x : (∀ i, X i) => ∏ i, F i (x i)) (∏ i, s i) := by
-  induction n with
-  | zero =>
-    simp only [Finset.univ_eq_empty, Finset.prod_empty]
-    exact hasSum_unique (fun _ : (∀ i : Fin 0, X i) => (1 : ℝ))
-  | succ n ih =>
-    have hrest := ih (fun i => F i.succ) (fun i => s i.succ) (fun i => h0 i.succ)
-      (fun i => h i.succ)
-    have hmul := (h 0).mul hrest ((h 0).summable.mul_of_nonneg hrest.summable (fun x => h0 0 x)
-      (fun x => Finset.prod_nonneg fun i _ => h0 _ _))
-    rw [← (Fin.consEquiv X).hasSum_iff, Fin.prod_univ_succ]
-    convert hmul using 1
-    funext x
-    simp [Fin.consEquiv, Fin.prod_univ_succ]
-
 /-- A law of the degree sequences that is a product over the groups of laws of the degree
 sequences of each group has the product of their sums. -/
 theorem appendixB_hasSum_groups (b : Fin N → Fin B) {L : Type*}
     (F : ∀ r, ({i // b i = r} → L) → ℝ) (s : Fin B → ℝ) (h0 : ∀ r κ, 0 ≤ F r κ)
     (h : ∀ r, HasSum (F r) (s r)) :
     HasSum (fun k : Fin N → L => ∏ r, F r (fun v => k v.1)) (∏ r, s r) :=
-  (appendixB_groupEquiv b L).hasSum_iff.2 (appendixB_hasSum_pi_prod F s h0 h)
+  (appendixB_groupEquiv b L).hasSum_iff.2 (hasSum_pi_prod_of_nonneg F s h0 h)
 
 /-- Counting the nodes of a group with a property. -/
 theorem appendixB_card_subtype_filter {α : Type*} [Fintype α] (p q : α → Prop) [DecidablePred p]
@@ -719,13 +680,6 @@ private theorem appendixB_hasSum_mul {f g : (Fin N → ℕ) → ℝ} (hf0 : ∀ 
     HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => f k.1 * g k.2) 1 := by
   simpa only [one_mul] using hf.mul hg (hf.summable.mul_of_nonneg hg.summable hf0 hg0)
 
-private theorem appendixB_degreePrior_nonneg (kind : DegreePriorKind) (e : Fin B → Fin B → ℕ)
-    (b : Fin N → Fin B) (k : Fin N → ℕ) : 0 ≤ degreePrior kind e b k := by
-  unfold degreePrior
-  split_ifs
-  · cases kind <;> dsimp only <;> positivity
-  · exact le_rfl
-
 /-- **Eq. (B3)** (`peixoto2017:eqB3`). The uniform prior of the in- and out-degree sequences is a
 probability distribution, when every empty group has no half-edges. As the paper says, it is the
 product of two priors (`dirDegreePrior_eq_mul`): the uniform prior of Eq. (26) of the in-degree
@@ -735,8 +689,8 @@ theorem equationB3_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (h : ∀ r, blockSize b r = 0 → edgeInTotal e r = 0 ∧ edgeTotal e r = 0) :
     HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => dirDegreePrior .uniform e b k.1 k.2) 1 := by
   simp only [dirDegreePrior_eq_mul]
-  exact appendixB_hasSum_mul (appendixB_degreePrior_nonneg _ _ b)
-    (appendixB_degreePrior_nonneg _ e b) (equation26_hasSum _ b fun r hr => (h r hr).1)
+  exact appendixB_hasSum_mul (degreePrior_nonneg _ _ b)
+    (degreePrior_nonneg _ e b) (equation26_hasSum _ b fun r hr => (h r hr).1)
     (equation26_hasSum e b fun r hr => (h r hr).2)
 
 /-- **Eq. (B6)** (`peixoto2017:eqB6`). The non-degree-corrected degree probability of the
@@ -749,8 +703,8 @@ theorem equationB6_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (h : ∀ r, blockSize b r = 0 → edgeInTotal e r = 0 ∧ edgeTotal e r = 0) :
     HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => dirDegreePrior .ndc e b k.1 k.2) 1 := by
   simp only [dirDegreePrior_eq_mul]
-  exact appendixB_hasSum_mul (appendixB_degreePrior_nonneg _ _ b)
-    (appendixB_degreePrior_nonneg _ e b) (equation24_hasSum _ b fun r hr => (h r hr).1)
+  exact appendixB_hasSum_mul (degreePrior_nonneg _ _ b)
+    (degreePrior_nonneg _ e b) (equation24_hasSum _ b fun r hr => (h r hr).1)
     (equation24_hasSum e b fun r hr => (h r hr).2)
 
 /-- **Eq. (B7)** (`peixoto2017:eqB7`). The directed non-degree-corrected likelihood: the directed
@@ -805,8 +759,8 @@ theorem equationB5_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (h : ∀ r, blockSize b r = 0 → edgeInTotal e r = 0 ∧ edgeTotal e r = 0) :
     HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => dirDegreePrior .distributed e b k.1 k.2) 1 := by
   simp only [dirDegreePrior_eq_mul]
-  exact appendixB_hasSum_mul (appendixB_degreePrior_nonneg _ _ b)
-    (appendixB_degreePrior_nonneg _ e b)
+  exact appendixB_hasSum_mul (degreePrior_nonneg _ _ b)
+    (degreePrior_nonneg _ e b)
     (degreePrior_hasSum .distributed _ b fun r hr => (h r hr).1)
     (degreePrior_hasSum .distributed e b fun r hr => (h r hr).2)
 

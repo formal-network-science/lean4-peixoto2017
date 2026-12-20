@@ -340,16 +340,6 @@ private theorem denseEntropy_eq {n m : ℕ} {e : Fin n → Fin n → ℕ} (he : 
   congr 1
   exact sum_congr rfl fun r _ => (Real.log_prod fun s _ => (h1 r s).ne').symm
 
-private theorem partitionPrior_pos {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)
-    (hn : 1 ≤ n) : 0 < partitionPrior b := by
-  have hmn : m ≤ n := by simpa using Fintype.card_le_of_surjective b hb
-  have hm : 0 < m := Fin.pos (b ⟨0, hn⟩)
-  have hC : 0 < (n - 1).choose (m - 1) := Nat.choose_pos (by omega)
-  unfold partitionPrior
-  rw [ite_eq_left hb]
-  exact div_pos (div_pos (div_pos (by positivity) (by positivity)) (by exact_mod_cast hC))
-    (by exact_mod_cast hn)
-
 /-- The upper levels of the hierarchy: graph-tool's entropy of the levels above the bottom is
 minus the logarithm of their prior (Eqs. (42), (23) at each level, and the edge count `2E` at the
 top), for a hierarchy whose partitions have no empty group. -/
@@ -369,7 +359,7 @@ private theorem upperEntropy_eq (E : ℕ) :
       obtain ⟨hpos, heq⟩ := upperEntropy_eq E h (blockEdges e b) (isAdj_blockEdges_of_isAdj he b)
         (by rw [sum_sum_blockEdges]; exact hs) hh
       obtain ⟨h1, hd⟩ := denseEntropy_eq he hb
-      have h2 : 0 < partitionPrior b := partitionPrior_pos hb (by omega)
+      have h2 : 0 < partitionPrior b := partitionPrior_pos_of_surjective hb (by omega)
       rw [hierarchyPrior, GraphTool.upperEntropy]
       refine ⟨mul_pos (mul_pos h1 h2) hpos, ?_⟩
       rw [Real.log_mul (mul_pos h1 h2).ne' hpos.ne', Real.log_mul h1.ne' h2.ne', heq, hd,
@@ -480,7 +470,7 @@ theorem flatEntropy_eq_neg_log_flatJoint (kind : DegreePriorKind) (A : Fin N →
   have hPe : 0 < edgePriorUniform (numEdges A) (blockEdges A b) := by
     rw [edgePriorUniform, ite_eq_left ⟨isAdj_blockEdges_of_isAdj hA b, hs⟩]
     exact inv_pos.2 (by exact_mod_cast (Nat.multichoose_pos (half_succ_pos hB) _))
-  have hPb := partitionPrior_pos hb hN
+  have hPb := partitionPrior_pos_of_surjective hb hN
   have hlik := neg_log_likelihood hA b
   rw [flatJoint, Real.log_mul (by positivity) hPb.ne', Real.log_mul (by positivity) hPe.ne',
     Real.log_mul hL.ne' hD.ne', flatEntropy, sparseEntropy_eq _ hA b, partitionDL_eq hb hN,
@@ -504,7 +494,7 @@ theorem nestedEntropy_eq_neg_log_nestedJoint (kind : DegreePriorKind) (A : Fin N
     rw [sum_sum_blockEdges, sum_sum_eq_two_mul_numEdges hA]
   obtain ⟨hP, hup⟩ := upperEntropy_eq (numEdges A) h (blockEdges A b)
     (isAdj_blockEdges_of_isAdj hA b) hs hh
-  have hPb := partitionPrior_pos hb hN
+  have hPb := partitionPrior_pos_of_surjective hb hN
   have hlik := neg_log_likelihood hA b
   rw [nestedJoint, Real.log_mul (by positivity) hP.ne', Real.log_mul (by positivity) hPb.ne',
     Real.log_mul hL.ne' hD.ne', nestedEntropy, sparseEntropy_eq _ hA b, partitionDL_eq hb hN, hup]
