@@ -15,33 +15,33 @@ Let `q(m, n)` be the number of partitions of `m` into at most `n` parts and `u =
 
 `v = u √(-v²/2 - Li₂(1 - e^v))`, with `Li₂(z) = -∫₀^z log(1 - t)/t dt`,
 
-has exactly one positive solution `v = v(u)` (`External.Szekeres1951.existsUnique_v`). With
+has exactly one positive solution `v = v(u)` ([`External.Szekeres1951.existsUnique_v`](Basic.lean#L45)). With
 
 `f(u) = v/(2^(3/2) π u) ⋅ (1 - (1 + u²/2) e^{-v})^(-1/2)`, `g(u) = 2v/u - u log(1 - e^{-v})`,
 
 for every `ε > 0`, uniformly for `n ≥ m^(1/6)`,
 
-`q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))` (`External.Szekeres1951.szekeres`).
+`q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))` ([`External.Szekeres1951.szekeres`](Basic.lean#L68)).
 
 The theorem takes `v` as any function that solves the equation for every `u > 0`
-(`External.Szekeres1951.eq_szekeresV`: it is the package's `Nat.szekeresV` on `(0, ∞)`).
+([`External.Szekeres1951.eq_szekeresV`](Basic.lean#L51): it is the package's [`Nat.szekeresV`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/Defs.lean#L85) on `(0, ∞)`).
 
 ## Use in Peixoto 2017
 
 Eqs. (31)-(34) quote the formula, with the equation for `v` in this form, to compute `q(m, n)`
 for large arguments in the prior of the degree counts (Eq. (29)); no derivation of the paper rests
-on it. The paper's restatements are `Peixoto2017.equation31` (the formula, with the error term of
-the source), `Peixoto2017.equation32` and `Peixoto2017.equation33` (`f` and `g`) and
-`Peixoto2017.equation34` (the equation for `v`).
+on it. The paper's restatements are [`Peixoto2017.equation31`](../../Asymptotics/Equivalence.lean#L110) (the formula, with the error term of
+the source), [`Peixoto2017.equation32`](../../Asymptotics/Equivalence.lean#L84) and [`Peixoto2017.equation33`](../../Asymptotics/Equivalence.lean#L93) (`f` and `g`) and
+[`Peixoto2017.equation34`](../../Asymptotics/Equivalence.lean#L73) (the equation for `v`).
 
 ## Proof
 
-From the package IntegerPartitions: `Nat.existsUnique_szekeresV`, by Canfield's Comment 19, and
-`Nat.partitionNumberAtMost_szekeres`, by Canfield's argument (from the recurrence of `q(m, n)`, an
+From the package IntegerPartitions: [`Nat.existsUnique_szekeresV`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/Szekeres/Basic.lean#L81), by Canfield's Comment 19, and
+[`Nat.partitionNumberAtMost_szekeres`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/Szekeres/Basic.lean#L159), by Canfield's argument (from the recurrence of `q(m, n)`, an
 induction on `m` that controls the error of the formula), with the departures that the package
 records: Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the
 error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^{-v}/m)`; part (iii)
 of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants
 circular; and Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀`. The package's `v`
 solves the equation in the form `v = u √(Li₂(1 - e^{-v}))`, which is this one by Landen's identity
-`Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2` (`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`).
+`Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2` ([`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/Dilogarithm/Basic.lean#L203)).

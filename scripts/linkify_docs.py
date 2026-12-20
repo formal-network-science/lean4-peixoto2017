@@ -47,13 +47,13 @@ DOCS = ['README.md', 'docs/Peixoto2017/REPORT.md', 'docs/Peixoto2017/CREDITS.md'
         'Peixoto2017/External/Frechet1938/README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
-NAMESPACES = ['Peixoto2017', 'Peixoto2017Challenge']
+NAMESPACES = []
 # With several papers in one repository (references/multi-paper.md): the namespaces of the documents
 # in each top-level directory, tried before `NAMESPACES`, so that a short name in a paper's documents
 # names that paper's declaration; the first namespace that declares a name wins, and the longest
 # directory that contains the document is used. Example:
 # {'docs/PaperA': ['PaperA', 'PaperAChallenge'], 'docs/PaperB': ['PaperB', 'PaperBChallenge']}.
-NAMESPACES_BY_DIR = {}
+NAMESPACES_BY_DIR = {d: ['Peixoto2017', 'Peixoto2017Challenge'] for d in ['', 'docs', 'Peixoto2017']}
 # Top-level module names of the project: a code span naming such a module links to its file. With
 # one paper, every module is under `PaperName`: the library's (`PaperName.Main`,
 # `PaperName.Basic.…`) and the Challenge and the Solution (`PaperName.Challenge`,

@@ -9,23 +9,23 @@ partitions de n*, C. R. Acad. Sci. Paris 164 (1917), 35-38.
 ## Statement
 
 `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞`, where `p(m)` is the number of partitions of `m`
-(`External.HardyRamanujan1918.partitionNumber_isEquivalent`).
+([`External.HardyRamanujan1918.partitionNumber_isEquivalent`](Basic.lean#L32)).
 
 ## Use in Peixoto 2017
 
-Eq. (38) quotes the formula; the paper's restatement is `Peixoto2017.equation38`, with
+Eq. (38) quotes the formula; the paper's restatement is [`Peixoto2017.equation38`](../../Asymptotics/Equivalence.lean#L536), with
 `p(m) = q(m, m)`. The paper uses it, with Eq. (36), to estimate `log q(e_r, n_r)` in Eq. (39). The
 formalization's Eq. (39) uses it with `q(m, n) ≤ q(m, m) = p(m)` in place of Eq. (36)
-(`Peixoto2017.equation39_log_q_bigO`): for large `m` the formula gives `p(m) ≤ e^{π √(2m/3)}`, and
+([`Peixoto2017.equation39_log_q_bigO`](../../Asymptotics/Model.lean#L2432)): for large `m` the formula gives `p(m) ≤ e^{π √(2m/3)}`, and
 the finitely many other `m` add a constant that the formula does not make explicit. The forms with
-explicit constants (`Peixoto2017.equation39_log_q` and the theorems built on it) use the elementary
-bound `p(m) ≤ e^{π √(2m/3)}` for every `m` (`Nat.partitionNumberAtMost_le_exp`), whose exponent is
+explicit constants ([`Peixoto2017.equation39_log_q`](../../Asymptotics/Model.lean#L2511) and the theorems built on it) use the elementary
+bound `p(m) ≤ e^{π √(2m/3)}` for every `m` ([`Nat.partitionNumberAtMost_le_exp`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/UpperBound/Basic.lean#L207)), whose exponent is
 that of the formula, in place of the formula: an alternative to the paper's route, which no proof
 of a result of the paper uses.
 
 ## Proof
 
-From the package IntegerPartitions: `Nat.isEquivalent_partitionNumber`, by the saddle-point method
+From the package IntegerPartitions: [`Nat.isEquivalent_partitionNumber`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/HardyRamanujan/Basic.lean#L162), by the saddle-point method
 of P. Flajolet and R. Sedgewick (*Analytic Combinatorics*, Cambridge University Press, 2009,
 Section VIII.6): Cauchy's formula on their circle `|z| = 1 - π/√(6m)`; on the central arc, the
 Mellin expansion (67) of `log P(e^{-t})`, from the Mellin transform `Γ(s)ζ(s)ζ(s+1)` of their

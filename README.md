@@ -2,7 +2,7 @@
 
 [![Lean Action CI](https://github.com/formal-network-science/lean4-peixoto2017/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-network-science/lean4-peixoto2017/actions/workflows/lean_action_ci.yml)
 
-A Lean 4 formalization of Tiago P. Peixoto (2017), "Nonparametric Bayesian inference of the
+A Lean 4 formalization, in progress, of Tiago P. Peixoto (2017), "Nonparametric Bayesian inference of the
 microcanonical stochastic block model", Physical Review E 95, 012317,
 <https://doi.org/10.1103/PhysRevE.95.012317> (arXiv:1610.02703). It belongs to the hub
 [lean4-netsci-community-detection](https://github.com/formal-network-science/lean4-netsci-community-detection)
@@ -17,14 +17,15 @@ that a canonical (Poisson) model, its parameters integrated against suitable pri
 model, finds how many groups can be resolved (`√N` with flat priors, `N/ln N` with the
 hierarchy), and samples the posterior with a Markov chain.
 
-Every mathematical claim of the paper is formalized and proved: the approximate ones in precise
+Every mathematical claim of the paper is formalized and proved, except two parts whose
+formalization is in progress: the exact content of the approximation of the evidence in Sec. VII
+(Eqs. (90)-(96)) and the paper's claims on running times. The approximate claims are proved in precise
 forms with explicit errors or limits, and those that are false as printed in corrected form, most
 of them with a theorem that refutes the printed form. The results from prior work that its
 derivations use are proved too, except the convergence theorem for regular finite chains (Fréchet
-1938): the statement that the Markov chain samples the posterior eventually, `sec6_ergodic`, is
-conditional on it, as the named hypothesis `External.Frechet1938.Convergence`. The results on
-data (Sec. VIII) and the modelling approximations of Eqs. (90)-(96) are not formalized
-([`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 9).
+1938): the statement that the Markov chain samples the posterior eventually, [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L979), is
+conditional on it, as the named hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L32). The results on
+data (Sec. VIII) are not formalized ([`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 9).
 
 ## Status
 
@@ -37,7 +38,7 @@ data (Sec. VIII) and the modelling approximations of Eqs. (90)-(96) are not form
 | Sec. IV: ensemble equivalence, Eqs. (46)-(62) | proved; the limit of `ln Λ` at the fully random network corrected (E9) |
 | Sec. V: how many groups, Eqs. (63)-(73) | proved; Eqs. (69)-(70) with `⟨k⟩ > 2` (E11), the variants `∝ √N` (E13), Eqs. (71)-(73) corrected (E14, E15) |
 | Sec. VI: the algorithm, Eqs. (74)-(80) | proved, the second equality of Eq. (75) refuted (E16); the convergence of the chain conditional on Fréchet's theorem |
-| Sec. VII: model comparison, Eqs. (81)-(89) | proved; Eqs. (90)-(96) are modelling approximations, not formalized |
+| Sec. VII: model comparison, Eqs. (81)-(96) | Eqs. (81)-(89) proved; the exact content of Eqs. (90)-(96) in progress |
 | Sec. VIII: empirical networks | not formalized (results on data) |
 | Sec. IX: discussion | restates the earlier claims |
 | Appendix A: degree distributions | proved; Eqs. (A5), (A11), (A14)-(A15) corrected and the condensate at degree `0` proved (E19-E21, E23) |
@@ -51,26 +52,26 @@ The theorems marked ★ are in the Challenge,
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Eqs. (1)-(3) | `equation1` ★, `equation2` ★, `equation3` ★, `equation3_hasSum` ★ | the likelihood of a uniformly random pairing with block counts `e` is `Ξ(A)/Ω(e)` on the networks that meet the constraints, and is a probability distribution |
-| Eqs. (7)-(10) | `equation7` ★ | summed over the degrees and the edge counts, the joint is its value at `k̂(A)`, `ê(A, b)` |
-| Eqs. (19), (23) | `equation19` ★, `equation23_sum` ★ | the canonical partition prior integrates to the microcanonical one; the prior of partitions into nonempty groups sums to `1` |
-| Eqs. (24)-(29) | `degreePrior_hasSum` ★, `equation29` ★ | the three degree priors are distributions; `q(m, n)` counts the degree counts of `n` nodes |
-| Eqs. (30), (37) | `equation30` ★, `equation30_boundary` ★, `equation37` ★ | the recurrence of `q(m, n)` with `q(0, n) = 1`; Euler's recurrence over all `k ≠ 0` |
-| Eqs. (4), (40), (44) | `equation4_hasSum` ★, `equation40_hasSum` ★, `equation44_hasSum` ★ | the edge prior (40) and the flat and hierarchical models are probability distributions |
-| Sec. III D | `sec3d_telescope` ★, `sec3d_oneLevel` ★, `sec3d_oneGroup` ★ | the configuration model at every level telescopes; one level above the groups gives the flat model times `1/B` |
-| Eq. (18) | `equation18` | `-N H(n) - (B - 1) ln(N + 1) ≤ ln P(b, n \| B) ≤ -N H(n)` |
-| Eq. (39) | `equation39_bigO`, `equation39` | for `e_r ≤ c n_r`, the logarithm of the conditioned degree prior is `-∑_r n_r H(η_r)` within `K ∑_r √n_r`, with `K` depending only on `c`, by the paper's route through Eq. (38); within `(π√(2c/3) + 1) ∑_r √n_r` by the elementary bound `p(m) ≤ e^{π√(2m/3)}` |
-| Eqs. (51), (55), (56) | `equation51` ★, `equation55` ★, `equation56` ★ | the canonical marginal likelihoods; option 2 is the microcanonical model with a geometric prior on the edge counts |
-| Eq. (68) | `equation68`, `equation68_sharp` | the planted log-joint, with an explicit error, uniformly in the number of groups `q ≤ N/2` |
-| Eqs. (69)-(70) | `equation69`, `sec5_sqrtN` | every maximizer satisfies `q*/√N → x(⟨k⟩)`, and `B* = min(B, x(⟨k⟩)√N)` asymptotically |
-| Sec. V, variants | `sec5_variants_canonical51`, `sec5_variants_canonical55` | the canonical models also have `B_max ∝ √N` |
-| Eq. (73) | `equation73` | with the uniform hierarchy, `q* ln N/N → (σ - 1)(⟨k⟩ - 2)/(2σ)` |
-| Eqs. (75)-(76) | `equation75`, `sec6_levelConditional`, `sec6_bottomConditional` | the posterior factorizes by levels, and each level given the others is proportional to `P(e_{l-1} \| e_l, b_l) P(b_l)` |
-| Sec. VI | `sec6_detailedBalance` ★, `equation80_sum` ★, `equation80_pos` ★, `sec6_steps` ★ | Metropolis-Hastings detailed balance; the proposal (80) and the procedure that samples it |
-| Sec. VI | `sec6_constraint`, `sec6_ergodic` | the constrained moves join any two hierarchies; the chain converges to the posterior (under Fréchet's theorem) |
-| Eqs. (84)-(86) | `equation84` ★, `equation84_tsum` | the log-evidence is the average log-joint plus the posterior entropy |
-| Eqs. (A13), (A15) | `equationA13`, `equationA15` | the Bose-Einstein profile, and `⟨k²⟩ ~ 2ζ(3)(⟨k⟩/ζ(2))^{3/2}√N` |
-| Eqs. (B1), (B5) | `equationB1`, `equationB5_hasSum` | the directed likelihood; the directed degree prior with separate in- and out-degree counts |
+| Eqs. (1)-(3) | [`equation1`](Peixoto2017/Model.lean#L70) ★, [`equation2`](Peixoto2017/Model.lean#L78) ★, [`equation3`](Peixoto2017/Model.lean#L240) ★, [`equation3_hasSum`](Peixoto2017/Model.lean#L271) ★ | the likelihood of a uniformly random pairing with block counts `e` is `Ξ(A)/Ω(e)` on the networks that meet the constraints, and is a probability distribution |
+| Eqs. (7)-(10) | [`equation7`](Peixoto2017/Inference.lean#L72) ★ | summed over the degrees and the edge counts, the joint is its value at `k̂(A)`, `ê(A, b)` |
+| Eqs. (19), (23) | [`equation19`](Peixoto2017/PartitionPrior.lean#L236) ★, [`equation23_sum`](Peixoto2017/PartitionPrior.lean#L597) ★ | the canonical partition prior integrates to the microcanonical one; the prior of partitions into nonempty groups sums to `1` |
+| Eqs. (24)-(29) | [`degreePrior_hasSum`](Peixoto2017/DegreePrior.lean#L666) ★, [`equation29`](Peixoto2017/DegreePrior.lean#L366) ★ | the three degree priors are distributions; `q(m, n)` counts the degree counts of `n` nodes |
+| Eqs. (30), (37) | [`equation30`](Peixoto2017/DegreePrior.lean#L439) ★, [`equation30_boundary`](Peixoto2017/DegreePrior.lean#L449) ★, [`equation37`](Peixoto2017/DegreePrior.lean#L482) ★ | the recurrence of `q(m, n)` with `q(0, n) = 1`; Euler's recurrence over all `k ≠ 0` |
+| Eqs. (4), (40), (44) | [`equation4_hasSum`](Peixoto2017/Hierarchy.lean#L588) ★, [`equation40_hasSum`](Peixoto2017/Hierarchy.lean#L228) ★, [`equation44_hasSum`](Peixoto2017/Hierarchy.lean#L625) ★ | the edge prior (40) and the flat and hierarchical models are probability distributions |
+| Sec. III D | [`sec3d_telescope`](Peixoto2017/Hierarchy.lean#L662) ★, [`sec3d_oneLevel`](Peixoto2017/Hierarchy.lean#L672) ★, [`sec3d_oneGroup`](Peixoto2017/Hierarchy.lean#L680) ★ | the configuration model at every level telescopes; one level above the groups gives the flat model times `1/B` |
+| Eq. (18) | [`equation18`](Peixoto2017/Asymptotics/Model.lean#L1326) | `-N H(n) - (B - 1) ln(N + 1) ≤ ln P(b, n \| B) ≤ -N H(n)` |
+| Eq. (39) | [`equation39_bigO`](Peixoto2017/Asymptotics/Model.lean#L2709), [`equation39`](Peixoto2017/Asymptotics/Model.lean#L2724) | for `e_r ≤ c n_r`, the logarithm of the conditioned degree prior is `-∑_r n_r H(η_r)` within `K ∑_r √n_r`, with `K` depending only on `c`, by the paper's route through Eq. (38); within `(π√(2c/3) + 1) ∑_r √n_r` by the elementary bound `p(m) ≤ e^{π√(2m/3)}` |
+| Eqs. (51), (55), (56) | [`equation51`](Peixoto2017/Equivalence.lean#L908) ★, [`equation55`](Peixoto2017/Equivalence.lean#L982) ★, [`equation56`](Peixoto2017/Equivalence.lean#L1083) ★ | the canonical marginal likelihoods; option 2 is the microcanonical model with a geometric prior on the edge counts |
+| Eq. (68) | [`equation68`](Peixoto2017/Asymptotics/Resolution.lean#L1433), [`equation68_sharp`](Peixoto2017/Asymptotics/Resolution.lean#L1382) | the planted log-joint, with an explicit error, uniformly in the number of groups `q ≤ N/2` |
+| Eqs. (69)-(70) | [`equation69`](Peixoto2017/Asymptotics/Resolution.lean#L1948), [`sec5_sqrtN`](Peixoto2017/Asymptotics/Resolution.lean#L2158) | every maximizer satisfies `q*/√N → x(⟨k⟩)`, and `B* = min(B, x(⟨k⟩)√N)` asymptotically |
+| Sec. V, variants | [`sec5_variants_canonical51`](Peixoto2017/Asymptotics/Resolution.lean#L3007), [`sec5_variants_canonical55`](Peixoto2017/Asymptotics/Resolution.lean#L3039) | the canonical models also have `B_max ∝ √N` |
+| Eq. (73) | [`equation73`](Peixoto2017/Asymptotics/Resolution.lean#L4830) | with the uniform hierarchy, `q* ln N/N → (σ - 1)(⟨k⟩ - 2)/(2σ)` |
+| Eqs. (75)-(76) | [`equation75`](Peixoto2017/Sampling.lean#L101), [`sec6_levelConditional`](Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](Peixoto2017/Sampling.lean#L614) | the posterior factorizes by levels, and each level given the others is proportional to `P(e_{l-1} \| e_l, b_l) P(b_l)` |
+| Sec. VI | [`sec6_detailedBalance`](Peixoto2017/Sampling.lean#L642) ★, [`equation80_sum`](Peixoto2017/Sampling.lean#L689) ★, [`equation80_pos`](Peixoto2017/Sampling.lean#L700) ★, [`sec6_steps`](Peixoto2017/Sampling.lean#L712) ★ | Metropolis-Hastings detailed balance; the proposal (80) and the procedure that samples it |
+| Sec. VI | [`sec6_constraint`](Peixoto2017/Asymptotics/Ergodicity.lean#L598), [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L979) | the constrained moves join any two hierarchies; the chain converges to the posterior (under Fréchet's theorem) |
+| Eqs. (84)-(86) | [`equation84`](Peixoto2017/Comparison.lean#L163) ★, [`equation84_tsum`](Peixoto2017/Comparison.lean#L141) | the log-evidence is the average log-joint plus the posterior entropy |
+| Eqs. (A13), (A15) | [`equationA13`](Peixoto2017/Asymptotics/AppendixA.lean#L1410), [`equationA15`](Peixoto2017/Asymptotics/AppendixA.lean#L1601) | the Bose-Einstein profile, and `⟨k²⟩ ~ 2ζ(3)(⟨k⟩/ζ(2))^{3/2}√N` |
+| Eqs. (B1), (B5) | [`equationB1`](Peixoto2017/AppendixB.lean#L375), [`equationB5_hasSum`](Peixoto2017/AppendixB.lean#L758) | the directed likelihood; the directed degree prior with separate in- and out-degree counts |
 | graph-tool | `GraphTool.flatEntropy_eq_neg_log_flatJoint`, `GraphTool.nestedEntropy_eq_neg_log_nestedJoint` | graph-tool's description lengths are `-ln` of the joints of Eqs. (4) and (44) |
 
 The claims in running text are named by the labels of
@@ -83,8 +84,8 @@ The paper states that positive proposals with the Metropolis-Hastings acceptance
 hierarchical partitions are eventually sampled from the correct posterior distribution". The
 formalization proves that the chain's matrix is row-stochastic, irreducible under the paper's
 constrained moves, aperiodic and in detailed balance with the posterior; the convergence of its
-powers is the classical theorem for regular finite chains, which `sec6_ergodic` takes as the
-hypothesis `External.Frechet1938.Convergence`, by the maintainer's decision. It is a hypothesis of
+powers is the classical theorem for regular finite chains, which [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L979) takes as the
+hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L32), by the maintainer's decision. It is a hypothesis of
 that one statement, not an axiom, and is discharged once a library proves the theorem; a short
 route for this reversible chain is in [`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 11.
 
@@ -115,7 +116,7 @@ Eq. (38).
 
 - `lake build` succeeds; the only `sorry`s are the Challenge's, by design. There is no `axiom`.
 - [`scripts/Audit.lean`](scripts/Audit.lean) checks that every declaration of the library, and of
-  the libraries it requires, depends only on `propext`, `Classical.choice` and `Quot.sound`.
+  the libraries it requires, depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
 - [`scripts/route_check.py`](scripts/route_check.py) checks that each proof uses the results that
   the paper's derivation cites; the differences, with their reasons, are in
   [`route_differences.tsv`](docs/Peixoto2017/route_differences.tsv).
@@ -158,7 +159,7 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 
 | Path | Contents |
 | --- | --- |
-| [`Peixoto2017/`](Peixoto2017) | the paper's library: `Defs` (the definitions of the Challenge), `Bridges`, `Model`, `Inference`, `PartitionPrior`, `DegreePrior`, `Hierarchy`, `Equivalence`, `Resolution`, `Sampling`, `Comparison`, `AppendixA`, `AppendixB`, `GraphTool`, and the approximate claims in `Asymptotics/` |
+| [`Peixoto2017/`](Peixoto2017) | the paper's library: `Defs` (the definitions of the Challenge), `Bridges`, `Model`, `Inference`, `PartitionPrior`, `DegreePrior`, [`Hierarchy`](palomar/Peixoto2017/Challenge.lean#L243), `Equivalence`, `Resolution`, `Sampling`, `Comparison`, `AppendixA`, `AppendixB`, `GraphTool`, and the approximate claims in `Asymptotics/` |
 | [`Peixoto2017/Basic/`](Peixoto2017/Basic) | general mathematics, in Mathlib's namespaces |
 | [`Peixoto2017/External/`](Peixoto2017/External) | the cited results: Szekeres, Erdős and Lehner, Hardy and Ramanujan, and Fréchet's theorem as a hypothesis |
 | [`palomar/Peixoto2017/`](palomar/Peixoto2017) | the Palomar submission |
