@@ -178,7 +178,9 @@ that factorizes over the levels and over the nodes of each upper level,
 distributions, is a probability distribution; its first level is `q^1`, its node marginals at the
 upper levels (Eq. (92)) are the `q_i^l`, and its entropy is the entropy of `q^1` plus the entropies
 `H_l` of the upper levels (Eq. (96)). The paper assumes this form of the posterior; what is stated
-is the content of the assumption, not that the posterior has the form.
+is the content of the assumption, not that the posterior has the form. The paper prints the factor
+of the first level as `q_i^1(b_1)`, a misprint for `q^1(b_1)`: the index `i` is bound by nothing,
+and the factor is the distribution of the whole first level, which Eq. (91) approximates.
 
 Proof: the paper states it; the standard argument. The upper levels form a product of normalized
 factors, which sums to `1` and has the `q_i^l` as marginals; `-x ln x` splits on the product
@@ -197,7 +199,8 @@ theorem equation90 {L : ℕ} {B : ℕ → ℕ} (q₁ : (Fin N → Fin (B 0)) →
     fun l => by
       rw [← Fintype.prod_sum]
       exact Finset.prod_eq_one fun i _ => hqu' l i
-  have hU : ∑ y : (l : Fin L) → Fin (B l) → Fin (B ((l : ℕ) + 1)), ∏ l, ∏ i, qu l i (y l i) = 1 := by
+  have hU : ∑ y : (l : Fin L) → Fin (B l) → Fin (B ((l : ℕ) + 1)), ∏ l, ∏ i, qu l i (y l i) =
+      1 := by
     have h := Fintype.prod_sum fun (l : Fin L) (w : Fin (B l) → Fin (B ((l : ℕ) + 1))) =>
       ∏ i, qu l i (w i)
     rw [← h]
@@ -496,7 +499,8 @@ private theorem betheForm_leaf {H H' : SimpleGraph (Fin N)} [DecidableRel H.Adj]
     intro a
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ v)]
     simp only [hkv, Nat.cast_one, sub_self, zpow_zero, one_mul]
-    exact Finset.prod_congr rfl fun i hi => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
+    exact Finset.prod_congr rfl fun i hi => by
+      rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
   have hmem : u ∈ Finset.univ.erase v := Finset.mem_erase.2 ⟨huv, Finset.mem_univ u⟩
   have hNP' : qn u (x u) ≠ 0 → ∀ a, ∏ i, qn i (Function.update x v a i) ^
       (1 - (degree (H'.adjMatrix ℕ) i : ℤ)) = qn v a * (qn u (x u) *
@@ -952,9 +956,9 @@ theorem equation91_not_forest :
 /-- **Eq. (94)** (`peixoto2017:eq:free-energy-approx`). For a nonnegative joint `P` of the
 hierarchical partitions of one shape with a positive sum `Z` (the evidence), whose posterior
 `q = P / Z` has the form that Sec. VII assumes, the Bethe form (Eq. (91)) of the node and pair
-marginals of its first level (Eqs. (92)-(93)) on a network whose graph is a forest, times the
-product of its node marginals at the upper levels (Eq. (90)), the log-evidence is the average
-log-joint plus the entropies of the levels (Eqs. (95)-(96)), exactly:
+marginals of its first level (Eqs. (92)-(93)) on a forest `G`, times the product of its node
+marginals at the upper levels (Eq. (90)), the log-evidence is the average log-joint plus the
+entropies of the levels (Eqs. (95)-(96)), exactly:
 `ln Z = ∑ q ln P + H_1 + ∑_{l>1} H_l`. The paper writes `≈`, the form being an assumption; the
 identity is Eq. (84) (`equation84`) with the entropy of the posterior computed from the form. The
 evidence `Z` is that of one shape: for the joint of the hierarchical model it is the sum of the
@@ -1006,8 +1010,9 @@ theorem equation94 {L : ℕ} {B : ℕ → ℕ} (G : SimpleGraph (Fin N)) [Decida
     rw [← hq1]
     exact Finset.sum_fiberwise _ (fun z => z.2 l i) q
   -- the entropy of the assumed form (Eqs. (90) and (96))
-  obtain ⟨-, -, -, -, h90⟩ := equation90 (betheForm (G.adjMatrix ℕ) (pairMarginal Q) (nodeMarginal Q))
-    hB0 hB1 (upperMarginal q) hqu0 hqu1
+  obtain ⟨-, -, -, -, h90⟩ :=
+    equation90 (betheForm (G.adjMatrix ℕ) (pairMarginal Q) (nodeMarginal Q))
+      hB0 hB1 (upperMarginal q) hqu0 hqu1
   have hH : -∑ z, q z * Real.log (q z) = betheEntropy (G.adjMatrix ℕ) (pairMarginal Q)
       (nodeMarginal Q) + ∑ l, levelEntropy (upperMarginal q l) := by
     rw [← h95, ← h90, ← Finset.sum_neg_distrib]

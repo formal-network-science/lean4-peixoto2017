@@ -34,5 +34,4 @@ peixoto2017:eq:free-energy-approx	+peixoto2017:eq:full_joint	the sum of the mode
 peixoto2017:sec4:cost	+peixoto2017:sec3e:locality	"as already mentioned": the entries of the block counts that a move changes are those of the locality of Sec. III E
 peixoto2017:sec6:sweep	+peixoto2017:eq:model_dc	the joint stays positive after an accepted move, so that the next log-ratio is defined, from the closed form of Eq. (3)
 peixoto2017:sec6:proposalcost	-peixoto2017:eq80	Eq. (80) enters as the definition of the proposal (smartProposal), which the algorithm is proved to compute and to sample
-peixoto2017:sec6:proposalcost	-peixoto2017:sec6:sweep	the sweep with the proposals of Eq. (80) is proved by the induction over the nodes that also proves the symmetric sweep, not from its statement
 peixoto2017:sec6:proposalcost	+peixoto2017:eq:model_dc	the joint stays positive after an accepted move, from the closed form of Eq. (3), as in the symmetric sweep

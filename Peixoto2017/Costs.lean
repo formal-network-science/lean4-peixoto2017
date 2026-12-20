@@ -34,16 +34,20 @@ The paper's claims on the cost of its computations:
   when `k_i` is bounded, and `O(k_i)` of those of option 2 (Eq. (55)), whatever `B`
   (`sec4_cost_option1`, `sec4_cost_option2`, with the factors of `sec4_cost_option1_factors` and
   `sec4_cost_option2_factors`);
-* Sec. VI: a sweep of the bottom level, one move attempt per node, takes `O(N + E)` steps, and
-  `O(E)` when no node is isolated, independently of `B` (`sec6_sweep_correct`,
-  `sec6_sweep_steps`, `sec6_sweep_steps_of_degree_pos`);
+* Sec. VI: for the moves that keep `B`, a sweep of the bottom level, one move attempt per node,
+  takes `O(N + E)` steps, and `O(E)` when no node is isolated, independently of `B`, for any
+  computation of the proposal ratio in `O(k_i)` steps (`sec6_sweepWith_correct`,
+  `sec6_sweepWith_steps`), with a symmetric proposal in particular (`sec6_sweep_correct`,
+  `sec6_sweep_steps`, `sec6_sweep_steps_of_degree_pos`); as printed, the claim covers the moves
+  into a new group too, for which the cost `O(k_i)` of a move fails
+  (`sec3e_locality_newGroup_unbounded`);
 * Sec. VI: the proposal of Eq. (80) is drawn in `O(1)` steps from random inputs whose law does not
   depend on the state, with the half-edges of each group kept in arrays, and its law is Eq. (80)
   (`sec6_drawEq80_law`, `sec6_drawEq80_steps`); its forward and reverse probabilities are computed
   in `O(k_i)` steps, independently of `B` (`sec6_moveProposals_correct`,
-  `sec6_moveProposals_steps`); and the sweep that includes their ratio in the acceptance, with
-  given or drawn proposals, stays `O(N + E)`, and `O(E)` when no node is isolated
-  (`sec6_sweepEq80_correct`, `sec6_sweepEq80_steps`, `sec6_sweepEq80_steps_of_degree_pos`,
+  `sec6_moveProposals_steps`); and for the moves that keep `B` the sweep that includes their ratio
+  in the acceptance, with given or drawn proposals, stays `O(N + E)`, and `O(E)` when no node is
+  isolated (`sec6_sweepEq80_correct`, `sec6_sweepEq80_steps`, `sec6_sweepEq80_steps_of_degree_pos`,
   `sec6_sweepDrawStep_correct`, `sec6_sweepDraw_steps`, `sec6_sweepDraw_steps_of_degree_pos`).
 
 ## The cost model
@@ -65,9 +69,11 @@ which is zero between uses, and each use clears the entries it wrote, one step p
 node is an array of its neighbours with multiplicity (`A_ij` copies of `j ≠ i`, and `A_ii` copies
 of `i`), read in order or at a given index, one step per entry read. The tables of `ln m!`,
 `ln m!!` and `ln q(m, n)` (`LogTables`) are inputs computed once before the inference, the table of
-`q` by `qTable`; they hold exact values, as the paper's table of `q` does for `m < 10^4`. The bounds
-count steps: the cost of arithmetic on large numbers (the entries of the table of `q` grow like
-`e^{c√m}`) is not counted, as in the paper's statements.
+`q` by `qTable`; they hold exact values at every argument (`LogTables.Correct`), each read in one
+step. The paper's table of `q` is exact for `m < 10^4` only: for larger arguments the paper
+computes `q(m, n)` by the approximations of Eqs. (31)-(35), which these bounds do not cover. The
+bounds count steps: the cost of arithmetic on large numbers (the entries of the table of `q` grow
+like `e^{c√m}`) is not counted, as in the paper's statements.
 
 ## The moves
 
@@ -223,7 +229,13 @@ end Costed
 `q(m, 0) = 0` for `m ≥ 1`, and for `n ≥ 1` the recurrence of Eq. (30),
 `q(m, n) = q(m, n - 1) + q(m - n, n)`, where `q(m - n, n)` is read at `q(m - n, min(n, m - n))`,
 the table holding only the entries `n ≤ m` (`q(m', n) = q(m', m')` for `n ≥ m'`,
-`equation30_boundary`). -/
+`equation30_boundary`).
+
+Departure from the paper: the paper starts the recurrence from `q(m, 1) = 1` for `m > 0` and
+`q(m, n) = 0` for `m ≤ 0` or `n ≤ 0`. The second condition is wrong at `m = 0`, where
+`q(0, n) = 1` (the empty partition), and with it the recurrence gives `q(n, n) = q(n, n - 1)`, so
+that `q(2, 2) = 1` in place of `2`. The table starts from `q(0, 0) = 1` and `q(m, 0) = 0` for
+`m ≥ 1`, the boundary values of `equation30_boundary`, from which `q(m, 1) = 1` follows. -/
 def qEntry (T : ℕ → ℕ → ℕ) (m n : ℕ) : ℕ :=
   if n = 0 then (if m = 0 then 1 else 0) else T m (n - 1) + T (m - n) (min n (m - n))
 
@@ -231,7 +243,10 @@ def qEntry (T : ℕ → ℕ → ℕ) (m n : ℕ) : ℕ :=
 `m = 0, 1, …, M`, and in each row for `n = 0, 1, …, m`: one step per entry, which reads two entries
 already computed, adds them and writes the sum. The algorithm creates its table: an array with one
 entry for each `n ≤ m ≤ M`, each written once, so that the bound counts its creation. The entries
-outside the range are `0` and are never read. -/
+outside the range are `0` and are never read.
+
+Departure from the paper: the boundary values are those of `qEntry`, from `q(0, 0) = 1`, in place
+of the printed `q(m, n) = 0` for `m ≤ 0`, with which the recurrence gives `q(2, 2) = 1`. -/
 def qTable (M : ℕ) : Costed (ℕ → ℕ → ℕ) :=
   (List.range (M + 1)).foldlM (fun T m =>
     (List.range (m + 1)).foldlM (fun T n =>
@@ -304,6 +319,10 @@ private theorem qTable_rows (M : ℕ) : ∀ m ≤ M, ∀ n ≤ m,
 
 /-- **Sec. III C** (`peixoto2017:sec3c:table`). The table filled by the recurrence of Eq. (30)
 holds `q(m, n)` for every `m ≤ M` and `n ≤ m`.
+
+Departure from the paper: the table starts from `q(0, 0) = 1` (`qEntry`); the printed boundary
+condition `q(m, n) = 0` for `m ≤ 0` would give `q(2, 2) = 1` in place of `2`. The recurrence is the
+paper's.
 
 Proof: row by row, each entry is computed by Eq. (30) (`equation30`) from entries of the same row
 or of an earlier one, with the boundary values of `equation30_boundary`. -/
@@ -2710,8 +2729,9 @@ by `ratio` from the arrays, the two groups and the scan of `i`. The proposed gro
 rejected at once if it is the group `r` of `i`, if `i` is alone in `r`, or if `r` and `s` are in
 different groups of level 2 (`up r ≠ up s`). Otherwise the move is accepted when
 `θ_i < Δ ln P + ln (P(s → r) / P(r → s))`, the Metropolis-Hastings criterion of Eq. (77) with
-`θ_i = ln u_i` for a uniform `u_i ∈ (0, 1)`; the scratch array is cleared, and the partition and its
-arrays are updated. -/
+`θ_i = ln u_i` for a uniform `u_i ∈ (0, 1)`. An accepted move updates the partition and its arrays,
+reading the counts of the scan, and then clears the scratch array; a rejected one clears it after
+the decision. -/
 noncomputable def sweepStepWith (ratio : GroupStats N B → Fin B → Fin B → Scan B → Costed ℝ)
     (kind : DegreePriorKind) (tab : LogTables) (up : Fin B → ℕ) (adj : Fin N → List (Fin N))
     (prop : Fin N → Fin B) (θ : Fin N → ℝ) (x : (Fin N → Fin B) × GroupStats N B) (i : Fin N) :
@@ -2725,12 +2745,14 @@ noncomputable def sweepStepWith (ratio : GroupStats N B → Fin B → Fin B → 
     let dg ← groupDelta kind tab x.2 r s sc.deg
     let lr ← ratio x.2 r s sc
     let accept ← Costed.step (decide (θ i < dp + dg + lr))
-    let z ← clearScratch sc
     if accept then
       let st ← applyMove x.2 i r s sc
       let b ← Costed.step (Function.update x.1 i s)
+      let z ← clearScratch sc
       pure (b, { st with scratch := z })
-    else pure (x.1, { x.2 with scratch := z })
+    else
+      let z ← clearScratch sc
+      pure (x.1, { x.2 with scratch := z })
   else pure x
 
 /-- A sweep of the bottom level (Peixoto 2017, Sec. VI) with the proposal ratio computed by
@@ -2788,37 +2810,52 @@ private theorem sweepStepWith_within (ratio : GroupStats N B → Fin B → Fin B
       let dg ← groupDelta kind tab x.2 r s v.deg
       let lr ← ratio x.2 r s v
       let accept ← Costed.step (decide (θ i < dp + dg + lr))
-      let z ← clearScratch v
       if accept then
         let st ← applyMove x.2 i r s v
         let b ← Costed.step (Function.update x.1 i s)
+        let z ← clearScratch v
         pure (b, { st with scratch := z })
-      else pure (x.1, { x.2 with scratch := z }) : Costed ((Fin N → Fin B) × GroupStats N B)).Within
-        (3 + v.groups.length + (3 + (c₀ + c₁ * v.groups.length + (1 + (v.groups.length +
-          (10 + 4 * v.groups.length + v.deg + (1 + 0))))))) := fun r s =>
+      else
+        let z ← clearScratch v
+        pure (x.1, { x.2 with scratch := z }) : Costed ((Fin N → Fin B) × GroupStats N B)).Within
+        (3 + v.groups.length + (3 + (c₀ + c₁ * v.groups.length + (1 +
+          (10 + 4 * v.groups.length + v.deg + (1 + (v.groups.length + 0))))))) := fun r s =>
     (pairDelta_within tab x.2 r s v).bind fun _ => (groupDelta_within kind tab x.2 r s _).bind
       fun _ => (hratio x.2 r s v).bind fun _ => (Costed.within_step _).bind fun _ =>
-        (clearScratch_within v).bind fun _ => Costed.within_ite
+        Costed.within_ite
           (fun _ => (applyMove_within x.2 i r s v).bind fun _ => (Costed.within_step _).bind
-            fun _ => Costed.within_pure _)
-          (fun _ => (Costed.within_pure _).mono (Nat.zero_le _))
+            fun _ => (clearScratch_within v).bind fun _ => Costed.within_pure _)
+          (fun _ => ((clearScratch_within v).bind fun _ => Costed.within_pure _).mono (by omega))
   refine ((scanNeighbours_runs x.2.scratch x.1 i (adj i)).bind_within (hin _ _)).mono ?_
   rw [hk] at *
   have : c₁ * v.groups.length ≤ c₁ * (adj i).length := Nat.mul_le_mul_left _ hg
   nlinarith
 
-/-- A sweep whose attempts take at most `a + c k_i` steps takes at most `a N + 2c E` steps. -/
-private theorem sweepWith_within (ratio : GroupStats N B → Fin B → Fin B → Scan B → Costed ℝ)
+/-- **Sec. VI** (`peixoto2017:sec6:sweep`). A sweep whose proposal ratio is computed by `ratio`
+in at most `c₀ + c₁ g` steps, `g` the number of groups of the scan of the node, takes at most
+`(21 + c₀) N + 2 (8 + c₁) E` steps on a network with `N` nodes and `E` edges, whatever the number
+`B` of groups and the state it starts from: `O(N + E)`, each node costing `O(k_i + 1)`.
+
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; these moves change the
+size of a group of level 2, and a move into a new group can change a number of factors of the joint
+that grows with `B` whatever `k_i` (`sec3e_locality_newGroup_unbounded`). The claim that a sweep
+takes `O(E)` is proved for the moves that keep `B`, as `sec3e_moveDelta_steps` is for one move.
+
+Proof: each attempt takes at most `21 + c₀ + 2k_i + (6 + c₁) g` steps, `g ≤ k_i`, and the degrees
+add up to `2E`. -/
+theorem sec6_sweepWith_steps (ratio : GroupStats N B → Fin B → Fin B → Scan B → Costed ℝ)
     (c₀ c₁ : ℕ) (hratio : ∀ st r s (sc : Scan B),
         (ratio st r s sc).Within (c₀ + c₁ * sc.groups.length))
     (kind : DegreePriorKind) (tab : LogTables) (A : Fin N → Fin N → ℕ) (hA : IsAdj A)
     (up : Fin B → ℕ) (adj : Fin N → List (Fin N)) (hadj : ∀ i j, (adj i).count j = A i j)
     (prop : Fin N → Fin B) (θ : Fin N → ℝ) (x : (Fin N → Fin B) × GroupStats N B) :
-    (sweepWith ratio kind tab up adj prop θ x).Within
-      ((21 + c₀) * N + (8 + c₁) * (2 * numEdges A)) := by
-  refine (Costed.within_foldlM (fun i => 21 + c₀ + (8 + c₁) * (adj i).length) _
+    (sweepWith ratio kind tab up adj prop θ x).steps ≤
+      (21 + c₀) * N + (8 + c₁) * (2 * numEdges A) := by
+  refine ((Costed.within_foldlM (fun i => 21 + c₀ + (8 + c₁) * (adj i).length) _
     (fun x i _ => sweepStepWith_within ratio c₀ c₁ hratio kind tab up adj prop θ x i) x).mono
-    (le_of_eq ?_)
+    (le_of_eq ?_)).steps_le
   rw [← costs_sum_length_adj A hA adj hadj, ← Fin.sum_univ_def, sum_add_distrib, ← mul_sum]
   simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
   ring
@@ -2939,13 +2976,15 @@ private theorem sweepStepWith_spec (ratio : GroupStats N B → Fin B → Fin B �
         rw [← hv]
         refine (pairDelta_gives tab st (b i) (prop i) v).bind
           ((groupDelta_gives kind tab st (b i) (prop i) v.deg).bind ((hratio hs).bind
-            ((Costed.gives_step _).bind ((clearScratch_gives v).bind ?_))))
+            ((Costed.gives_step _).bind ?_)))
         rw [← (pairDelta_gives tab st (b i) (prop i) v).value_eq,
           ← (groupDelta_gives kind tab st (b i) (prop i) v.deg).value_eq, hΔ,
-          decide_eq_true hacc, ite_eq_left rfl, ← (clearScratch_gives v).value_eq]
+          decide_eq_true hacc, ite_eq_left rfl]
         obtain ⟨d, hd⟩ := applyMove_gives st i (b i) (prop i) v
-        refine Costed.Gives.bind ⟨d, hd⟩ ((Costed.gives_step _).bind ?_)
-        rw [← (applyMove_gives st i (b i) (prop i) v).value_eq]
+        refine Costed.Gives.bind ⟨d, hd⟩ ((Costed.gives_step _).bind
+          ((clearScratch_gives v).bind ?_))
+        rw [← (applyMove_gives st i (b i) (prop i) v).value_eq,
+          ← (clearScratch_gives v).value_eq]
         exact Costed.gives_pure _
       rw [hg.value_eq]
       refine ⟨?_, applyMove_represents A hA adj hadj b st hst i (prop i) hs, hpos'⟩
@@ -2961,10 +3000,12 @@ private theorem sweepStepWith_spec (ratio : GroupStats N B → Fin B → Fin B �
         rw [← hv]
         refine (pairDelta_gives tab st (b i) (prop i) v).bind
           ((groupDelta_gives kind tab st (b i) (prop i) v.deg).bind ((hratio hs).bind
-            ((Costed.gives_step _).bind ((clearScratch_gives v).bind ?_))))
+            ((Costed.gives_step _).bind ?_)))
         rw [← (pairDelta_gives tab st (b i) (prop i) v).value_eq,
           ← (groupDelta_gives kind tab st (b i) (prop i) v.deg).value_eq, hΔ,
-          decide_eq_false hacc, ite_eq_right Bool.false_ne_true, ← (clearScratch_gives v).value_eq]
+          decide_eq_false hacc, ite_eq_right Bool.false_ne_true]
+        refine (clearScratch_gives v).bind ?_
+        rw [← (clearScratch_gives v).value_eq]
         exact Costed.gives_pure _
       rw [hg.value_eq]
       refine ⟨?_, costs_represents_scratch adj A b st hst _ hz, hpos⟩
@@ -2992,12 +3033,25 @@ private theorem costs_gives_value {α : Type} {m : Costed α} {c : ℕ} (h : m.W
   rw [Costed.Gives.value_eq (show m.Gives v from ⟨d, hd⟩)]
   exact ⟨d, hd⟩
 
-/-- A sweep, from a state of positive probability with arrays that hold its partition, reaches
-the partition of the Metropolis-Hastings decisions (`sweepSpecWith`) with arrays that hold it, when
-the proposal ratio is computed by `ratio` as `lratio`.
+/-- **Sec. VI** (`peixoto2017:sec6:sweep`). From a state of positive probability, with arrays that
+hold its partition, adjacency lists of the network and correct tables, the sweep whose proposal
+ratio is computed by `ratio`, in a bounded number of steps, reaches the partition that the
+Metropolis-Hastings decisions on the joint with the logarithm `lratio` of the proposal ratio give
+(`sweepSpecWith`), and returns arrays that hold it, when `ratio` computes `lratio b i (prop i)`
+from arrays that hold `b` and the scan of `i`.
 
-Proof: by induction over the nodes, from `sweepStepWith_spec`. -/
-private theorem sweepWith_spec (ratio : GroupStats N B → Fin B → Fin B → Scan B → Costed ℝ)
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; for these moves the
+change of the joint is not computed from `O(k_i)` terms (`sec3e_locality_newGroup_unbounded`), and
+the claims of Sec. VI on the sweep are proved for the moves that keep `B`, as
+`sec3e_moveDelta_steps` is for one move.
+
+Proof: by induction over the nodes. At each attempt the change computed is that of the joint, as in
+`sec3e_moveDelta_correct`, the two groups being in the same group of level 2 so that the edge counts
+of level 2 do not change; `applyMove` writes the new statistics and moves each half-edge of `i`, the
+last half-edge of the old group taking its position. -/
+theorem sec6_sweepWith_correct (ratio : GroupStats N B → Fin B → Fin B → Scan B → Costed ℝ)
     (lratio : (Fin N → Fin B) → Fin N → Fin B → ℝ) (c₀ c₁ : ℕ)
     (hwithin : ∀ st r s (sc : Scan B), (ratio st r s sc).Within (c₀ + c₁ * sc.groups.length))
     (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ) (h : Hierarchy B)
@@ -3005,7 +3059,7 @@ private theorem sweepWith_spec (ratio : GroupStats N B → Fin B → Fin B → S
     (htab : tab.Correct) (prop : Fin N → Fin B) (θ : Fin N → ℝ)
     (hratio : ∀ (b : Fin N → Fin B) (st : GroupStats N B), st.Represents adj A b → ∀ i,
       b i ≠ prop i → (ratio st (b i) (prop i)
-        ((adj i).foldl (scanStep b i) ⟨st.scratch, 0, [], 0⟩)).Gives (lratio b i (prop i)))
+        (scanNeighbours st.scratch b i (adj i)).value).Gives (lratio b i (prop i)))
     (b : Fin N → Fin B) (st : GroupStats N B) (hst : st.Represents adj A b)
     (hpos : 0 < nestedJoint kind E A b h) :
     (sweepWith ratio kind tab h.parent adj prop θ (b, st)).value.1 =
@@ -3038,7 +3092,9 @@ private theorem sweepWith_spec (ratio : GroupStats N B → Fin B → Fin B → S
     intro x hx hp
     simp only [List.foldl_cons]
     obtain ⟨e1, e2, e3⟩ := sweepStepWith_spec ratio lratio kind E A h adj hadj tab htab prop θ x.1
-      x.2 hx hp i (hratio x.1 x.2 hx i)
+      x.2 hx hp i (fun hs => by
+        rw [← (scanNeighbours_runs x.2.scratch x.1 i (adj i)).gives.value_eq]
+        exact hratio x.1 x.2 hx i hs)
     have := ih _ e2 e3
     rw [e1] at this
     exact this
@@ -3048,10 +3104,14 @@ hold its partition, adjacency lists of the network and correct tables, the sweep
 proposal reaches the partition that the Metropolis-Hastings decisions on the joint give
 (`sweepSpec`), and returns arrays that hold it.
 
-Proof: by induction over the nodes. At each attempt the change computed is that of the joint, as in
-`sec3e_moveDelta_correct`, the two groups being in the same group of level 2 so that the edge counts
-of level 2 do not change; `applyMove` writes the new statistics and moves each half-edge of `i`, the
-last half-edge of the old group taking its position. -/
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; for these moves the
+change of the joint is not computed from `O(k_i)` terms (`sec3e_locality_newGroup_unbounded`), and
+the claims of Sec. VI on the sweep are proved for the moves that keep `B`, as
+`sec3e_moveDelta_steps` is for one move.
+
+Proof: `sec6_sweepWith_correct` with the logarithm `0` of the ratio, computed at no cost. -/
 theorem sec6_sweep_correct (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) (h : Hierarchy B) (adj : Fin N → List (Fin N))
     (hadj : ∀ i j, (adj i).count j = A i j) (st : GroupStats N B) (hst : st.Represents adj A b)
@@ -3059,7 +3119,7 @@ theorem sec6_sweep_correct (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin
     (hpos : 0 < nestedJoint kind E A b h) :
     let x := (sweep kind tab h.parent adj prop θ (b, st)).value
     x.1 = sweepSpec kind E A h prop θ b ∧ x.2.Represents adj A x.1 :=
-  sweepWith_spec (fun _ _ _ _ => pure 0) (fun _ _ _ => 0) 0 0
+  sec6_sweepWith_correct (fun _ _ _ _ => pure 0) (fun _ _ _ => 0) 0 0
     (fun _ _ _ _ => (Costed.within_pure _).mono (Nat.zero_le _)) kind E A h adj hadj tab htab prop θ
     (fun _ _ _ _ _ => Costed.gives_pure 0) b st hst hpos
 
@@ -3067,16 +3127,23 @@ theorem sec6_sweep_correct (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin
 at most `21 (N + E)` steps, whatever the number `B` of groups and the state it starts from:
 `O(N + E)`, each node costing `O(k_i + 1)`.
 
-Proof: each attempt takes at most `21 + 2k_i + 6g` steps, `g ≤ k_i`, and the degrees add up to
-`2E`. -/
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; these moves change the
+size of a group of level 2, and a move into a new group can change a number of factors of the joint
+that grows with `B` whatever `k_i` (`sec3e_locality_newGroup_unbounded`). The claim that a sweep
+takes `O(E)` is proved for the moves that keep `B`, as `sec3e_moveDelta_steps` is for one move.
+
+Proof: `sec6_sweepWith_steps` with a ratio computed at no cost: each attempt takes at most
+`21 + 2k_i + 6g` steps, `g ≤ k_i`, and the degrees add up to `2E`. -/
 theorem sec6_sweep_steps (kind : DegreePriorKind) (tab : LogTables) (A : Fin N → Fin N → ℕ)
     (hA : IsAdj A) (adj : Fin N → List (Fin N)) (hadj : ∀ i j, (adj i).count j = A i j)
     (up : Fin B → ℕ) (prop : Fin N → Fin B) (θ : Fin N → ℝ)
     (x : (Fin N → Fin B) × GroupStats N B) :
     (sweep kind tab up adj prop θ x).steps ≤ 21 * (N + numEdges A) := by
-  have := (sweepWith_within (fun _ _ _ _ => pure 0) 0 0
+  have := sec6_sweepWith_steps (fun _ _ _ _ => pure 0) 0 0
     (fun _ _ _ _ => (Costed.within_pure _).mono (Nat.zero_le _)) kind tab A hA up adj hadj prop θ
-    x).steps_le
+    x
   unfold sweep
   omega
 
@@ -3084,15 +3151,22 @@ theorem sec6_sweep_steps (kind : DegreePriorKind) (tab : LogTables) (A : Fin N �
 node takes at most `58 E` steps, whatever the number `B` of groups: `O(E)`. Without the hypothesis
 the bound is `O(N + E)` (`sec6_sweep_steps`): a sweep visits every node.
 
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; these moves change the
+size of a group of level 2, and a move into a new group can change a number of factors of the joint
+that grows with `B` whatever `k_i` (`sec3e_locality_newGroup_unbounded`). The claim that a sweep
+takes `O(E)` is proved for the moves that keep `B`, as `sec3e_moveDelta_steps` is for one move.
+
 Proof: as for `sec6_sweep_steps`, with `N ≤ ∑_i k_i = 2E`. -/
 theorem sec6_sweep_steps_of_degree_pos (kind : DegreePriorKind) (tab : LogTables)
     (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (hdeg : ∀ i, 0 < degree A i)
     (adj : Fin N → List (Fin N)) (hadj : ∀ i j, (adj i).count j = A i j) (up : Fin B → ℕ)
     (prop : Fin N → Fin B) (θ : Fin N → ℝ) (x : (Fin N → Fin B) × GroupStats N B) :
     (sweep kind tab up adj prop θ x).steps ≤ 58 * numEdges A := by
-  have := (sweepWith_within (fun _ _ _ _ => pure 0) 0 0
+  have := sec6_sweepWith_steps (fun _ _ _ _ => pure 0) 0 0
     (fun _ _ _ _ => (Costed.within_pure _).mono (Nat.zero_le _)) kind tab A hA up adj hadj prop θ
-    x).steps_le
+    x
   have hN : N ≤ 2 * numEdges A := by
     rw [← sum_sum_eq_two_mul_numEdges hA]
     calc N = ∑ _i : Fin N, 1 := by simp
@@ -3349,8 +3423,15 @@ acceptance includes the proposal ratio of Eq. (80) reaches the partition that th
 Metropolis-Hastings decisions on the joint and on the probabilities of Eq. (80) give, and returns
 arrays that hold it.
 
-Proof: as for `sec6_sweep_correct`, the logarithm of the ratio computed at each attempt being that
-of the probabilities of `sec6_moveProposals_correct`. -/
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; for these moves the
+change of the joint is not computed from `O(k_i)` terms (`sec3e_locality_newGroup_unbounded`), and
+the claims of Sec. VI on the sweep with the proposals of Eq. (80) are proved for the moves that
+keep `B`, as `sec3e_moveDelta_steps` is for one move.
+
+Proof: `sec6_sweepWith_correct`, the logarithm of the ratio computed at each attempt being that of
+the probabilities of `sec6_moveProposals_correct`. -/
 theorem sec6_sweepEq80_correct (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) (h : Hierarchy B) (adj : Fin N → List (Fin N))
     (hadj : ∀ i j, (adj i).count j = A i j) (st : GroupStats N B) (hst : st.Represents adj A b)
@@ -3359,29 +3440,47 @@ theorem sec6_sweepEq80_correct (kind : DegreePriorKind) (E : ℕ) (A : Fin N →
     let x := (sweepWith (logProposalRatio ε) kind tab h.parent adj prop θ (b, st)).value
     x.1 = sweepSpecWith (eq80LogRatio A ε) kind E A h prop θ b ∧ x.2.Represents adj A x.1 := by
   have hA := (costs_state_pos kind E A b h hpos).1
-  exact sweepWith_spec (logProposalRatio ε) (eq80LogRatio A ε) 2 1 (logProposalRatio_within ε) kind
-    E A h adj hadj tab htab prop θ (fun b st hst i hs =>
-      costs_logProposalRatio_gives A hA b adj hadj st hst i (prop i) hs ε) b st hst hpos
+  refine sec6_sweepWith_correct (logProposalRatio ε) (eq80LogRatio A ε) 2 1
+    (logProposalRatio_within ε) kind E A h adj hadj tab htab prop θ (fun b st hst i hs => ?_) b st
+    hst hpos
+  rw [(scanNeighbours_runs st.scratch b i (adj i)).gives.value_eq]
+  exact costs_logProposalRatio_gives A hA b adj hadj st hst i (prop i) hs ε
 
 /-- **Sec. VI** (`peixoto2017:sec6:proposalcost`). The sweep whose acceptance includes the proposal
 ratio of Eq. (80) takes at most `23 (N + E)` steps on a network with `N` nodes and `E` edges,
 whatever the number `B` of groups and the state it starts from: computing the proposal
 probabilities keeps the sweep `O(N + E)`.
 
-Proof: each attempt takes at most `23 + 2k_i + 7g` steps, `g ≤ k_i`, and the degrees add up to
-`2E`. -/
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; these moves change the
+size of a group of level 2, and a move into a new group can change a number of factors of the joint
+that grows with `B` whatever `k_i` (`sec3e_locality_newGroup_unbounded`). The claim that the
+proposals of Eq. (80) do not affect the `O(E)` cost of a sweep is proved for the moves that keep
+`B`, as `sec3e_moveDelta_steps` is for one move.
+
+Proof: `sec6_sweepWith_steps` with the ratio of Eq. (80), computed in `2 + g` steps: each attempt
+takes at most `23 + 2k_i + 7g` steps, `g ≤ k_i`, and the degrees add up to `2E`. -/
 theorem sec6_sweepEq80_steps (kind : DegreePriorKind) (tab : LogTables) (ε : ℝ)
     (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (adj : Fin N → List (Fin N))
     (hadj : ∀ i j, (adj i).count j = A i j) (up : Fin B → ℕ) (prop : Fin N → Fin B)
     (θ : Fin N → ℝ) (x : (Fin N → Fin B) × GroupStats N B) :
     (sweepWith (logProposalRatio ε) kind tab up adj prop θ x).steps ≤ 23 * (N + numEdges A) := by
-  have := (sweepWith_within (logProposalRatio ε) 2 1 (logProposalRatio_within ε) kind tab A hA up
-    adj hadj prop θ x).steps_le
+  have := sec6_sweepWith_steps (logProposalRatio ε) 2 1 (logProposalRatio_within ε) kind tab A hA
+    up adj hadj prop θ x
   omega
 
 /-- **Sec. VI** (`peixoto2017:sec6:proposalcost`). On a network with `E` edges and no isolated node,
 the sweep whose acceptance includes the proposal ratio of Eq. (80) takes at most `64 E` steps,
 whatever the number `B` of groups: `O(E)`.
+
+The moves are those that keep the number `B` of groups: the proposals are among the existing
+groups, and the move of a node alone in its group is rejected at once. The paper's sweep also
+proposes a new group (Eqs. (79)-(80)) and moves a node alone in its group; these moves change the
+size of a group of level 2, and a move into a new group can change a number of factors of the joint
+that grows with `B` whatever `k_i` (`sec3e_locality_newGroup_unbounded`). The claim that the
+proposals of Eq. (80) do not affect the `O(E)` cost of a sweep is proved for the moves that keep
+`B`, as `sec3e_moveDelta_steps` is for one move.
 
 Proof: as for `sec6_sweepEq80_steps`, with `N ≤ 2E`. -/
 theorem sec6_sweepEq80_steps_of_degree_pos (kind : DegreePriorKind) (tab : LogTables) (ε : ℝ)
@@ -3389,8 +3488,8 @@ theorem sec6_sweepEq80_steps_of_degree_pos (kind : DegreePriorKind) (tab : LogTa
     (adj : Fin N → List (Fin N)) (hadj : ∀ i j, (adj i).count j = A i j) (up : Fin B → ℕ)
     (prop : Fin N → Fin B) (θ : Fin N → ℝ) (x : (Fin N → Fin B) × GroupStats N B) :
     (sweepWith (logProposalRatio ε) kind tab up adj prop θ x).steps ≤ 64 * numEdges A := by
-  have := (sweepWith_within (logProposalRatio ε) 2 1 (logProposalRatio_within ε) kind tab A hA up
-    adj hadj prop θ x).steps_le
+  have := sec6_sweepWith_steps (logProposalRatio ε) 2 1 (logProposalRatio_within ε) kind tab A hA
+    up adj hadj prop θ x
   have hN : N ≤ 2 * numEdges A := by
     rw [← sum_sum_eq_two_mul_numEdges hA]
     calc N = ∑ _i : Fin N, 1 := by simp
@@ -3830,6 +3929,12 @@ one, by the Metropolis-Hastings decision on the joint and on the probabilities o
 (`moveSpec`); the state reached has positive probability and the arrays returned hold it, so that
 the attempts can follow one another.
 
+The moves are those that keep the number `B` of groups: a draw of the new group, and the move of a
+node alone in its group, are rejected at once. The paper's sweep makes these moves too; for them the
+change of the joint is not computed from `O(k_i)` terms (`sec3e_locality_newGroup_unbounded`), and
+the claims of Sec. VI on the sweep that draws its proposals are proved for the moves that keep `B`,
+as `sec3e_moveDelta_steps` is for one move.
+
 Proof: the draw returns its group in a bounded number of steps; when it is an old group, the attempt
 is that of `sweepStepWith` with that proposal, as in `sec6_sweepEq80_correct`. -/
 theorem sec6_sweepDrawStep_correct (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
@@ -3877,6 +3982,13 @@ and includes their ratio in the acceptance takes at most `31 (N + E)` steps on a
 nodes and `E` edges, whatever the number `B` of groups and the state it starts from: the drawing
 and the book-keeping of the half-edges of the groups keep the sweep `O(N + E)`.
 
+The moves are those that keep the number `B` of groups: a draw of the new group, and the move of a
+node alone in its group, are rejected at once. The paper's sweep makes these moves too; they change
+the size of a group of level 2, and a move into a new group can change a number of factors of the
+joint that grows with `B` whatever `k_i` (`sec3e_locality_newGroup_unbounded`). The claim that the
+drawing does not affect the `O(E)` cost of a sweep is proved for the moves that keep `B`, as
+`sec3e_moveDelta_steps` is for one move.
+
 Proof: each attempt takes at most `31 + 2k_i + 7g` steps, `g ≤ k_i`, and the degrees add up to
 `2E`. -/
 theorem sec6_sweepDraw_steps (kind : DegreePriorKind) (tab : LogTables) (ε : ℝ)
@@ -3890,7 +4002,14 @@ theorem sec6_sweepDraw_steps (kind : DegreePriorKind) (tab : LogTables) (ε : �
 
 /-- **Sec. VI** (`peixoto2017:sec6:proposalcost`). On a network with `E` edges and no isolated node,
 the sweep that draws its proposals by Eq. (80) takes at most `80 E` steps, whatever the number `B`
-of groups: the proposals "do not affect the overall `O(E)` time complexity".
+of groups: for the moves that keep `B`, drawing the proposals keeps the sweep `O(E)`.
+
+The moves are those that keep the number `B` of groups: a draw of the new group, and the move of a
+node alone in its group, are rejected at once. The paper's sweep makes these moves too; they change
+the size of a group of level 2, and a move into a new group can change a number of factors of the
+joint that grows with `B` whatever `k_i` (`sec3e_locality_newGroup_unbounded`). The claim that the
+drawing does not affect the `O(E)` cost of a sweep is proved for the moves that keep `B`, as
+`sec3e_moveDelta_steps` is for one move.
 
 Proof: as for `sec6_sweepDraw_steps`, with `N ≤ 2E`. -/
 theorem sec6_sweepDraw_steps_of_degree_pos (kind : DegreePriorKind) (tab : LogTables) (ε : ℝ)
