@@ -26,7 +26,7 @@ rev = "afc10457fd70413e4e20476c2db1871c46a08343"
 [[require]]
 name = "IntegerPartitions"
 git = "https://github.com/vltanh/lean4-integer-partitions"
-rev = "ad9df829774cc8ac81f455e860d7bea8190fa328"
+rev = "a83a4682fa9d9e8c75035d10e27fba97e1530620"
 
 [[require]]
 name = "mathlib"
