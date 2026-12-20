@@ -10,6 +10,8 @@ import Mathlib.Algebra.Order.Antidiag.Pi
 import Mathlib.Data.Sym.Card
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Instances.ENNReal.Lemmas
+import Peixoto2017.Basic.Data.Nat
+import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 
 /-! # Peixoto 2017, Sec. III D-E: the edge prior and the nested hierarchy
 
@@ -78,38 +80,6 @@ private theorem hierarchyPrior_top_eq (E : ℕ) (e : Fin 1 → Fin 1 → ℕ) :
     rw [ite_eq_left h, ite_eq_left ⟨hadj, h⟩]
     norm_num [Nat.multichoose_one]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h h'.2)]
-
-/-! ## Sums of nonnegative terms -/
-
-/-- The uniform distribution on a finite nonempty set is a probability distribution. -/
-private theorem hasSum_ite_inv_natCard {α : Type*} (P : α → Prop) [DecidablePred P]
-    (h : Nat.card {x // P x} ≠ 0) :
-    HasSum (fun x => if P x then ((Nat.card {x // P x} : ℕ) : ℝ)⁻¹ else 0) 1 := by
-  have hfin : Set.Finite {x | P x} := by
-    have : Finite {x // P x} := Nat.finite_of_card_ne_zero h
-    exact Set.toFinite _
-  have hcard : Nat.card {x // P x} = #hfin.toFinset := Nat.card_eq_card_finite_toFinset hfin
-  have h1 : HasSum (fun x => if P x then ((Nat.card {x // P x} : ℕ) : ℝ)⁻¹ else 0)
-      (∑ x ∈ hfin.toFinset, if P x then ((Nat.card {x // P x} : ℕ) : ℝ)⁻¹ else 0) :=
-    hasSum_sum_of_ne_finset_zero fun x hx => ite_eq_right (by simpa using hx)
-  rwa [sum_congr rfl fun x hx => ite_eq_left (by simpa using hx), sum_const, nsmul_eq_mul,
-    ← hcard, mul_inv_cancel₀ (by exact_mod_cast h)] at h1
-
-/-- A sum of nonnegative terms over a product, computed fiber by fiber. -/
-private theorem hasSum_prod_nonneg {α β : Type*} {f : α × β → ℝ} {g : α → ℝ} {a : ℝ}
-    (h0 : ∀ x, 0 ≤ f x) (hf : ∀ x, HasSum (fun y => f (x, y)) (g x)) (hg : HasSum g a) :
-    HasSum f a := by
-  have hsum : Summable f := (summable_prod_of_nonneg fun x => h0 x).2
-    ⟨fun x => (hf x).summable, by simpa only [fun x => (hf x).tsum_eq] using hg.summable⟩
-  rw [hg.unique (hsum.hasSum.prod_fiberwise hf)]
-  exact hsum.hasSum
-
-/-- A sum of nonnegative terms over a sigma type, computed fiber by fiber. -/
-private theorem hasSum_sigma_nonneg {β : Type*} {γ : β → Type*} {f : (Σ x, γ x) → ℝ}
-    {g : β → ℝ} {a : ℝ} (h0 : ∀ x, 0 ≤ f x) (hf : ∀ x, HasSum (fun y => f ⟨x, y⟩) (g x))
-    (hg : HasSum g a) : HasSum f a :=
-  hg.sigma_of_hasSum hf ((summable_sigma_of_nonneg h0).2
-    ⟨fun x => (hf x).summable, by simpa only [fun x => (hf x).tsum_eq] using hg.summable⟩)
 
 /-! ## The uniform multigraph SBM, Eq. (42) -/
 
@@ -287,8 +257,8 @@ private theorem hasSum_bottom (kind : DegreePriorKind) {b : Fin N → Fin B}
   have hG0 : ∀ p, 0 ≤ G p := fun p => mul_nonneg (mul_nonneg (likelihood_nonneg _ _ _ _)
     (degreePrior_nonneg _ _ _ _)) (hw _)
   have hG : HasSum G a := by
-    refine hasSum_prod_nonneg hG0 (fun e => ?_) ha
-    refine hasSum_prod_nonneg (fun q => hG0 (e, q))
+    refine hasSum_prod_of_nonneg hG0 (fun e => ?_) ha
+    refine hasSum_prod_of_nonneg (fun q => hG0 (e, q))
       (g := fun k => degreePrior kind e b k * w e) (fun k => ?_) ?_
     · by_cases he : IsAdj e
       · by_cases hk : DegreesFit k b e
@@ -354,7 +324,7 @@ private theorem hasSum_hierarchyPrior (E : ℕ) :
         · exact multigraphSBM_nonneg _ _
         · exact le_rfl
       have hG : HasSum G (partitionPrior b * levelsWeight h) := by
-        refine hasSum_prod_nonneg hG0 (fun e' => ?_) ((hasSum_hierarchyPrior E h).mul_left _)
+        refine hasSum_prod_of_nonneg hG0 (fun e' => ?_) ((hasSum_hierarchyPrior E h).mul_left _)
         by_cases hb : Function.Surjective b
         · by_cases he' : IsAdj e'
           · convert (equation42_hasSum b e' he' fun r hr => absurd hr
@@ -636,9 +606,9 @@ theorem equation4_hasSum (hN : 1 ≤ N) (kind : DegreePriorKind) (E : ℕ) :
   have hJ0 : ∀ {B : ℕ} (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B), 0 ≤ flatJoint kind E A b :=
     fun A b => mul_nonneg (mul_nonneg (mul_nonneg (likelihood_nonneg _ _ _ _)
       (degreePrior_nonneg _ _ _ _)) (edgePriorUniform_nonneg _ _)) (partitionPrior_nonneg _)
-  refine hasSum_sigma_nonneg (g := fun B : Fin (N + 1) => ∑ b : Fin N → Fin B, partitionPrior b)
+  refine hasSum_sigma_of_nonneg (g := fun B : Fin (N + 1) => ∑ b : Fin N → Fin B, partitionPrior b)
     (fun x => hJ0 _ _) (fun B => ?_) ?_
-  · refine hasSum_prod_nonneg (g := fun b => partitionPrior b) (fun x => hJ0 _ _) (fun b => ?_)
+  · refine hasSum_prod_of_nonneg (g := fun b => partitionPrior b) (fun x => hJ0 _ _) (fun b => ?_)
       (hasSum_fintype _)
     by_cases hb : Function.Surjective b
     · have hB : 1 ≤ (B : ℕ) := Fin.pos (b ⟨0, hN⟩)
@@ -674,11 +644,11 @@ theorem equation44_hasSum (hN : 1 ≤ N) (kind : DegreePriorKind) (E : ℕ) :
       0 ≤ nestedJoint kind E A b h :=
     fun A b h => mul_nonneg (mul_nonneg (mul_nonneg (likelihood_nonneg _ _ _ _)
       (degreePrior_nonneg _ _ _ _)) (partitionPrior_nonneg _)) (hierarchyPrior_nonneg _ _ _)
-  refine hasSum_sigma_nonneg (g := fun B => ∑ b : Fin N → Fin B, partitionPrior b)
+  refine hasSum_sigma_of_nonneg (g := fun B => ∑ b : Fin N → Fin B, partitionPrior b)
     (fun x => hJ0 _ _ _) (fun B => ?_) ?_
-  · refine hasSum_prod_nonneg (g := fun b => partitionPrior b) (fun x => hJ0 _ _ _) (fun b => ?_)
+  · refine hasSum_prod_of_nonneg (g := fun b => partitionPrior b) (fun x => hJ0 _ _ _) (fun b => ?_)
       (hasSum_fintype _)
-    refine hasSum_prod_nonneg (g := fun h => partitionPrior b * levelsWeight h)
+    refine hasSum_prod_of_nonneg (g := fun h => partitionPrior b * levelsWeight h)
       (fun x => hJ0 _ _ _) (fun h => ?_) ?_
     · -- the network, the degrees and the edge counts of every level
       by_cases hb : Function.Surjective b

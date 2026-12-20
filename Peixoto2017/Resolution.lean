@@ -11,6 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Topology.Order.IntermediateValue
 import NetworkScience.Partition.Basic
 import Peixoto2017.Model
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 
 /-! # Peixoto 2017, Sec. V: the planted partition model (exact parts)
 
@@ -297,41 +298,6 @@ theorem scaledBinEntropy_hasDerivAt {y : ℝ} (hy : 1 < y) :
   field_simp
   ring
 
-/-- `φ(u) = u ln(1 + c/u)` is strictly increasing on `(0, ∞)` for `c > 0`: its derivative
-`ln(1 + c/u) - c/(u + c)` is positive, by `ln x < x - 1` at `x = u/(u + c)`. -/
-private theorem strictMonoOn_mul_log_one_add_div {c : ℝ} (hc : 0 < c) :
-    StrictMonoOn (fun u : ℝ => u * Real.log (1 + c / u)) (Set.Ioi 0) := by
-  have hd : ∀ u : ℝ, 0 < u → HasDerivAt (fun u : ℝ => u * Real.log (1 + c / u))
-      (Real.log (1 + c / u) - c / (u + c)) u := by
-    intro u hu
-    have h1 : 0 < 1 + c / u := by positivity
-    have h := (hasDerivAt_id u).mul
-      (((hasDerivAt_inv hu.ne').const_mul c).const_add 1 |>.log h1.ne')
-    convert h using 1
-    · funext v
-      simp [div_eq_mul_inv]
-    · simp only [id, one_mul]
-      field_simp
-      ring
-  refine strictMonoOn_of_deriv_pos (convex_Ioi 0)
-    (fun u hu => (hd u hu).continuousAt.continuousWithinAt) fun u hu => ?_
-  rw [interior_Ioi] at hu
-  have hu : (0 : ℝ) < u := hu
-  rw [(hd u hu).deriv]
-  -- with `x = u/(u + c)`: `ln(1 + c/u) = -ln x > 1 - x = c/(u + c)`
-  have hx0 : 0 < u / (u + c) := by positivity
-  have hx1 : u / (u + c) ≠ 1 := by
-    rw [ne_eq, div_eq_one_iff_eq (by positivity)]
-    linarith
-  have hlog := Real.log_lt_sub_one_of_pos hx0 hx1
-  have e : 1 + c / u = (u / (u + c))⁻¹ := by
-    field_simp
-  rw [e, Real.log_inv]
-  have : 1 - u / (u + c) = c / (u + c) := by
-    field_simp
-    ring
-  linarith
-
 /-- `F(q) = (E - N) ln q - E f(1 + q²/(2E))`, with `f(y) = y h(1/y)`. -/
 private theorem plantedLogJointApprox_eq {N E : ℝ} (hE : 0 < E) (q : ℝ) :
     plantedLogJointApprox N E q =
@@ -380,7 +346,7 @@ private theorem eq70Numerator_strictAntiOn {N E : ℝ} (hE : 0 < E) :
   have ha : (0 : ℝ) < a := ha
   have hb : (0 : ℝ) < b := hb
   have : a ^ 2 * Real.log (1 + 2 * E / a ^ 2) < b ^ 2 * Real.log (1 + 2 * E / b ^ 2) :=
-    strictMonoOn_mul_log_one_add_div (by positivity : 0 < 2 * E)
+    Real.strictMonoOn_mul_log_one_add_div (by positivity : 0 < 2 * E)
       (show 0 < a ^ 2 by positivity) (show 0 < b ^ 2 by positivity)
       (pow_lt_pow_left₀ hab ha.le two_ne_zero)
   simp only [eq70Numerator]

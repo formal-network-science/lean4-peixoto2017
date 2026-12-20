@@ -19,6 +19,11 @@ import IntegerPartitions.Recurrence.Basic
 import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import Peixoto2017.Bridges
 import Peixoto2017.Model
+import Peixoto2017.Basic.Algebra.BigOperators
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Exp
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
+import Peixoto2017.Basic.Data.Nat
 
 /-! # Peixoto 2017: the asymptotic claims of Sec. IV, the cost of the edge prior in Sec. V, and
 the cited asymptotics of `q(m, n)` and `p(m)` in Sec. III C
@@ -275,33 +280,9 @@ private theorem eq36_partitionNumberAtMost_mul_pow_le_prod {x : ℝ} (hx0 : 0 �
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (image_subset_iff.2 fun p _ ↦ hmem p)
         fun _ _ _ ↦ by positivity
 
-/-- `∑_{k=1}^{n} e^{-ak} ≤ (1 - e^{-an})/a` for `a > 0`: the sum is `y (1 - y^n)/(1 - y)` with
-`y = e^{-a}`, and `y/(1 - y) = 1/(e^a - 1) ≤ 1/a`. -/
-private theorem eq36_sum_exp_le {a : ℝ} (ha : 0 < a) (n : ℕ) :
-    ∑ k ∈ Icc 1 n, Real.exp (-a) ^ k * a ≤ 1 - Real.exp (-a) ^ n := by
-  set y := Real.exp (-a) with hy
-  have hy0 : 0 < y := Real.exp_pos _
-  have hy1 : y < 1 := Real.exp_lt_one_iff.2 (by linarith)
-  have hgeom : (∑ k ∈ Icc 1 n, y ^ k) * (1 - y) = y * (1 - y ^ n) := by
-    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel]
-    simp_rw [pow_add, pow_one, ← mul_sum]
-    rw [mul_assoc, geom_sum_mul_neg]
-  have hya : y * a ≤ 1 - y := by
-    have h := Real.add_one_le_exp a
-    have hye : y * Real.exp a = 1 := by rw [hy, ← Real.exp_add, neg_add_cancel, Real.exp_zero]
-    nlinarith
-  have hyn : y ^ n ≤ 1 := pow_le_one₀ hy0.le hy1.le
-  rw [← sum_mul]
-  have h1y : 0 < 1 - y := by linarith
-  refine le_of_mul_le_mul_right ?_ h1y
-  calc (∑ k ∈ Icc 1 n, y ^ k) * a * (1 - y) = y * a * (1 - y ^ n) := by
-        rw [mul_right_comm, hgeom]; ring
-    _ ≤ (1 - y) * (1 - y ^ n) := mul_le_mul_of_nonneg_right hya (by linarith)
-    _ = (1 - y ^ n) * (1 - y) := mul_comm _ _
-
 /-- `ln ∏_{k=1}^{n} (1 - e^{-δk})⁻¹ ≤ (π²/6 - ∑_{j=1}^{3} e^{-j}/j²)/δ` for `δ > 0` and
 `n δ ≤ 1`: the logarithm is `∑_{j ≥ 1} (1/j) ∑_{k=1}^{n} e^{-jδk}`, the inner sums are at most
-`(1 - e^{-j})/(jδ)` (`eq36_sum_exp_le`, with `jδn ≤ j`), and
+`(1 - e^{-j})/(jδ)` (`Real.sum_Icc_exp_neg_pow_mul_le`, with `jδn ≤ j`), and
 `∑_{j ≥ 1} (1 - e^{-j})/j² = π²/6 - ∑_{j ≥ 1} e^{-j}/j²` (`hasSum_zeta_two`). -/
 private theorem eq36_log_prod_le {δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : n * δ ≤ 1) :
     Real.log (∏ k ∈ Icc 1 n, (1 - Real.exp (-δ) ^ k)⁻¹) ≤
@@ -340,7 +321,7 @@ private theorem eq36_log_prod_le {δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : n * �
     rw [← pow_mul, mul_comm, pow_mul, hx, ← Real.exp_natCast_mul, ha]
     push_cast
     ring_nf
-  have hS := eq36_sum_exp_le ha0 n
+  have hS := Real.sum_Icc_exp_neg_pow_mul_le ha0 n
   have hn' : Real.exp (-((j : ℝ) + 1)) ≤ Real.exp (-a) ^ n := by
     rw [← Real.exp_natCast_mul]
     refine Real.exp_le_exp.2 ?_
@@ -707,15 +688,6 @@ theorem stirlingRemainder_isLittleO :
 
 /-! ## Sec. IV: Eq. (60) with an explicit error -/
 
-/-- `t - t²/2 ≤ ln(1 + t) ≤ t` for `t ≥ 0`. -/
-private theorem eq60_log_one_add_bounds {t : ℝ} (ht : 0 ≤ t) :
-    t - t ^ 2 / 2 ≤ Real.log (1 + t) ∧ Real.log (1 + t) ≤ t := by
-  refine ⟨le_trans ?_ (Real.le_log_one_add_of_nonneg ht), ?_⟩
-  · rw [le_div_iff₀ (by linarith)]
-    nlinarith [pow_nonneg ht 3]
-  · have h := Real.log_le_sub_one_of_pos (x := 1 + t) (by linarith)
-    linarith
-
 /-- The number of pairs of groups `s ≤ r` is `B(B+1)/2`. -/
 private theorem eq60_sum_Iic_one (B : ℕ) :
     ∑ r : Fin B, ∑ _s ∈ Iic r, (1 : ℝ) = (B : ℝ) * (B + 1) / 2 := by
@@ -850,8 +822,8 @@ theorem equation60 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
       (1 / x r s + 1 / lb) := by
     intro r s
     have hxs := hx r s
-    obtain ⟨hx1, hx2⟩ := eq60_log_one_add_bounds (t := 1 / x r s) (by positivity)
-    obtain ⟨hl1, hl2⟩ := eq60_log_one_add_bounds (t := 1 / lb) (by positivity)
+    obtain ⟨hx1, hx2⟩ := Real.log_one_add_bounds (t := 1 / x r s) (by positivity)
+    obtain ⟨hl1, hl2⟩ := Real.log_one_add_bounds (t := 1 / lb) (by positivity)
     have hl0 : 0 ≤ Real.log (1 + 1 / lb) := Real.log_nonneg (by linarith [one_div_pos.mpr hlb])
     have hx0 : 0 ≤ Real.log (1 + 1 / x r s) :=
       Real.log_nonneg (by linarith [one_div_pos.mpr hxs])
@@ -877,18 +849,6 @@ theorem equation60 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
 
 /-! ## Sec. IV: the limits of Eq. (62) -/
 
-/-- `1/(B + 1) ≤ ln(1 + 1/B) ≤ 1/B` for `B ≥ 1`. -/
-private theorem log_one_add_inv_le {B : ℕ} (hB : 1 ≤ B) :
-    1 / ((B : ℝ) + 1) ≤ Real.log (1 + 1 / B) ∧ Real.log (1 + 1 / B) ≤ 1 / B := by
-  have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-  refine ⟨?_, ?_⟩
-  · have h := Real.log_le_sub_one_of_pos (x := (1 + 1 / (B : ℝ))⁻¹) (by positivity)
-    rw [Real.log_inv] at h
-    have : (1 + 1 / (B : ℝ))⁻¹ - 1 = -(1 / ((B : ℝ) + 1)) := by field_simp; ring
-    linarith
-  · have h := Real.log_le_sub_one_of_pos (x := 1 + 1 / (B : ℝ)) (by positivity)
-    linarith
-
 /-- **Sec. IV** (`peixoto2017:sec4:threshold`). The threshold `c*(B)` of the assortativity above
 which the right-hand side of Eq. (62) is positive (`sec4_threshold`) satisfies
 `B c*(B) → 2 ln 2`: "for `B ≫ 1`, `ln Λ > 0` if `c > (2 ln 2)/B`". -/
@@ -906,12 +866,12 @@ theorem sec4_threshold_limit :
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup ?_ ?_
     · filter_upwards [eventually_ge_atTop 1] with B hB
       have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-      have h := (log_one_add_inv_le hB).1
+      have h := (Real.log_one_add_inv_bounds hB).1.le
       rw [div_le_iff₀ (by positivity)] at h
       linarith [mul_comm (Real.log (1 + 1 / B)) ((B : ℝ) + 1)]
     · filter_upwards [eventually_ge_atTop 1] with B hB
       have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-      have h := mul_le_mul_of_nonneg_left (log_one_add_inv_le hB).2
+      have h := mul_le_mul_of_nonneg_left (Real.log_one_add_inv_bounds hB).2
         (by positivity : (0 : ℝ) ≤ (B : ℝ) + 1)
       have : ((B : ℝ) + 1) * (1 / B) = 1 + 1 / B := by field_simp
       linarith
@@ -955,94 +915,6 @@ theorem neg_log_edgePriorUniform (E : ℕ) (e : Fin B → Fin B → ℕ) (he : I
       Real.log ((Nat.multichoose (B * (B + 1) / 2) E : ℕ) : ℝ) := by
   rw [edgePriorUniform, ite_eq_left ⟨he, hsum⟩, Real.log_inv, neg_neg]
 
-/-- `E ln m - ln E! ≤ ln ((m  E))` for `m ≥ 1`. -/
-private theorem costPe_log_ge_left {m E : ℕ} (hm : 1 ≤ m) :
-    E * Real.log m - Real.log (E ! : ℝ) ≤ Real.log (Nat.multichoose m E : ℝ) := by
-  have h := Nat.pow_le_choose (α := ℝ) E (m + E - 1)
-  rw [show m + E - 1 + 1 - E = m by omega, ← Nat.multichoose_eq] at h
-  have hpos : (0 : ℝ) < (m : ℝ) ^ E / (E ! : ℝ) := by
-    have : (0 : ℝ) < m := by exact_mod_cast hm
-    positivity
-  have := Real.log_le_log hpos h
-  rw [Real.log_div (by positivity) (by positivity), Real.log_pow] at this
-  linarith
-
-/-- `ln ((m  E)) ≤ E ln(m + E - 1) - ln E!` for `m ≥ 1`. -/
-private theorem costPe_log_le_left {m E : ℕ} (hm : 1 ≤ m) :
-    Real.log (Nat.multichoose m E : ℝ) ≤
-      E * Real.log ((m + E - 1 : ℕ) : ℝ) - Real.log (E ! : ℝ) := by
-  have h := Nat.choose_le_pow_div (α := ℝ) E (m + E - 1)
-  rw [← Nat.multichoose_eq] at h
-  have hpos : (0 : ℝ) < Nat.multichoose m E := by
-    rw [Nat.multichoose_eq]; exact_mod_cast Nat.choose_pos (by omega)
-  have := Real.log_le_log hpos h
-  have hmE : (0 : ℝ) < ((m + E - 1 : ℕ) : ℝ) ^ E ∨ E = 0 := by
-    rcases Nat.eq_zero_or_pos E with h0 | h0
-    · exact Or.inr h0
-    · left; have : (0 : ℝ) < ((m + E - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < m + E - 1)
-      positivity
-  rcases hmE with hmE | rfl
-  · rw [Real.log_div hmE.ne' (by positivity), Real.log_pow] at this
-    linarith
-  · simp [Nat.multichoose_zero_right]
-
-/-- `(m - 1) ln(E + 1) - ln (m - 1)! ≤ ln ((m  E))` for `m ≥ 1`. -/
-private theorem costPe_log_ge_right {m E : ℕ} (hm : 1 ≤ m) :
-    ((m - 1 : ℕ) : ℝ) * Real.log ((E + 1 : ℕ) : ℝ) - Real.log ((m - 1)! : ℝ) ≤
-      Real.log (Nat.multichoose m E : ℝ) := by
-  have h := Nat.pow_le_choose (α := ℝ) (m - 1) (m + E - 1)
-  rw [show m + E - 1 + 1 - (m - 1) = E + 1 by omega, show m + E - 1 = (m - 1) + E by omega,
-    Nat.choose_symm_add, show m - 1 + E = m + E - 1 by omega, ← Nat.multichoose_eq] at h
-  have hpos : (0 : ℝ) < ((E + 1 : ℕ) : ℝ) ^ (m - 1) / ((m - 1)! : ℝ) := by positivity
-  have := Real.log_le_log hpos h
-  rw [Real.log_div (by positivity) (by positivity), Real.log_pow] at this
-  linarith
-
-/-- `ln ((m  E)) ≤ (m - 1) ln(m + E - 1)` for `m ≥ 1`. -/
-private theorem costPe_log_le_right {m E : ℕ} (hm : 1 ≤ m) :
-    Real.log (Nat.multichoose m E : ℝ) ≤ ((m - 1 : ℕ) : ℝ) * Real.log ((m + E - 1 : ℕ) : ℝ) := by
-  have h := Nat.choose_le_pow_div (α := ℝ) (m - 1) (m + E - 1)
-  rw [show m + E - 1 = (m - 1) + E by omega, Nat.choose_symm_add,
-    show m - 1 + E = m + E - 1 by omega, ← Nat.multichoose_eq] at h
-  have hpos : (0 : ℝ) < Nat.multichoose m E := by
-    rw [Nat.multichoose_eq]; exact_mod_cast Nat.choose_pos (by omega)
-  have h' : (Nat.multichoose m E : ℝ) ≤ ((m + E - 1 : ℕ) : ℝ) ^ (m - 1) := by
-    refine h.trans (div_le_self (by positivity) ?_)
-    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have := Real.log_le_log hpos h'
-  rwa [Real.log_pow] at this
-
-/-- `ln ((m  E)) ≤ E (ln((m + E)/E) + 1)` for `m, E ≥ 1`, by Stirling's lower bound
-`ln E! ≥ E ln E - E`. -/
-private theorem costPe_log_le_many {m E : ℕ} (hm : 1 ≤ m) (hE : 1 ≤ E) :
-    Real.log (Nat.multichoose m E : ℝ) ≤ E * (Real.log (((m : ℝ) + E) / E) + 1) := by
-  have h1 := costPe_log_le_left (E := E) hm
-  have hE' : (1 : ℝ) ≤ E := by exact_mod_cast hE
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have h2 : Real.log ((m + E - 1 : ℕ) : ℝ) ≤ Real.log ((m : ℝ) + E) := by
-    refine Real.log_le_log (by exact_mod_cast (by omega : 0 < m + E - 1)) ?_
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    linarith
-  have hS := Stirling.le_log_factorial_stirling (Nat.one_le_iff_ne_zero.mp hE)
-  have hlogE : 0 ≤ Real.log (E : ℝ) := Real.log_nonneg hE'
-  have hlog2π : 0 ≤ Real.log (2 * π) := Real.log_nonneg (by nlinarith [pi_gt_three])
-  rw [Real.log_div (by positivity) (by positivity)]
-  nlinarith [mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ E)]
-
-/-- `ln n! ≤ n ln n`. -/
-private theorem costPe_log_factorial_le (n : ℕ) :
-    Real.log (n ! : ℝ) ≤ n * Real.log n := by
-  rw [← Real.log_pow]
-  exact Real.log_le_log (by positivity) (by exact_mod_cast Nat.factorial_le_pow n)
-
-/-- The number `B(B+1)/2` of pairs of groups `r ≤ s`, as a real number. -/
-private theorem costPe_cast_pairs (B : ℕ) :
-    ((B * (B + 1) / 2 : ℕ) : ℝ) = (B : ℝ) * (B + 1) / 2 := by
-  rw [Nat.cast_div (Nat.even_mul_succ_self B).two_dvd (by norm_num)]
-  push_cast
-  ring
-
 /-- **Sec. V** (`peixoto2017:sec5:costPe`), fixed number of groups. For `B ≥ 2` and
 `m = B(B+1)/2`, `ln ((m  E)) / ((m - 1) ln E) → 1` as `E → ∞`: the description length of the edge
 counts grows like `(m - 1) ln E`, which is `(B²/2) ln E` to leading order in `B`.
@@ -1081,7 +953,7 @@ theorem sec5_costPe {B : ℕ} (hB : 2 ≤ B) :
   · filter_upwards [eventually_ge_atTop 2] with E hE
     have hE' : (2 : ℝ) ≤ E := by exact_mod_cast hE
     have hlog : 0 < Real.log (E : ℝ) := Real.log_pos (by linarith)
-    have h1 := costPe_log_ge_right (E := E) hm1
+    have h1 := Real.mul_log_succ_sub_log_factorial_le_log_multichoose (E := E) hm1
     rw [ha] at h1
     have h2 : Real.log (E : ℝ) ≤ Real.log ((E + 1 : ℕ) : ℝ) :=
       Real.log_le_log (by linarith) (by push_cast; linarith)
@@ -1093,7 +965,7 @@ theorem sec5_costPe {B : ℕ} (hB : 2 ≤ B) :
   · filter_upwards [eventually_ge_atTop 2] with E hE
     have hE' : (2 : ℝ) ≤ E := by exact_mod_cast hE
     have hlog : 0 < Real.log (E : ℝ) := Real.log_pos (by linarith)
-    have h1 := costPe_log_le_right (E := E) hm1
+    have h1 := Real.log_multichoose_le_mul_log (E := E) hm1
     rw [ha] at h1
     have h2 : Real.log ((m + E - 1 : ℕ) : ℝ) ≤ Real.log m + Real.log E := by
       rw [← Real.log_mul (by positivity) (by positivity)]
@@ -1143,15 +1015,15 @@ theorem sec5_costPe_largeB {ι : Type*} {l : Filter ι} {B E : ι → ℕ}
       have : 6 ≤ b * (b + 1) := by nlinarith
       omega
     have hm1 : 1 ≤ m := by omega
-    have hmR : (m : ℝ) = (b : ℝ) * (b + 1) / 2 := costPe_cast_pairs b
+    have hmR : (m : ℝ) = (b : ℝ) * (b + 1) / 2 := Nat.cast_mul_succ_div_two b
     have ha : ((m - 1 : ℕ) : ℝ) = (b : ℝ) * (b + 1) / 2 - 1 := by
       rw [Nat.cast_sub hm1, hmR]; simp
     have hlog : 0 < Real.log (e : ℝ) := Real.log_pos (by linarith)
     have hlogb : 0 < Real.log (b : ℝ) := Real.log_pos (by linarith)
-    have h1 := costPe_log_ge_right (E := e) hm1
+    have h1 := Real.mul_log_succ_sub_log_factorial_le_log_multichoose (E := e) hm1
     have h2 : Real.log (e : ℝ) ≤ Real.log ((e + 1 : ℕ) : ℝ) :=
       Real.log_le_log (by linarith) (by push_cast; linarith)
-    have h3 := costPe_log_factorial_le (m - 1)
+    have h3 := Real.log_factorial_le_mul_log (m - 1)
     have hlog2 : 2 * Real.log (b : ℝ) = Real.log ((b : ℝ) ^ 2) := by
       rw [Real.log_pow]; norm_num
     have h4 : Real.log ((m - 1 : ℕ) : ℝ) ≤ 2 * Real.log b := by
@@ -1178,11 +1050,11 @@ theorem sec5_costPe_largeB {ι : Type*} {l : Filter ι} {B E : ι → ℕ}
       omega
     have hm1 : 1 ≤ m := by omega
     have he1 : 1 ≤ e := by exact_mod_cast (by linarith : (1 : ℝ) ≤ e)
-    have hmR : (m : ℝ) = (b : ℝ) * (b + 1) / 2 := costPe_cast_pairs b
+    have hmR : (m : ℝ) = (b : ℝ) * (b + 1) / 2 := Nat.cast_mul_succ_div_two b
     have ha : ((m - 1 : ℕ) : ℝ) = (b : ℝ) * (b + 1) / 2 - 1 := by
       rw [Nat.cast_sub hm1, hmR]; simp
     have hlog : 0 < Real.log (e : ℝ) := Real.log_pos (by linarith)
-    have h1 := costPe_log_le_right (E := e) hm1
+    have h1 := Real.log_multichoose_le_mul_log (E := e) hm1
     have hlog2 : 2 * Real.log (b : ℝ) = Real.log ((b : ℝ) ^ 2) := by
       rw [Real.log_pow]; norm_num
     have h2 : Real.log ((m + e - 1 : ℕ) : ℝ) ≤ 2 * Real.log b + Real.log e := by
@@ -1221,7 +1093,7 @@ theorem sec5_costPe_manyGroups {ι : Type*} {l : Filter ι} {B E : ι → ℕ} (
   set t : ι → ℝ := fun i => ((B i * (B i + 1) / 2 : ℕ) : ℝ) / E i with ht
   have hle : ∀ i, (1 / 2 : ℝ) * ((B i : ℝ) ^ 2 / E i) ≤ t i := by
     intro i
-    simp only [ht, costPe_cast_pairs]
+    simp only [ht, Nat.cast_mul_succ_div_two]
     have : (0 : ℝ) < E i := by exact_mod_cast hE i
     rw [← mul_div_assoc]
     exact div_le_div_of_nonneg_right (by nlinarith [(Nat.cast_nonneg (B i) : (0 : ℝ) ≤ B i)])
@@ -1242,8 +1114,8 @@ theorem sec5_costPe_manyGroups {ι : Type*} {l : Filter ι} {B E : ι → ℕ} (
     have hm1 : 1 ≤ B i * (B i + 1) / 2 := by
       have : (1 : ℝ) ≤ ((B i * (B i + 1) / 2 : ℕ) : ℝ) := by linarith
       exact_mod_cast this
-    have h1 := costPe_log_ge_left (E := E i) hm1
-    have h2 := costPe_log_factorial_le (E i)
+    have h1 := Real.mul_log_sub_log_factorial_le_log_multichoose (E := E i) hm1
+    have h2 := Real.log_factorial_le_mul_log (E i)
     rw [le_div_iff₀ (by positivity), one_mul]
     simp only [ht] at hlt ⊢
     rw [Real.log_div (by positivity) (by positivity)]
@@ -1258,7 +1130,7 @@ theorem sec5_costPe_manyGroups {ι : Type*} {l : Filter ι} {B E : ι → ℕ} (
     have hm1 : 1 ≤ B i * (B i + 1) / 2 := by
       have : (1 : ℝ) ≤ ((B i * (B i + 1) / 2 : ℕ) : ℝ) := by linarith
       exact_mod_cast this
-    have h1 := costPe_log_le_many hm1 (hE i)
+    have h1 := Real.log_multichoose_le_mul_log_div_add_one hm1 (hE i)
     have h2 : Real.log ((((B i * (B i + 1) / 2 : ℕ) : ℝ) + E i) / E i) ≤
         Real.log (t i) + Real.log 2 := by
       rw [← Real.log_mul (by positivity) (by norm_num)]
@@ -1309,13 +1181,13 @@ theorem sec5_costPe_printed {ι : Type*} {l : Filter ι} {B E : ι → ℕ} (hE 
       nlinarith [(Nat.cast_nonneg (B i) : (0 : ℝ) ≤ B i)]
     have hm1 : 1 ≤ B i * (B i + 1) / 2 := by
       have : (1 : ℝ) ≤ ((B i * (B i + 1) / 2 : ℕ) : ℝ) := by
-        rw [costPe_cast_pairs]; nlinarith
+        rw [Nat.cast_mul_succ_div_two]; nlinarith
       exact_mod_cast this
-    have h1 := costPe_log_le_many (E := E i) hm1 (by have := hE i; omega)
+    have h1 := Real.log_multichoose_le_mul_log_div_add_one (E := E i) hm1 (by have := hE i; omega)
     have hu1 : (1 : ℝ) ≤ u i := hui
     have hBu : (B i : ℝ) ^ 2 = u i * E i := by simp only [hu]; field_simp
     have hmB : ((B i * (B i + 1) / 2 : ℕ) : ℝ) ≤ (B i : ℝ) ^ 2 := by
-      rw [costPe_cast_pairs]; nlinarith
+      rw [Nat.cast_mul_succ_div_two]; nlinarith
     have h2 : Real.log ((((B i * (B i + 1) / 2 : ℕ) : ℝ) + E i) / E i) ≤
         Real.log (u i) + Real.log 2 := by
       rw [← Real.log_mul (by positivity) (by norm_num)]

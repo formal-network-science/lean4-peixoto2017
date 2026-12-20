@@ -9,6 +9,9 @@ public import Peixoto2017.External.Frechet1938.Basic
 import Peixoto2017.Bridges
 import Peixoto2017.Model
 import Peixoto2017.Sampling
+import Peixoto2017.Basic.Data.Finset
+import Peixoto2017.Basic.Data.Nat
+import Peixoto2017.Basic.LinearAlgebra.Matrix
 
 /-! # Peixoto 2017, Sec. VI: irreducibility and convergence of the Markov chain
 
@@ -211,21 +214,10 @@ theorem exists_label_eq_of_lt : ∀ {n L : ℕ} (x : LabelledHierarchy n L) {k :
     obtain ⟨j, rfl⟩ := x.2.1.2 j'
     exact ⟨j, hj'⟩
 
-/-- A finite set of natural numbers that contains every number below each of its elements is the
-range of its cardinality. -/
-private theorem finset_eq_range_card {S : Finset ℕ} (h : ∀ a ∈ S, ∀ b < a, b ∈ S) :
-    S = range #S := by
-  refine eq_of_subset_of_card_le (fun a ha => mem_range.2 ?_) (by rw [card_range])
-  have hsub : range (a + 1) ⊆ S := fun b hb => by
-    rcases (Nat.lt_succ_iff.1 (mem_range.1 hb)).lt_or_eq with hb | rfl
-    · exact h a ha b hb
-    · exact ha
-  simpa using card_le_card hsub
-
 /-- The labels of level `l` are `0, …, B_l - 1`. -/
 theorem image_label (x : LabelledHierarchy N L) (l : ℕ) :
     univ.image (x.label l) = range (x.numGroups l) :=
-  finset_eq_range_card fun a ha b hb => by
+  Finset.eq_range_card_of_forall_lt_mem fun a ha b hb => by
     obtain ⟨i, -, rfl⟩ := mem_image.1 ha
     obtain ⟨j, hj⟩ := x.exists_label_eq_of_lt hb
     exact mem_image.2 ⟨j, mem_univ _, hj⟩
@@ -272,7 +264,7 @@ theorem exists_label_eq : ∀ {L n : ℕ}, 0 < n → ∀ f : ℕ → Fin n → �
   | L + 1, n, hn, f, h0, hfac, hseg, htop => by
     classical
     set S := univ.image (f 1) with hS
-    have hSr : S = range #S := finset_eq_range_card fun a ha b hb => by
+    have hSr : S = range #S := Finset.eq_range_card_of_forall_lt_mem fun a ha b hb => by
       obtain ⟨i, -, rfl⟩ := mem_image.1 ha
       obtain ⟨j, hj⟩ := hseg 1 i b hb
       exact mem_image.2 ⟨j, mem_univ _, hj⟩
@@ -592,13 +584,6 @@ private theorem exists_merge_all (x : LabelledHierarchy N L) :
 
 end LabelledHierarchy
 
-/-- The reflexive transitive closure of a symmetric relation is symmetric. -/
-private theorem reflTransGen_symm {α : Type*} {r : α → α → Prop} (hr : ∀ a b, r a b → r b a)
-    {a b : α} (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact .refl
-  | tail _ hbc ih => exact .head (hr _ _ hbc) ih
-
 variable {N L : ℕ}
 
 /-- **Sec. VI** (`peixoto2017:sec6:constraint`). The constraint on the moves "does not break
@@ -618,7 +603,9 @@ theorem sec6_constraint (x y : LabelledHierarchy N L) :
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · rw [LabelledHierarchy.label_zero, LabelledHierarchy.label_zero]
     · rw [hzx k hk, hzy k hk]
-  exact hx.trans (reflTransGen_symm (fun _ _ h => h.symm) hy)
+  have : Std.Symm (fun a b : LabelledHierarchy N L => a.Move b ∧ b.Move a) :=
+    ⟨fun _ _ h => h.symm⟩
+  exact hx.trans (Std.Symm.symm _ _ hy)
 
 /-- Every state can stay: at a depth `L ≥ 2`, the proposal of the current group is a move from a
 state to itself. -/
@@ -781,8 +768,7 @@ theorem sum_hierarchyPosterior (kind : DegreePriorKind) {E : ℕ} {A : Fin N →
 
 /-! ## Finite Markov chains
 
-Stationary laws and detailed balance for a transition matrix on a finite set of states, and the
-primitivity of an irreducible matrix with a positive diagonal. -/
+Stationary laws and detailed balance for a transition matrix on a finite set of states. -/
 
 section FiniteChains
 
@@ -809,31 +795,6 @@ theorem IsReversible.isStationary [DecidableEq S] {P : Matrix S S ℝ} {π : S �
     _ = π y := by rw [Matrix.sum_row_of_mem_rowStochastic hP y, mul_one]
 
 end FiniteChains
-
-/-- For a nonnegative matrix, a positive entry `(P ^ k) i j` and a positive entry `P j l` give a
-positive entry `(P ^ (k + 1)) i l`. -/
-private theorem pow_succ_apply_pos {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S S ℝ}
-    (hP : ∀ i j, 0 ≤ P i j) {k : ℕ} {i j l : S} (hk : 0 < (P ^ k) i j) (hjl : 0 < P j l) :
-    0 < (P ^ (k + 1)) i l := by
-  rw [pow_succ, Matrix.mul_apply]
-  exact (mul_pos hk hjl).trans_le (single_le_sum (f := fun x => (P ^ k) i x * P x l)
-    (fun x _ => mul_nonneg (Matrix.pow_apply_nonneg hP k i x) (hP x l)) (mem_univ j))
-
-/-- An irreducible nonnegative matrix with a positive diagonal is primitive: a path of positive
-entries from `i` to `j` can be lengthened by the loop at `j` to any greater length, so the power
-whose exponent exceeds the lengths of such paths chosen for all the pairs has all its entries
-positive. -/
-theorem isPrimitive_of_isIrreducible_of_diag_pos {S : Type*} [Fintype S] [DecidableEq S]
-    {P : Matrix S S ℝ} (hP : P.IsIrreducible) (hdiag : ∀ x, 0 < P x x) : P.IsPrimitive := by
-  choose k _ hk using (Matrix.isIrreducible_iff_exists_pow_pos hP.nonneg).1 hP
-  have hmono : ∀ i j m, k i j ≤ m → 0 < (P ^ m) i j := by
-    intro i j m hm
-    induction m, hm using Nat.le_induction with
-    | base => exact hk i j
-    | succ m _ ih => exact pow_succ_apply_pos hP.nonneg ih (hdiag j)
-  refine ⟨hP.nonneg, (univ : Finset (S × S)).sup (fun p => k p.1 p.2) + 1, Nat.succ_pos _,
-    fun i j => hmono i j _ ?_⟩
-  exact (le_sup (f := fun p : S × S => k p.1 p.2) (mem_univ (i, j))).trans (Nat.le_succ _)
 
 /-! ## The Metropolis-Hastings matrix -/
 
@@ -966,9 +927,10 @@ theorem sec6_ergodic_irreducible (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowS
     | refl => exact ⟨0, by simp⟩
     | tail _ hbc ih =>
       obtain ⟨k, hk⟩ := ih
-      exact ⟨k + 1, pow_succ_apply_pos hP.1 hk (hR _ _ hbc)⟩
+      exact ⟨k + 1, Matrix.pow_succ_apply_pos_of_nonneg hP.1 hk (hR _ _ hbc)⟩
   obtain ⟨k, hk⟩ := hpath y (sec6_constraint x y)
-  exact ⟨k + 1, Nat.succ_pos _, pow_succ_apply_pos hP.1 hk (mhMatrix_self_pos hQ hmove y)⟩
+  exact ⟨k + 1, Nat.succ_pos _,
+    Matrix.pow_succ_apply_pos_of_nonneg hP.1 hk (mhMatrix_self_pos hQ hmove y)⟩
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), aperiodicity, which the convergence needs beyond
 the paper's "ergodicity": every state has a positive probability of staying, since the proposal of
@@ -983,8 +945,7 @@ theorem sec6_ergodic_stay (hQ : Q ∈ Matrix.rowStochastic ℝ _)
 the Metropolis-Hastings matrix is primitive. -/
 theorem sec6_ergodic_primitive (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowStochastic ℝ _)
     (hmove : ∀ x y, x.Move y → 0 < Q x y) : (mhMatrix π Q).IsPrimitive :=
-  isPrimitive_of_isIrreducible_of_diag_pos (sec6_ergodic_irreducible hπ hQ hmove)
-    (sec6_ergodic_stay hQ hmove)
+  (sec6_ergodic_irreducible hπ hQ hmove).isPrimitive_of_diag_pos (sec6_ergodic_stay hQ hmove)
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), stationarity: for a multigraph `A` with `E` edges,
 the posterior on the labelled hierarchies is a stationary law of the Metropolis-Hastings matrix,

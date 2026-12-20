@@ -15,6 +15,10 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Topology.Order.IntermediateValue
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Exp
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Pow
+import Peixoto2017.Basic.MeasureTheory.Integral
 
 /-! # Peixoto 2017, Appendix A: the degree counts of the uniform hyperprior (asymptotics)
 
@@ -75,245 +79,11 @@ structure BoseLimit {ι : Type*} (l : Filter ι) (N E lam μ : ι → ℝ) (c : 
   /-- Eventually, `(λ_i, μ_i)` solves the constraints for `N_i` and `E_i`. -/
   solves : ∀ᶠ i in l, BoseConstraints (N i) (E i) (lam i) (μ i)
 
-/-! ## Sums against integrals -/
+/-! ## The polylogarithm -/
 
-section SumIntegral
-
-open MeasureTheory Set
-
-/-- `(0, ∞)` is the union of the intervals `(k, k + 1]`, `k ∈ ℕ`. -/
-theorem appA_iUnion_Ioc : ⋃ k : ℕ, Ioc (k : ℝ) (k + 1) = Ioi 0 := by
-  ext x
-  simp only [mem_iUnion, mem_Ioc, mem_Ioi]
-  constructor
-  · rintro ⟨k, hk, -⟩
-    exact lt_of_le_of_lt (Nat.cast_nonneg k) hk
-  · intro hx
-    have h1 : 1 ≤ ⌈x⌉₊ := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 hx).ne'
-    refine ⟨⌈x⌉₊ - 1, ?_, ?_⟩
-    · rw [Nat.cast_sub h1, Nat.cast_one]
-      linarith [Nat.ceil_lt_add_one hx.le]
-    · rw [Nat.cast_sub h1, Nat.cast_one]
-      linarith [Nat.le_ceil x]
-
-/-- The intervals `(k, k + 1]`, `k ∈ ℕ`, are pairwise disjoint. -/
-theorem appA_pairwise_disjoint_Ioc :
-    Pairwise (Function.onFun Disjoint fun k : ℕ => Ioc (k : ℝ) (k + 1)) := by
-  have key : ∀ j k : ℕ, j < k → Disjoint (Ioc (j : ℝ) (j + 1)) (Ioc (k : ℝ) (k + 1)) := by
-    intro j k h
-    refine Set.disjoint_left.2 fun x hx hx' => ?_
-    have : (j : ℝ) + 1 ≤ k := by exact_mod_cast h
-    linarith [hx.2, hx'.1]
-  intro j k hjk
-  rcases lt_or_gt_of_ne hjk with h | h
-  · exact key j k h
-  · exact (key k j h).symm
-
-/-- An integral over `(0, ∞)` is the sum of the integrals over the intervals `(k, k + 1]`. -/
-theorem appA_hasSum_integral_Ioc {g : ℝ → ℝ} (hg : IntegrableOn g (Ioi 0)) :
-    HasSum (fun k : ℕ => ∫ x in Ioc (k : ℝ) (k + 1), g x) (∫ x in Ioi 0, g x) := by
-  have h := hasSum_integral_iUnion (μ := volume) (f := g) (fun k : ℕ => measurableSet_Ioc)
-    appA_pairwise_disjoint_Ioc (by rwa [appA_iUnion_Ioc])
-  rwa [appA_iUnion_Ioc] at h
-
-/-- Each interval `(k, k + 1]`, `k ∈ ℕ`, lies in `(0, ∞)`. -/
-private theorem appA_Ioc_subset_Ioi (k : ℕ) : Ioc (k : ℝ) (k + 1) ⊆ Ioi 0 :=
-  fun _ hx => lt_of_le_of_lt (Nat.cast_nonneg k) hx.1
-
-/-- A bound on `(k, k + 1]` bounds the integral over it. -/
-theorem appA_setIntegral_Ioc_le {g : ℝ → ℝ} {k : ℕ} {b : ℝ}
-    (hg : IntegrableOn g (Ioc (k : ℝ) (k + 1))) (h : ∀ x ∈ Ioc (k : ℝ) (k + 1), g x ≤ b) :
-    ∫ x in Ioc (k : ℝ) (k + 1), g x ≤ b := by
-  have h' := setIntegral_mono_on hg (integrableOn_const (C := b) (by simp)) measurableSet_Ioc h
-  rwa [setIntegral_const, Real.volume_real_Ioc_of_le (by linarith), add_sub_cancel_left,
-    one_smul] at h'
-
-/-- A lower bound on `(k, k + 1]` bounds the integral over it from below. -/
-theorem appA_le_setIntegral_Ioc {g : ℝ → ℝ} {k : ℕ} {a : ℝ}
-    (hg : IntegrableOn g (Ioc (k : ℝ) (k + 1))) (h : ∀ x ∈ Ioc (k : ℝ) (k + 1), a ≤ g x) :
-    a ≤ ∫ x in Ioc (k : ℝ) (k + 1), g x := by
-  have h' := setIntegral_mono_on (integrableOn_const (C := a) (by simp)) hg measurableSet_Ioc h
-  rwa [setIntegral_const, Real.volume_real_Ioc_of_le (by linarith), add_sub_cancel_left,
-    one_smul] at h'
-
-/-- Comparison of an integral over `(0, ∞)` with a series: if `g ≤ b k` on each `(k, k + 1]`,
-then `∫_0^∞ g ≤ ∑_k b k`. -/
-theorem appA_integral_Ioi_le_of_hasSum {g : ℝ → ℝ} {b : ℕ → ℝ} {B : ℝ}
-    (hg : IntegrableOn g (Ioi 0)) (hb : HasSum b B)
-    (h : ∀ k : ℕ, ∀ x ∈ Ioc (k : ℝ) (k + 1), g x ≤ b k) :
-    ∫ x in Ioi 0, g x ≤ B :=
-  hasSum_le (fun k => appA_setIntegral_Ioc_le (hg.mono_set (appA_Ioc_subset_Ioi k)) (h k))
-    (appA_hasSum_integral_Ioc hg) hb
-
-/-- Comparison of a series with an integral over `(0, ∞)`: if `a k ≤ g` on each `(k, k + 1]`,
-then `∑_k a k ≤ ∫_0^∞ g`. -/
-theorem appA_le_integral_Ioi_of_hasSum {g : ℝ → ℝ} {a : ℕ → ℝ} {A : ℝ}
-    (hg : IntegrableOn g (Ioi 0)) (ha : HasSum a A)
-    (h : ∀ k : ℕ, ∀ x ∈ Ioc (k : ℝ) (k + 1), a k ≤ g x) :
-    A ≤ ∫ x in Ioi 0, g x :=
-  hasSum_le (fun k => appA_le_setIntegral_Ioc (hg.mono_set (appA_Ioc_subset_Ioi k)) (h k))
-    ha (appA_hasSum_integral_Ioc hg)
-
-end SumIntegral
-
-/-! ## The exponential and the polylogarithm -/
-
-section Exp
+section Polylog
 
 open Set
-
-/-- `e^λ - 1 > 0` for `λ > 0`. -/
-theorem appA_exp_pos_sub_one {lam : ℝ} (hlam : 0 < lam) : 0 < Real.exp lam - 1 := by
-  linarith [Real.add_one_lt_exp hlam.ne']
-
-/-- `1 - e^{-t} ≤ sqrt t` for `t ≥ 0`: it is at most `min(1, t)`. -/
-theorem appA_one_sub_exp_neg_le_sqrt {t : ℝ} (ht : 0 ≤ t) : 1 - Real.exp (-t) ≤ Real.sqrt t := by
-  rcases le_total t 1 with h | h
-  · have h1 : 1 - Real.exp (-t) ≤ t := by linarith [Real.add_one_le_exp (-t)]
-    have h2 : t ≤ Real.sqrt t := (Real.le_sqrt ht ht).2 (by nlinarith)
-    linarith
-  · have : 1 ≤ Real.sqrt t := Real.one_le_sqrt.2 h
-    linarith [Real.exp_pos (-t)]
-
-/-- `t/(e^t - 1)` decreases on `(0, ∞)`. -/
-theorem appA_div_exp_sub_one_anti {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
-    t / (Real.exp t - 1) ≤ s / (Real.exp s - 1) := by
-  have ht : 0 < t := lt_of_lt_of_le hs hst
-  have key := convexOn_exp.secant_mono (a := 0) (x := s) (y := t) (mem_univ _) (mem_univ _)
-    (mem_univ _) hs.ne' ht.ne' hst
-  simp only [Real.exp_zero, sub_zero] at key
-  have hs1 : 0 < Real.exp s - 1 := by linarith [Real.add_one_lt_exp hs.ne']
-  have ht1 : 0 < Real.exp t - 1 := by linarith [Real.add_one_lt_exp ht.ne']
-  rw [div_le_div_iff₀ hs ht] at key
-  rw [div_le_div_iff₀ ht1 hs1]
-  linarith
-
-/-- For `0 < y ≤ x`, `1 ≤ (e^x - 1)/(e^y - 1) ≤ (x/y) e^{x - y}`. -/
-theorem appA_ratio_exp_sub_one {x y : ℝ} (hy : 0 < y) (hxy : y ≤ x) :
-    1 ≤ (Real.exp x - 1) / (Real.exp y - 1) ∧
-      (Real.exp x - 1) / (Real.exp y - 1) ≤ x / y * Real.exp (x - y) := by
-  have hx : 0 < x := lt_of_lt_of_le hy hxy
-  have hy1 : 0 < Real.exp y - 1 := by linarith [Real.add_one_lt_exp hy.ne']
-  have hexy : Real.exp y ≤ Real.exp x := Real.exp_le_exp.2 hxy
-  refine ⟨by rw [le_div_iff₀ hy1]; linarith, ?_⟩
-  -- the secant slope `(1 - e^{-t})/t` of `exp` on `[-t, 0]` decreases in `t`
-  have key := convexOn_exp.secant_mono (a := 0) (x := -x) (y := -y) (mem_univ _) (mem_univ _)
-    (mem_univ _) (by linarith) (by linarith) (by linarith)
-  simp only [Real.exp_zero, sub_zero] at key
-  have key' : (1 - Real.exp (-x)) * y ≤ (1 - Real.exp (-y)) * x := by
-    rw [div_neg, div_neg, neg_le_neg_iff, div_le_div_iff₀ hy hx] at key
-    linarith
-  have hxe : Real.exp (x - y) = Real.exp x * Real.exp (-y) := by
-    rw [sub_eq_add_neg, Real.exp_add]
-  have hxe' : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add]; simp
-  have hye' : Real.exp y * Real.exp (-y) = 1 := by rw [← Real.exp_add]; simp
-  have e1 : Real.exp x - 1 = Real.exp x * (1 - Real.exp (-x)) := by rw [mul_sub, hxe', mul_one]
-  have e2 : Real.exp (x - y) * (Real.exp y - 1) = Real.exp x * (1 - Real.exp (-y)) := by
-    rw [hxe]; linear_combination (Real.exp x) * hye'
-  rw [div_le_iff₀ hy1, mul_assoc, e2, e1, div_mul_eq_mul_div, le_div_iff₀ hy]
-  have hEx : 0 < Real.exp x := Real.exp_pos x
-  calc Real.exp x * (1 - Real.exp (-x)) * y = Real.exp x * ((1 - Real.exp (-x)) * y) := by ring
-    _ ≤ Real.exp x * ((1 - Real.exp (-y)) * x) := mul_le_mul_of_nonneg_left key' hEx.le
-    _ = x * (Real.exp x * (1 - Real.exp (-y))) := by ring
-
-/-- For `x, y > 0`, the ratio `(e^x - 1)/(e^y - 1)` lies between `1` and `(x/y) e^{x - y}`. -/
-theorem appA_abs_ratio_sub_one_le {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
-    |(Real.exp x - 1) / (Real.exp y - 1) - 1| ≤ |x / y * Real.exp (x - y) - 1| := by
-  rcases le_total y x with h | h
-  · obtain ⟨h1, h2⟩ := appA_ratio_exp_sub_one hy h
-    rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
-    linarith
-  · obtain ⟨h1, h2⟩ := appA_ratio_exp_sub_one hx h
-    have hx1 : 0 < Real.exp x - 1 := by linarith [Real.add_one_lt_exp hx.ne']
-    have hy1 : 0 < Real.exp y - 1 := by linarith [Real.add_one_lt_exp hy.ne']
-    have hinv : (Real.exp x - 1) / (Real.exp y - 1) = ((Real.exp y - 1) / (Real.exp x - 1))⁻¹ :=
-      (inv_div _ _).symm
-    have hq : x / y * Real.exp (x - y) = (y / x * Real.exp (y - x))⁻¹ := by
-      rw [mul_inv, inv_div, ← Real.exp_neg, neg_sub]
-    set r := (Real.exp y - 1) / (Real.exp x - 1)
-    set q := y / x * Real.exp (y - x)
-    have hr0 : 0 < r := by positivity
-    rw [hinv, hq]
-    have h3 : r⁻¹ ≤ 1 := inv_le_one_of_one_le₀ h1
-    have h4 : q⁻¹ ≤ r⁻¹ := inv_anti₀ hr0 h2
-    rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
-    linarith
-
-/-- `|1/(e^x - 1) - 1/x| ≤ 1` for `x ≠ 0`. -/
-theorem appA_abs_one_div_exp_sub_one_sub_inv_le {x : ℝ} (hx : x ≠ 0) :
-    |1 / (Real.exp x - 1) - x⁻¹| ≤ 1 := by
-  set a := Real.exp x - 1 with ha
-  have hax : x ≤ a := by linarith [Real.add_one_le_exp x]
-  have hpos : 0 < a * x := by
-    rcases hx.lt_or_gt with h | h
-    · have : a < 0 := by linarith [Real.exp_lt_one_iff.2 h]
-      nlinarith
-    · have : 0 < a := by linarith [Real.add_one_lt_exp h.ne']
-      positivity
-  have ha0 : a ≠ 0 := by rintro h0; rw [h0, zero_mul] at hpos; exact lt_irrefl _ hpos
-  have hkey : 0 ≤ Real.exp x * (x - 1) + 1 := by
-    have h1 := Real.add_one_le_exp (-x)
-    have h2 : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add]; simp
-    nlinarith [Real.exp_pos x]
-  rw [one_div, inv_sub_inv ha0 hx, abs_div, div_le_one (abs_pos.2 (mul_ne_zero ha0 hx)),
-    abs_of_pos hpos, abs_of_nonpos (by linarith)]
-  rw [ha]
-  nlinarith
-
-/-- As `x → 0`, `1/(e^x - 1) ~ 1/x` (both sides are `0` at `x = 0`). -/
-theorem appA_isEquivalent_one_div_exp_sub_one {ι : Type*} {l : Filter ι} {x : ι → ℝ}
-    (hx : Tendsto x l (𝓝 0)) :
-    (fun i => 1 / (Real.exp (x i) - 1)) ~[l] fun i => (x i)⁻¹ := by
-  refine IsLittleO.of_bound fun ε hε => ?_
-  have hev : ∀ᶠ i in l, |x i| ≤ ε := by
-    have := (tendsto_zero_iff_abs_tendsto_zero _).1 hx
-    exact this.eventually (ge_mem_nhds hε)
-  filter_upwards [hev] with i hi
-  rcases eq_or_ne (x i) 0 with h0 | h0
-  · simp [h0]
-  · rw [Pi.sub_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_inv]
-    have hpos : 0 < |x i| := abs_pos.2 h0
-    calc |1 / (Real.exp (x i) - 1) - (x i)⁻¹| ≤ 1 := appA_abs_one_div_exp_sub_one_sub_inv_le h0
-      _ = ε * (|x i|)⁻¹ * (|x i| / ε) := by field_simp
-      _ ≤ ε * (|x i|)⁻¹ * 1 := by
-          gcongr
-          rw [div_le_one hε]; exact hi
-      _ = ε * (|x i|)⁻¹ := mul_one _
-
-/-- `ln(1 + x)/sqrt x → 0` as `x → ∞`. -/
-theorem appA_tendsto_log_div_sqrt :
-    Tendsto (fun x : ℝ => Real.log (1 + x) / Real.sqrt x) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun y : ℝ => Real.log y / Real.sqrt y) atTop (𝓝 0) := by
-    have := (isLittleO_log_rpow_atTop (r := 1 / 2) (by norm_num)).tendsto_div_nhds_zero
-    refine this.congr fun y => ?_
-    rw [Real.sqrt_eq_rpow]
-  have h2 : Tendsto (fun x : ℝ => 2 * (Real.log (1 + x) / Real.sqrt (1 + x))) atTop (𝓝 0) := by
-    have := (h1.comp (tendsto_atTop_add_const_left atTop 1 tendsto_id)).const_mul 2
-    simpa using this
-  refine squeeze_zero' ?_ ?_ h2
-  · filter_upwards [eventually_ge_atTop 1] with x hx
-    exact div_nonneg (Real.log_nonneg (by linarith)) (Real.sqrt_nonneg _)
-  · filter_upwards [eventually_ge_atTop 1] with x hx
-    have hl : 0 ≤ Real.log (1 + x) := Real.log_nonneg (by linarith)
-    have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 (by linarith)
-    have hs1 : 0 < Real.sqrt (1 + x) := Real.sqrt_pos.2 (by linarith)
-    have hss : Real.sqrt (1 + x) ≤ 2 * Real.sqrt x := by
-      rw [show 2 * Real.sqrt x = Real.sqrt (4 * x) by
-        rw [Real.sqrt_mul (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
-          Real.sqrt_sq (by norm_num)]]
-      exact Real.sqrt_le_sqrt (by linarith)
-    rw [div_le_iff₀ hs]
-    calc Real.log (1 + x) = Real.log (1 + x) / Real.sqrt (1 + x) * Real.sqrt (1 + x) := by
-          field_simp
-      _ ≤ Real.log (1 + x) / Real.sqrt (1 + x) * (2 * Real.sqrt x) := by gcongr
-      _ = 2 * (Real.log (1 + x) / Real.sqrt (1 + x)) * Real.sqrt x := by ring
-
-/-- `t^{3/2} = t sqrt t` for `t ≥ 0`. -/
-theorem appA_rpow_three_halves {t : ℝ} (ht : 0 ≤ t) : t ^ (3 / 2 : ℝ) = t * Real.sqrt t := by
-  rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.sqrt_eq_rpow]
-  rcases ht.lt_or_eq with ht | ht
-  · rw [Real.rpow_add ht, Real.rpow_one]
-  · subst ht; rw [Real.zero_rpow (by norm_num), zero_mul]
 
 /-- The series of `Li_s(z)` converges for `s ≥ 0` and `0 ≤ z ≤ 1`, when `z < 1` or `s > 1`. -/
 theorem appA_polylog_summable {s z : ℝ} (hs : 0 ≤ s) (hz0 : 0 ≤ z) (hz1 : z ≤ 1)
@@ -394,7 +164,7 @@ theorem appA_polylog_one_sub_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℝ, 2 ≤ s 
     exact Real.rpow_le_rpow_of_exponent_le hm hs
   have hnum : 1 - Real.exp (-lam) ^ (n + 1) ≤ Real.sqrt ((n : ℝ) + 1) * Real.sqrt lam := by
     rw [← Real.exp_mul_natCast, ← Real.sqrt_mul hm0.le]
-    have := appA_one_sub_exp_neg_le_sqrt (t := ((n : ℝ) + 1) * lam) (by positivity)
+    have := Real.one_sub_exp_neg_le_sqrt (t := ((n : ℝ) + 1) * lam) (by positivity)
     push_cast at this ⊢
     convert this using 3
     ring
@@ -412,7 +182,7 @@ theorem appA_polylog_one_sub_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℝ, 2 ≤ s 
         field_simp
         nlinarith [hss]
 
-end Exp
+end Polylog
 
 /-! ## The constraints against the integrals
 
@@ -505,11 +275,11 @@ private theorem appA_sol_count {N E lam μ : ℝ} (hs : BoseConstraints N E lam 
       have := (hasSum_nat_add_iff' 1).2 hN
       rwa [Finset.sum_range_one, appA_bose_zero] at this
     rw [← hA]
-    refine appA_le_integral_Ioi_of_hasSum hint hN1 fun k x hx => ?_
+    refine MeasureTheory.le_integral_Ioi_of_hasSum hint hN1 fun k x hx => ?_
     rw [appA_bose_succ]
     exact appA_occ_anti hμ.le (hpos x (lt_of_le_of_lt (Nat.cast_nonneg k) hx.1).le) hx.2
   · rw [← hA]
-    exact appA_integral_Ioi_le_of_hasSum hint hN fun k x hx =>
+    exact MeasureTheory.integral_Ioi_le_of_hasSum hint hN fun k x hx =>
       appA_occ_anti hμ.le (hpos k (Nat.cast_nonneg k)) hx.1.le
 
 /-- `λ/(e^λ - 1) ≤ 1` for `λ > 0`. -/
@@ -543,7 +313,7 @@ private theorem appA_sol_mean {N E lam μ : ℝ} (hs : BoseConstraints N E lam �
     simp only [hg]; ring
   have hanti : ∀ x y : ℝ, 0 ≤ x → x ≤ y → g y ≤ g x := fun x y hx hxy => by
     rw [hgh, hgh]
-    exact appA_div_exp_sub_one_anti (by positivity) (by nlinarith)
+    exact Real.div_exp_sub_one_anti (by positivity) (by nlinarith)
   have hsum : HasSum (fun k : ℕ => g k) (lam * N + μ * E) := by
     have := (hN.mul_left lam).add (hE.mul_left μ)
     convert this using 1
@@ -558,11 +328,11 @@ private theorem appA_sol_mean {N E lam μ : ℝ} (hs : BoseConstraints N E lam �
     · simp only [hg, hf0def, Nat.cast_zero, mul_zero, add_zero, zero_div]
   have h1 : lam * (L1 / μ) + μ * (L2 / μ ^ 2) ≤ lam * N + μ * E := by
     rw [← hIg]
-    exact appA_integral_Ioi_le_of_hasSum hint hsum fun k x hx =>
+    exact MeasureTheory.integral_Ioi_le_of_hasSum hint hsum fun k x hx =>
       hanti _ _ (Nat.cast_nonneg k) hx.1.le
   have h2 : lam * N + μ * E - lam * f0 ≤ lam * (L1 / μ) + μ * (L2 / μ ^ 2) := by
     rw [← hIg]
-    exact appA_le_integral_Ioi_of_hasSum hint hsum1 fun k x hx =>
+    exact MeasureTheory.le_integral_Ioi_of_hasSum hint hsum1 fun k x hx =>
       hanti _ _ (lt_of_le_of_lt (Nat.cast_nonneg k) hx.1).le hx.2
   have hμL : μ * (L2 / μ ^ 2) = L2 / μ := by field_simp
   rw [hμL] at h1 h2
@@ -615,7 +385,7 @@ private theorem appA_sol_second {N E lam μ : ℝ} (hs : BoseConstraints N E lam
     (hM.add (hE.mul_left 2)).add hN
   have h1 : 2 * polylog 3 (Real.exp (-lam)) / μ ^ 3 ≤ M + 2 * E + N := by
     rw [← hA3]
-    refine appA_integral_Ioi_le_of_hasSum hint2 hup fun k x hx => ?_
+    refine MeasureTheory.integral_Ioi_le_of_hasSum hint2 hup fun k x hx => ?_
     have hx0 : 0 ≤ x := (lt_of_le_of_lt (Nat.cast_nonneg k) hx.1).le
     have hfx : 1 / (Real.exp (lam + μ * x) - 1) ≤ boseOccupation lam μ k :=
       appA_occ_anti hμ.le (hpos k (Nat.cast_nonneg k)) hx.1.le
@@ -636,7 +406,7 @@ private theorem appA_sol_second {N E lam μ : ℝ} (hs : BoseConstraints N E lam
     exact h1.sub (h2.mul_left 2)
   have h2 : M - 2 * E ≤ 2 * polylog 3 (Real.exp (-lam)) / μ ^ 3 := by
     rw [← hA3]
-    refine appA_le_integral_Ioi_of_hasSum hint2 hlow fun k x hx => ?_
+    refine MeasureTheory.le_integral_Ioi_of_hasSum hint2 hlow fun k x hx => ?_
     have hx0 : 0 ≤ x := (lt_of_le_of_lt (Nat.cast_nonneg k) hx.1).le
     rw [appA_bose_succ]
     have hfx : 1 / (Real.exp (lam + μ * ((k : ℝ) + 1)) - 1) ≤
@@ -654,7 +424,7 @@ private theorem appA_sol_second {N E lam μ : ℝ} (hs : BoseConstraints N E lam
 /-- `1 + 1/(e^λ - 1) = (1 - e^{-λ})⁻¹`. -/
 private theorem appA_one_add_f0 {lam : ℝ} (hlam : 0 < lam) :
     1 + 1 / (Real.exp lam - 1) = (1 - Real.exp (-lam))⁻¹ := by
-  have h1 := appA_exp_pos_sub_one hlam
+  have h1 := Real.exp_sub_one_pos hlam
   have h0 : Real.exp lam ≠ 0 := (Real.exp_pos _).ne'
   rw [Real.exp_neg, show 1 - (Real.exp lam)⁻¹ = (Real.exp lam - 1) / Real.exp lam by
     field_simp, inv_div]
@@ -671,7 +441,7 @@ private theorem appA_L1_eq {lam : ℝ} (hlam : 0 < lam) :
 /-- `e^{-λ} (1 + ⟨n_0⟩) = ⟨n_0⟩`. -/
 private theorem appA_exp_neg_mul {lam : ℝ} (hlam : 0 < lam) :
     Real.exp (-lam) * (1 + 1 / (Real.exp lam - 1)) = 1 / (Real.exp lam - 1) := by
-  have h1 := appA_exp_pos_sub_one hlam
+  have h1 := Real.exp_sub_one_pos hlam
   have h0 : Real.exp lam ≠ 0 := (Real.exp_pos _).ne'
   rw [Real.exp_neg]
   field_simp
@@ -700,7 +470,7 @@ private theorem appA_sol_bounds {N E lam μ : ℝ} (hs : BoseConstraints N E lam
   set L1 := polylog 1 (Real.exp (-lam))
   set L2 := polylog 2 (Real.exp (-lam))
   set a := Real.exp (-lam) with hadef
-  have hf0pos : 0 < f0 := one_div_pos.2 (appA_exp_pos_sub_one hlam)
+  have hf0pos : 0 < f0 := one_div_pos.2 (Real.exp_sub_one_pos hlam)
   have hz0 : 0 < a := Real.exp_pos _
   have hz1 : a < 1 := Real.exp_lt_one_iff.2 (by linarith)
   have hL2le : L2 ≤ Real.pi ^ 2 / 6 := by
@@ -756,10 +526,10 @@ private theorem appA_occ_sub_mul_sub_neg {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (
     (1 / (Real.exp s - 1) - 1 / (Real.exp t - 1)) * (s - t) < 0 := by
   rcases hst.lt_or_gt with h | h
   · have h1 : 1 / (Real.exp t - 1) < 1 / (Real.exp s - 1) :=
-      one_div_lt_one_div_of_lt (appA_exp_pos_sub_one hs) (by linarith [Real.exp_lt_exp.2 h])
+      one_div_lt_one_div_of_lt (Real.exp_sub_one_pos hs) (by linarith [Real.exp_lt_exp.2 h])
     exact mul_neg_of_pos_of_neg (by linarith) (by linarith)
   · have h1 : 1 / (Real.exp s - 1) < 1 / (Real.exp t - 1) :=
-      one_div_lt_one_div_of_lt (appA_exp_pos_sub_one ht) (by linarith [Real.exp_lt_exp.2 h])
+      one_div_lt_one_div_of_lt (Real.exp_sub_one_pos ht) (by linarith [Real.exp_lt_exp.2 h])
     exact mul_neg_of_neg_of_pos (by linarith) (by linarith)
 
 /-- `(1/(e^s - 1) - 1/(e^t - 1))(s - t) ≤ 0` for `s, t > 0`. -/
@@ -811,7 +581,7 @@ private noncomputable def appA_S (j : ℕ) (p : ℝ × ℝ) : ℝ :=
 private theorem appA_bose_le_geom {lam μ : ℝ} (hlam : 0 < lam) (hμ : 0 ≤ μ) (k : ℕ) :
     boseOccupation lam μ k ≤ 1 / (Real.exp lam - 1) * Real.exp (-μ) ^ k := by
   rw [← Real.exp_mul_natCast, boseOccupation]
-  have h1 : 0 < Real.exp lam - 1 := appA_exp_pos_sub_one hlam
+  have h1 : 0 < Real.exp lam - 1 := Real.exp_sub_one_pos hlam
   have h3 : Real.exp (lam + μ * k) = Real.exp lam * Real.exp (μ * k) := Real.exp_add _ _
   have h4 : Real.exp (-μ * k) * Real.exp (μ * k) = 1 := by
     rw [← Real.exp_add]; simp
@@ -828,7 +598,7 @@ private theorem appA_bose_le_geom {lam μ : ℝ} (hlam : 0 < lam) (hμ : 0 ≤ �
 private theorem appA_le_bose {lam μ : ℝ} (hlam : 0 < lam) (hμ : 0 ≤ μ) (k : ℕ) :
     Real.exp (-lam) * Real.exp (-μ) ^ k ≤ boseOccupation lam μ k := by
   rw [← Real.exp_mul_natCast, ← Real.exp_add, boseOccupation]
-  have h1 : 0 < Real.exp (lam + μ * k) - 1 := appA_exp_pos_sub_one (by positivity)
+  have h1 : 0 < Real.exp (lam + μ * k) - 1 := Real.exp_sub_one_pos (by positivity)
   rw [le_div_iff₀ h1, show -lam + -μ * k = -(lam + μ * k) by ring, Real.exp_neg]
   have h2 : 0 < Real.exp (lam + μ * k) := Real.exp_pos _
   rw [inv_mul_eq_div, div_le_one h2]
@@ -875,7 +645,7 @@ private theorem appA_continuousAt_S (j : ℕ) {p : ℝ × ℝ} (hp1 : 0 < p.1) (
         · have h1 := lt_trans ha hq.1
           have h2 := lt_trans hb hq.2
           have : 0 < q.1 + q.2 * k := by positivity
-          exact (appA_exp_pos_sub_one this).ne'
+          exact (Real.exp_sub_one_pos this).ne'
       exact hc
     · have hq1 : 0 < q.1 := lt_trans ha hq.1
       have hq2 : 0 < q.2 := lt_trans hb hq.2
@@ -883,11 +653,11 @@ private theorem appA_continuousAt_S (j : ℕ) {p : ℝ × ℝ} (hp1 : 0 < p.1) (
         (appA_bose_pos hq1 hq2.le k).le)]
       have h1 := appA_bose_le_geom hq1 hq2.le k
       have h2 : 1 / (Real.exp q.1 - 1) ≤ 1 / (Real.exp a - 1) :=
-        one_div_le_one_div_of_le (appA_exp_pos_sub_one ha)
+        one_div_le_one_div_of_le (Real.exp_sub_one_pos ha)
           (by linarith [Real.exp_le_exp.2 hq.1.le])
       have h3 : Real.exp (-q.2) ^ k ≤ Real.exp (-b) ^ k :=
         pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_le_exp.2 (by linarith [hq.2])) k
-      have h2' : 0 ≤ 1 / (Real.exp a - 1) := (one_div_pos.2 (appA_exp_pos_sub_one ha)).le
+      have h2' : 0 ≤ 1 / (Real.exp a - 1) := (one_div_pos.2 (Real.exp_sub_one_pos ha)).le
       have hkj : (0 : ℝ) ≤ (k : ℝ) ^ j := by positivity
       calc (k : ℝ) ^ j * boseOccupation q.1 q.2 k
           ≤ (k : ℝ) ^ j * (1 / (Real.exp q.1 - 1) * Real.exp (-q.2) ^ k) :=
@@ -914,7 +684,7 @@ private theorem appA_S_zero_anti {μ a b : ℝ} (hμ : 0 < μ) (ha : 0 < a) (hab
   have hb : 0 < b := lt_of_lt_of_le ha hab
   refine Summable.tsum_le_tsum (fun k => ?_) (by simpa using appA_summable_S 0 hb hμ)
     (by simpa using appA_summable_S 0 ha hμ)
-  exact one_div_le_one_div_of_le (appA_exp_pos_sub_one (by positivity : 0 < a + μ * k))
+  exact one_div_le_one_div_of_le (Real.exp_sub_one_pos (by positivity : 0 < a + μ * k))
     (by linarith [Real.exp_le_exp.2 (by linarith : a + μ * k ≤ b + μ * k)])
 
 /-- The count `∑_k ⟨n_k⟩` decreases strictly in `λ`. -/
@@ -923,11 +693,11 @@ private theorem appA_S_zero_strictAnti {μ a b : ℝ} (hμ : 0 < μ) (ha : 0 < a
   rw [appA_S_zero_eq, appA_S_zero_eq]
   have hb : 0 < b := lt_trans ha hab
   have hle : ∀ k : ℕ, boseOccupation b μ k ≤ boseOccupation a μ k := fun k =>
-    one_div_le_one_div_of_le (appA_exp_pos_sub_one (by positivity : 0 < a + μ * k))
+    one_div_le_one_div_of_le (Real.exp_sub_one_pos (by positivity : 0 < a + μ * k))
       (by linarith [Real.exp_le_exp.2 (by linarith : a + μ * k ≤ b + μ * k)])
   have hlt : boseOccupation b μ 0 < boseOccupation a μ 0 := by
     rw [appA_bose_zero, appA_bose_zero]
-    exact one_div_lt_one_div_of_lt (appA_exp_pos_sub_one ha)
+    exact one_div_lt_one_div_of_lt (Real.exp_sub_one_pos ha)
       (by linarith [Real.exp_lt_exp.2 hab])
   exact hasSum_lt hle hlt (by simpa using (appA_summable_S 0 hb hμ).hasSum)
     (by simpa using (appA_summable_S 0 ha hμ).hasSum)
@@ -1222,7 +992,7 @@ private theorem appA_eventually_count {ι : Type*} {l : Filter ι} {N E lam μ :
   have hL1 := appA_L1_eq hlam
   set f0 := 1 / (Real.exp (lam i) - 1)
   set L1 := polylog 1 (Real.exp (-lam i))
-  have hf0pos : 0 < f0 := one_div_pos.2 (appA_exp_pos_sub_one hlam)
+  have hf0pos : 0 < f0 := one_div_pos.2 (Real.exp_sub_one_pos hlam)
   have hN : 0 < N i := by linarith
   have hL1N : L1 ≤ Real.log (1 + N i) := by
     rw [hL1]; exact Real.log_le_log (by linarith) (by linarith)
@@ -1276,7 +1046,8 @@ private theorem appA_tendsto_f0_div (h : BoseLimit l N E lam μ c) :
     Tendsto (fun i => 1 / (Real.exp (lam i) - 1) / N i) l (𝓝 1) := by
   have hB : Tendsto (fun i => 2 * Real.sqrt (c + 1) * (Real.log (1 + N i) / Real.sqrt (N i))) l
       (𝓝 0) := by
-    simpa using (appA_tendsto_log_div_sqrt.comp h.tendsto_nodes).const_mul (2 * Real.sqrt (c + 1))
+    simpa using (Real.tendsto_log_one_add_div_sqrt_atTop.comp h.tendsto_nodes).const_mul
+      (2 * Real.sqrt (c + 1))
   have h1 : Tendsto (fun i => 1 - 1 / (Real.exp (lam i) - 1) / N i) l (𝓝 0) := by
     refine squeeze_zero' ?_ ?_ hB
     · filter_upwards [appA_eventually_count h] with i hi
@@ -1298,7 +1069,7 @@ private theorem appA_tendsto_lam_mul (h : BoseLimit l N E lam μ c) :
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow hup ?_ ?_
   · filter_upwards [appA_eventually h] with i hi
     obtain ⟨⟨hlam, -, -, -⟩, -, hN1, -⟩ := hi
-    have h1 := appA_exp_pos_sub_one hlam
+    have h1 := Real.exp_sub_one_pos hlam
     have hN : 0 < N i := by linarith
     have e : (1 / (Real.exp (lam i) - 1) / N i + (N i)⁻¹)⁻¹ = (1 - Real.exp (-lam i)) * N i := by
       have he := appA_one_add_f0 hlam
@@ -1309,7 +1080,7 @@ private theorem appA_tendsto_lam_mul (h : BoseLimit l N E lam μ c) :
     nlinarith
   · filter_upwards [appA_eventually h] with i hi
     obtain ⟨⟨hlam, -, -, -⟩, -, hN1, -⟩ := hi
-    have h1 := appA_exp_pos_sub_one hlam
+    have h1 := Real.exp_sub_one_pos hlam
     have hN : 0 < N i := by linarith
     have e : (1 / (Real.exp (lam i) - 1) / N i)⁻¹ = (Real.exp (lam i) - 1) * N i := by
       field_simp
@@ -1478,7 +1249,7 @@ private theorem appA_mul_sqrt_eq (k E : ℝ) :
 private theorem appA_tendsto_count_bound {ι : Type*} {l : Filter ι} {N : ι → ℝ} (c : ℝ)
     (hN : Tendsto N l atTop) :
     Tendsto (fun i => 2 * Real.sqrt (c + 1) * (Real.log (1 + N i) / Real.sqrt (N i))) l (𝓝 0) := by
-  simpa using (appA_tendsto_log_div_sqrt.comp hN).const_mul (2 * Real.sqrt (c + 1))
+  simpa using (Real.tendsto_log_one_add_div_sqrt_atTop.comp hN).const_mul (2 * Real.sqrt (c + 1))
 
 
 /-- **Appendix A** (`peixoto2017:appA:solve`). The paper's `μ ≈ sqrt(ζ(2)/E)`, read as the limit
@@ -1549,7 +1320,7 @@ theorem appA_integral_route_false {ι : Type*} {l : Filter ι} {N E lam μ : ι 
   have hN : 0 < N i := by linarith
   set x := N i * μ i with hxdef
   have hx : 0 < x := by positivity
-  have hx1 := appA_exp_pos_sub_one hx
+  have hx1 := Real.exp_sub_one_pos hx
   have hD : -Real.log (1 - Real.exp (-x)) = Real.log (1 + 1 / (Real.exp x - 1)) := by
     rw [appA_one_add_f0 hx, Real.log_inv]
   have hu : 0 < 1 / (Real.exp x - 1) := one_div_pos.2 hx1
@@ -1712,7 +1483,7 @@ theorem equationA13 {ι : Type*} {l : Filter ι} {N E lam μ : ι → ℝ} {c : 
     simp only [boseOccupation, hx, hy, hν]
     ring
   rw [e]
-  exact appA_abs_ratio_sub_one_le hxpos hypos
+  exact Real.abs_exp_sub_one_div_exp_sub_one_sub_one_le hxpos hypos
 
 /-! ## Eqs. (A14)-(A15): the second moment -/
 
@@ -1853,7 +1624,7 @@ theorem equationA15 {ι : Type*} {l : Filter ι} {N E lam μ : ι → ℝ} {c : 
   have ha : 0 < a := by positivity
   have e1 : μ i ^ 2 * E i / (Real.pi ^ 2 / 6) = μ i ^ 2 * a := by simp only [a]; ring
   have e2 : E i / N i / (Real.pi ^ 2 / 6) = a / N i := by simp only [a]; ring
-  rw [e1, e2, appA_rpow_three_halves (by positivity), appA_rpow_three_halves (by positivity),
+  rw [e1, e2, Real.rpow_three_halves (by positivity), Real.rpow_three_halves (by positivity),
     Real.sqrt_mul (by positivity), Real.sqrt_sq hμ.le, Real.sqrt_div ha.le]
   field_simp
 
@@ -1912,7 +1683,7 @@ theorem equationA16_small {ι : Type*} {l : Filter ι} {k E : ι → ℝ}
     have := h.mul_const (Real.sqrt (Real.pi ^ 2 / 6))
     rw [zero_mul] at this
     exact this.congr fun i => (appA_mul_sqrt_eq _ _).symm
-  convert appA_isEquivalent_one_div_exp_sub_one hx using 1
+  convert Real.isEquivalent_one_div_exp_sub_one hx using 1
   funext i
   rw [appA_mul_sqrt_eq, Real.sqrt_div' _ (by positivity : (0 : ℝ) ≤ Real.pi ^ 2 / 6), mul_inv,
     inv_div]
@@ -1939,7 +1710,7 @@ theorem equationA16_large {ι : Type*} {l : Filter ι} {k E : ι → ℝ}
   refine h1.congr' ?_
   filter_upwards [hx.eventually (eventually_gt_atTop 0)] with i hi
   set x := k i * Real.sqrt (Real.pi ^ 2 / 6 / E i)
-  have hx1 := appA_exp_pos_sub_one hi
+  have hx1 := Real.exp_sub_one_pos hi
   have h2 : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add]; simp
   simp only [Pi.div_apply]
   rw [div_div, one_div, inv_inj]

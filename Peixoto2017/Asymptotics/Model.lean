@@ -23,6 +23,9 @@ import Peixoto2017.DegreePrior
 import Peixoto2017.Bridges
 import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Algebra.Order.Antidiag
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
+import Peixoto2017.Basic.Data.Nat
 
 /-! # Peixoto 2017, Secs. II and III: the asymptotic claims on the model and its priors
 
@@ -1099,146 +1102,7 @@ in natural logarithm (Peixoto 2017, after Eq. (18)). -/
 noncomputable def groupSizeEntropy (b : Fin N → Fin B) : ℝ :=
   ∑ r, Real.negMulLog ((blockSize b r : ℝ) / N)
 
-/-! ### Stirling's formula -/
-
-/-- **Stirling's upper bound** `ln m! ≤ m ln m - m + ½ ln m + 1` for `m ≥ 1`: the sequence
-`m!/(√(2m) (m/exp 1)^m)` decreases from its value `exp 1/√2` at `m = 1`. -/
-private theorem model_log_factorial_le {m : ℕ} (hm : 1 ≤ m) :
-    Real.log (m ! : ℝ) ≤ m * Real.log m - m + Real.log m / 2 + 1 := by
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-  have hanti : Stirling.stirlingSeq (j + 1) ≤ Stirling.stirlingSeq 1 :=
-    Stirling.stirlingSeq'_antitone (Nat.zero_le j)
-  have hlog := Real.log_le_log (Stirling.stirlingSeq'_pos j) hanti
-  rw [Stirling.log_stirlingSeq_formula, Stirling.stirlingSeq_one,
-    Real.log_div (Real.exp_pos 1).ne' (by positivity), Real.log_exp, Real.log_sqrt (by norm_num)]
-    at hlog
-  have hj : (0 : ℝ) < (j + 1 : ℕ) := by positivity
-  rw [Real.log_mul (by norm_num) hj.ne', Real.log_div hj.ne' (Real.exp_pos 1).ne',
-    Real.log_exp] at hlog
-  push_cast at hlog ⊢
-  nlinarith
-
-/-- **Stirling's lower bound** `ln m! ≥ m ln m - m + ½ ln m` for `m ≥ 1`
-(`Stirling.le_log_factorial_stirling`, dropping `½ ln 2π > 0`). -/
-private theorem model_le_log_factorial {m : ℕ} (hm : 1 ≤ m) :
-    m * Real.log m - m + Real.log m / 2 ≤ Real.log (m ! : ℝ) := by
-  have h := Stirling.le_log_factorial_stirling (n := m) (by omega)
-  have h2 : 0 ≤ Real.log (2 * Real.pi) / 2 := by
-    have : (1 : ℝ) ≤ 2 * Real.pi := by nlinarith [Real.two_le_pi]
-    have := Real.log_nonneg this
-    linarith
-  linarith
-
 /-! ### The method of types -/
-
-/-- `n! n^m ≤ m! n^n` for all natural numbers `n` and `m`, that is `n^m/m! ≤ n^n/n!`: the terms
-of the exponential series of `e^n` are largest at `m = n`. -/
-private theorem model_factorial_mul_pow_le (n m : ℕ) : n ! * n ^ m ≤ m ! * n ^ n := by
-  rcases le_total n m with h | h
-  · -- `n! n^{m - n} ≤ n! (n + 1)^{m - n} ≤ m!`
-    have h1 := Nat.factorial_mul_pow_le_factorial (m := n) (n := m - n)
-    rw [Nat.add_sub_cancel' h] at h1
-    calc n ! * n ^ m = n ! * n ^ (m - n) * n ^ n := by
-          rw [mul_assoc, ← pow_add, Nat.sub_add_cancel h]
-      _ ≤ n ! * (n + 1) ^ (m - n) * n ^ n := by gcongr; omega
-      _ ≤ m ! * n ^ n := by gcongr
-  · -- `n! = m! n(n - 1)⋯(m + 1) ≤ m! n^{n - m}`
-    have h1 := Nat.factorial_mul_descFactorial (n := n) (k := n - m) (Nat.sub_le n m)
-    rw [Nat.sub_sub_self h] at h1
-    calc n ! * n ^ m = m ! * n.descFactorial (n - m) * n ^ m := by rw [h1]
-      _ ≤ m ! * n ^ (n - m) * n ^ m := by gcongr; exact Nat.descFactorial_le_pow _ _
-      _ = m ! * n ^ n := by rw [mul_assoc, ← pow_add, Nat.sub_add_cancel h]
-
-/-- **The method of types**, upper bound: `(∑ f)!/∏ f_i! ⋅ ∏ f_i^{f_i} ≤ (∑ f)^{∑ f}`, the term
-`k = f` of the multinomial expansion of `(∑_i f_i)^{∑ f}`. -/
-private theorem model_multinomial_mul_prod_pow_le {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    (f : ι → ℕ) :
-    Nat.multinomial s f * ∏ i ∈ s, f i ^ f i ≤ (∑ i ∈ s, f i) ^ ∑ i ∈ s, f i := by
-  set S := ∑ i ∈ s, f i
-  set g : ι → ℕ := fun i => if i ∈ s then f i else 0 with hg
-  have hgs : ∀ i ∈ s, g i = f i := fun i hi => by simp [hg, hi]
-  have hmt := Finset.sum_pow_eq_sum_piAntidiag s f S
-  simp only [Nat.cast_id] at hmt
-  have hmem : g ∈ piAntidiag s S := by
-    rw [mem_piAntidiag, sum_congr rfl hgs]
-    refine ⟨rfl, fun i hi => ?_⟩
-    by_contra h
-    exact hi (by simp [hg, h])
-  rw [hmt]
-  convert single_le_sum (f := fun k => Nat.multinomial s k * ∏ i ∈ s, f i ^ k i)
-    (fun _ _ => Nat.zero_le _) hmem using 1
-  rw [Nat.multinomial_congr hgs]
-  congr 1
-  refine prod_congr rfl fun i hi => ?_
-  rw [hgs i hi]
-
-/-- **The method of types**, lower bound: `(∑ f)^{∑ f} ≤ T ⋅ (∑ f)!/∏ f_i! ⋅ ∏ f_i^{f_i}`, where
-`T` is the number of types (the functions on `s` with the same sum): every term of the
-multinomial expansion of `(∑_i f_i)^{∑ f}` is at most the term `k = f`
-(`model_factorial_mul_pow_le`). -/
-private theorem model_pow_le_card_mul_multinomial {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    (f : ι → ℕ) :
-    (∑ i ∈ s, f i) ^ ∑ i ∈ s, f i ≤
-      #(piAntidiag s (∑ i ∈ s, f i)) * (Nat.multinomial s f * ∏ i ∈ s, f i ^ f i) := by
-  set S := ∑ i ∈ s, f i
-  rw [Finset.sum_pow_eq_sum_piAntidiag s f S, ← smul_eq_mul]
-  simp only [Nat.cast_id]
-  refine sum_le_card_nsmul _ _ _ fun k hk => ?_
-  have hkS : ∑ i ∈ s, k i = S := (mem_piAntidiag.1 hk).1
-  have hpos : 0 < (∏ i ∈ s, (k i)!) * ∏ i ∈ s, (f i)! := by positivity
-  refine Nat.le_of_mul_le_mul_right ?_ hpos
-  have hk := Nat.multinomial_spec s k
-  have hf := Nat.multinomial_spec s f
-  rw [hkS] at hk
-  calc (Nat.multinomial s k * ∏ i ∈ s, f i ^ k i) * ((∏ i ∈ s, (k i)!) * ∏ i ∈ s, (f i)!)
-      = ((∏ i ∈ s, (k i)!) * Nat.multinomial s k) * ∏ i ∈ s, ((f i)! * f i ^ k i) := by
-        rw [prod_mul_distrib]; ring
-    _ ≤ ((∏ i ∈ s, (k i)!) * Nat.multinomial s k) * ∏ i ∈ s, ((k i)! * f i ^ f i) := by
-        exact Nat.mul_le_mul_left _ (prod_le_prod₀ (fun i _ => Nat.zero_le _)
-          fun i _ => model_factorial_mul_pow_le (f i) (k i))
-    _ = (Nat.multinomial s f * ∏ i ∈ s, f i ^ f i) * ((∏ i ∈ s, (k i)!) * ∏ i ∈ s, (f i)!) := by
-        rw [hk, ← hf, prod_mul_distrib]; ring
-
-/-- The number of types: `((B N)) ≤ (N + 1)^{B - 1}` for `B ≥ 1`, since
-`((B N)) = C(N + B - 1, B - 1) = ∏_{j=1}^{B-1} (N + j)/j` and `(N + j)/j ≤ N + 1`. -/
-private theorem model_multichoose_le_succ_pow {B : ℕ} (hB : 1 ≤ B) (N : ℕ) :
-    Nat.multichoose B N ≤ (N + 1) ^ (B - 1) := by
-  obtain ⟨c, rfl⟩ : ∃ c, B = c + 1 := ⟨B - 1, by omega⟩
-  rw [Nat.multichoose_eq, show c + 1 + N - 1 = N + c by omega, Nat.add_sub_cancel,
-    Nat.choose_symm_add]
-  induction c with
-  | zero => simp
-  | succ c ih =>
-    have h := Nat.add_one_mul_choose_eq (N + c) c
-    refine Nat.le_of_mul_le_mul_right (c := c + 1) ?_ (Nat.succ_pos c)
-    rw [show N + (c + 1) = N + c + 1 by ring, ← h, pow_succ]
-    calc (N + c + 1) * (N + c).choose c ≤ (N + c + 1) * (N + 1) ^ c := by
-          gcongr; exact ih (by omega)
-      _ ≤ (N + 1) ^ c * (N + 1) * (c + 1) := by
-        rw [mul_comm (N + c + 1), mul_assoc]
-        gcongr
-        nlinarith
-
-/-- `n H = n ln n - ∑_i f_i ln f_i` for counts `f` adding up to `n`, `H` the entropy of `f/n`. -/
-private theorem model_mul_entropy {ι : Type*} (s : Finset ι) (f : ι → ℕ) {n : ℕ}
-    (hn : ∑ i ∈ s, f i = n) :
-    (n : ℝ) * ∑ i ∈ s, Real.negMulLog ((f i : ℝ) / n) =
-      (n : ℝ) * Real.log n - ∑ i ∈ s, (f i : ℝ) * Real.log (f i) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hN
-  · have h0 : ∀ i ∈ s, f i = 0 := (sum_eq_zero_iff.1 hn)
-    have h1 : ∑ i ∈ s, (f i : ℝ) * Real.log (f i) = 0 :=
-      sum_eq_zero fun i hi => by simp [h0 i hi]
-    rw [h1]
-    simp
-  have hsum : ∑ i ∈ s, (f i : ℝ) = n := by exact_mod_cast hn
-  have hN' : (n : ℝ) ≠ 0 := by positivity
-  rw [mul_sum, ← hsum, sum_mul, ← sum_sub_distrib]
-  refine sum_congr rfl fun i _ => ?_
-  rcases Nat.eq_zero_or_pos (f i) with h0 | h0
-  · simp [h0]
-  · rw [hsum, Real.negMulLog, Real.log_div (by positivity) hN']
-    field_simp
-    ring
 
 /-- `N H(n) = N ln N - ∑_r n_r ln n_r`. -/
 private theorem model_mul_groupSizeEntropy (b : Fin N → Fin B) :
@@ -1246,16 +1110,7 @@ private theorem model_mul_groupSizeEntropy (b : Fin N → Fin B) :
       (N : ℝ) * Real.log N - ∑ r, (blockSize b r : ℝ) * Real.log (blockSize b r) := by
   have h := NetworkScience.sum_blockSize b
   rw [Fintype.card_fin] at h
-  exact model_mul_entropy univ (blockSize b) h
-
-/-- `ln ∏_r n_r^{n_r} = ∑_r n_r ln n_r`. -/
-private theorem model_log_prod_pow {ι : Type*} (s : Finset ι) (f : ι → ℕ) :
-    Real.log (∏ i ∈ s, ((f i : ℝ) ^ f i)) = ∑ i ∈ s, (f i : ℝ) * Real.log (f i) := by
-  rw [Real.log_prod fun i _ => ?_]
-  · exact sum_congr rfl fun i _ => Real.log_pow _ _
-  · rcases Nat.eq_zero_or_pos (f i) with h | h
-    · simp [h]
-    · positivity
+  exact Real.mul_sum_negMulLog_div_eq univ (blockSize b) h
 
 /-- The method of types for the group sizes, in logarithms: with `M = N!/∏_r n_r!` and
 `S = ∑_r n_r ln n_r`, `ln M + S ≤ N ln N ≤ ln ((B N)) + ln M + S`. -/
@@ -1268,8 +1123,8 @@ private theorem model_log_multinomial_bounds (b : Fin N → Fin B) :
   have hsum : ∑ r, blockSize b r = N := by
     have h := NetworkScience.sum_blockSize b
     rwa [Fintype.card_fin] at h
-  have h1 := model_multinomial_mul_prod_pow_le univ (blockSize b)
-  have h2 := model_pow_le_card_mul_multinomial univ (blockSize b)
+  have h1 := Nat.multinomial_mul_prod_pow_le univ (blockSize b)
+  have h2 := Nat.pow_le_card_piAntidiag_mul_multinomial univ (blockSize b)
   rw [hsum] at h1 h2
   rw [card_piAntidiag_nat_eq_multichoose, card_univ, Fintype.card_fin] at h2
   have hM : (0 : ℝ) < Nat.multinomial univ (blockSize b) := by
@@ -1289,7 +1144,7 @@ private theorem model_log_multinomial_bounds (b : Fin N → Fin B) :
   · have h1' : (Nat.multinomial univ (blockSize b) : ℝ) * ∏ r, ((blockSize b r : ℝ) ^ blockSize b r)
         ≤ (N : ℝ) ^ N := by exact_mod_cast h1
     have := Real.log_le_log (mul_pos hM hP) h1'
-    rwa [Real.log_mul hM.ne' hP.ne', model_log_prod_pow, hNN] at this
+    rwa [Real.log_mul hM.ne' hP.ne', Real.log_prod_pow_self, hNN] at this
   · have h2' : (N : ℝ) ^ N ≤ (Nat.multichoose B N : ℝ) *
         ((Nat.multinomial univ (blockSize b) : ℝ) *
           ∏ r, ((blockSize b r : ℝ) ^ blockSize b r)) := by
@@ -1299,7 +1154,8 @@ private theorem model_log_multinomial_bounds (b : Fin N → Fin B) :
       · simp [h]
       · positivity
     have := Real.log_le_log hNpos h2'
-    rwa [Real.log_mul hmc.ne' (mul_pos hM hP).ne', Real.log_mul hM.ne' hP.ne', model_log_prod_pow,
+    rwa [Real.log_mul hmc.ne' (mul_pos hM hP).ne', Real.log_mul hM.ne' hP.ne',
+      Real.log_prod_pow_self,
       hNN, ← add_assoc] at this
 
 /-- `ln ((B N)) ≤ (B - 1) ln(N + 1)`, also for `B = N = 0`. -/
@@ -1312,7 +1168,7 @@ private theorem model_log_multichoose_le (b : Fin N → Fin B) :
       · exact (b ⟨0, h⟩).elim0
     subst hN
     simp
-  · have h := model_multichoose_le_succ_pow hB N
+  · have h := Nat.multichoose_le_succ_pow hB N
     have hpos : (0 : ℝ) < Nat.multichoose B N := by
       rw [Nat.multichoose_eq]
       exact_mod_cast Nat.choose_pos (by omega)
@@ -1536,14 +1392,14 @@ theorem equation18 (b : Fin N → Fin B) :
     have hup : ∑ r ∈ K, R (n r) ≤ -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k := by
       calc ∑ r ∈ K, R (n r) ≤ ∑ r ∈ K, (-(n r : ℝ) + Real.log (n r) / 2 + 1) :=
             sum_le_sum fun r hr => by
-              have := model_log_factorial_le (hposK r hr)
+              have := Stirling.log_factorial_le (hposK r hr)
               simp only [hR]
               linarith
         _ = -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k := by
             rw [sum_add_distrib, sum_add_distrib, sum_neg_distrib, hsumKR, sum_div, sum_const,
               nsmul_eq_mul, mul_one]
     have hRN : R N ≤ -(N : ℝ) + Real.log N / 2 + 1 := by
-      have := model_log_factorial_le hN1
+      have := Stirling.log_factorial_le hN1
       simp only [hR]
       linarith
     have hl2pi : 1 + Real.log 2 ≤ Real.log (2 * Real.pi) := by
@@ -1613,7 +1469,7 @@ theorem equation18 (b : Fin N → Fin B) :
                 nsmul_eq_mul, nsmul_eq_mul, mul_one]
               field_simp
               ring
-      have hMf := model_log_factorial_le hM1
+      have hMf := Stirling.log_factorial_le hM1
       have hMNf := Stirling.le_log_factorial_stirling (n := M + N) (by omega)
       -- `k ≤ N`: every nonempty group has a node
       have hkN : k ≤ N :=
@@ -1789,62 +1645,6 @@ private theorem model_hasSum_marginal (b : Fin N → Fin B) (M : Fin B → ℕ)
   · intro h
     exact absurd (mem_univ _) h
 
-/-- The degree sequences `κ` of a group with sum `e` in which the node `i₀` has degree `d ≤ e`
-are those of the other nodes with sum `e - d`, completed by `κ i₀ = d`. -/
-private theorem model_sum_piAntidiag_filter {ι : Type*} [Fintype ι] [DecidableEq ι] (i₀ : ι)
-    {e d : ℕ} (hd : d ≤ e) (F : (ι → ℕ) → ℝ) :
-    ∑ κ ∈ piAntidiag univ e with κ i₀ = d, F κ =
-      ∑ κ ∈ piAntidiag (univ.erase i₀) (e - d), F (Function.update κ i₀ d) := by
-  refine sum_nbij' (fun κ => Function.update κ i₀ 0) (fun κ => Function.update κ i₀ d)
-    ?_ ?_ ?_ ?_ ?_
-  · intro κ hκ
-    simp only [mem_filter, mem_piAntidiag, mem_univ, implies_true, and_true] at hκ
-    obtain ⟨h1, h2⟩ := hκ
-    simp only [mem_piAntidiag, mem_erase, ne_eq, mem_univ, and_true]
-    refine ⟨?_, fun j hj => ?_⟩
-    · rw [sum_congr rfl fun j hj => Function.update_of_ne (ne_of_mem_erase hj) _ _]
-      have := add_sum_erase univ κ (mem_univ i₀)
-      have h1' : ∑ x, κ x = e := h1
-      omega
-    · rintro rfl
-      simp at hj
-  · intro κ hκ
-    simp only [mem_piAntidiag, mem_erase, ne_eq, mem_univ, and_true] at hκ
-    simp only [mem_filter, mem_piAntidiag, mem_univ, implies_true, and_true,
-      Function.update_self]
-    rw [← add_sum_erase univ _ (mem_univ i₀), Function.update_self,
-      sum_congr rfl fun j hj => Function.update_of_ne (ne_of_mem_erase hj) _ _, hκ.1]
-    omega
-  · intro κ hκ
-    simp only [mem_filter, mem_piAntidiag, mem_univ, implies_true, and_true] at hκ
-    simp only [Function.update_idem]
-    rw [← hκ.2, Function.update_eq_self]
-  · intro κ hκ
-    simp only [mem_piAntidiag, mem_erase, ne_eq, mem_univ, and_true] at hκ
-    simp only [Function.update_idem]
-    have h0 : κ i₀ = 0 := by
-      by_contra h
-      exact hκ.2 i₀ h rfl
-    rw [← h0, Function.update_eq_self]
-  · intro κ hκ
-    simp only [mem_filter, mem_piAntidiag, mem_univ, implies_true, and_true] at hκ
-    simp only [Function.update_idem]
-    rw [← hκ.2, Function.update_eq_self]
-
-/-- The sum over the degree sequences `κ ∈ {0, …, e}^ι` with `κ i₀ = d` of a factor that vanishes
-unless `∑ κ = e`, as a sum over the degree sequences of the other nodes with sum `e - d`. -/
-private theorem model_sum_piFinset_filter {ι : Type*} [Fintype ι] [DecidableEq ι] (i₀ : ι)
-    {e d : ℕ} (hd : d ≤ e) (F : (ι → ℕ) → ℝ) :
-    ∑ κ ∈ Fintype.piFinset (fun _ : ι => range (e + 1)) with κ i₀ = d,
-        (if ∑ j, κ j = e then F κ else 0) =
-      ∑ κ ∈ piAntidiag (univ.erase i₀) (e - d), F (Function.update κ i₀ d) := by
-  rw [← model_sum_piAntidiag_filter i₀ hd, ← filter_piFinset_range_sum_eq_piAntidiag, filter_filter,
-    ← sum_filter, filter_filter]
-  congr 1
-  ext κ
-  simp only [mem_filter]
-  tauto
-
 /-- The factor of group `r` in the non-degree-corrected prior (Eq. (24)), as a function of the
 degrees `κ` of the nodes of the group. -/
 private noncomputable def model_ndcFactor (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B) (r : Fin B)
@@ -1920,7 +1720,7 @@ private theorem model_ndc_marginal {ι : Type*} [Fintype ι] [DecidableEq ι] (i
   have hn : 1 ≤ Fintype.card ι := Fintype.card_pos_iff.2 ⟨i₀⟩
   set n := Fintype.card ι with hn_def
   rcases le_or_gt d m with hd | hd
-  · rw [model_sum_piFinset_filter i₀ hd]
+  · rw [Finset.sum_filter_piFinset_range_eq i₀ hd]
     have hcard : #(univ.erase i₀) = n - 1 := by rw [card_erase_of_mem (mem_univ _), card_univ]
     have hmt := sum_pow_eq_sum_piAntidiag (univ.erase i₀) (fun _ => (1 : ℝ)) (m - d)
     simp only [sum_const, hcard, one_pow, prod_const_one, mul_one, nsmul_eq_mul] at hmt
@@ -2148,7 +1948,7 @@ private theorem model_uniform_marginal {ι : Type*} [Fintype ι] [DecidableEq ι
       uniformDegreeLaw m (Fintype.card ι) d := by
   set n := Fintype.card ι with hn_def
   rcases le_or_gt d m with hd | hd
-  · rw [model_sum_piFinset_filter i₀ hd, sum_const, card_piAntidiag_nat_eq_multichoose,
+  · rw [Finset.sum_filter_piFinset_range_eq i₀ hd, sum_const, card_piAntidiag_nat_eq_multichoose,
       card_erase_of_mem (mem_univ _), card_univ, ← hn_def, nsmul_eq_mul, uniformDegreeLaw,
       ite_eq_left hd, Nat.multichoose_eq, Nat.multichoose_eq, ← div_eq_mul_inv]
     congr 2
@@ -2465,28 +2265,6 @@ private theorem model_card_mul_pred_le_sum (S : Finset ℕ) :
         | succ t => simp; ring
       nlinarith
 
-/-- `x ln(t/x) ≤ t/exp 1` for `x ≥ 0`, `t > 0`: `ln y ≤ y/exp 1`. -/
-private theorem model_mul_log_div_le {x t : ℝ} (hx : 0 ≤ x) (ht : 0 < t) :
-    x * Real.log (t / x) ≤ t / Real.exp 1 := by
-  rcases hx.lt_or_eq with hx | rfl
-  · have hy : 0 < t / x := div_pos ht hx
-    have h := Real.log_le_sub_one_of_pos (div_pos hy (Real.exp_pos 1))
-    rw [Real.log_div hy.ne' (Real.exp_pos 1).ne', Real.log_exp] at h
-    calc x * Real.log (t / x) ≤ x * (t / x / Real.exp 1) :=
-          mul_le_mul_of_nonneg_left (by linarith) hx.le
-      _ = t / Real.exp 1 := by field_simp
-  · simp only [zero_mul]
-    positivity
-
-/-- `ln m! ≥ m ln m - m` for every `m`. -/
-private theorem model_le_log_factorial' (m : ℕ) :
-    m * Real.log m - m ≤ Real.log (m ! : ℝ) := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  · have h := model_le_log_factorial hm
-    have : 0 ≤ Real.log m := Real.log_natCast_nonneg m
-    linarith
-
 /-- The counts of distinct positive values: if `η_d ≥ 1` for the values `d` of a set `S` of
 positive integers and `∑_{d ∈ S} d η_d ≤ e`, then `∑_{d ∈ S} ln η_d ≤ e/t + t/exp 1` for every
 `t > 0`. By the tangents `ln η_d ≤ d η_d/t - 1 + ln(t/d)`, the sum is at most
@@ -2517,8 +2295,8 @@ private theorem model_sum_log_le (η : ℕ → ℕ) {S : Finset ℕ} (h0 : 0 ∉
   have hsum := sum_le_sum htan
   rw [sum_sub_distrib, sum_add_distrib, sum_sub_distrib, ← sum_div, sum_const, sum_const,
     nsmul_eq_mul, nsmul_eq_mul, mul_one] at hsum
-  have hst := model_le_log_factorial' #S
-  have hxlog := model_mul_log_div_le (Nat.cast_nonneg #S) ht
+  have hst := Stirling.mul_log_sub_le_log_factorial #S
+  have hxlog := Real.mul_log_div_le (Nat.cast_nonneg #S) ht
   have hlog : (#S : ℝ) * Real.log t - #S * Real.log #S ≤ (#S : ℝ) * Real.log (t / #S) := by
     rcases Nat.eq_zero_or_pos #S with h | h
     · simp [h]
@@ -2550,8 +2328,8 @@ private theorem model_types_excess {m n e : ℕ} (η : ℕ → ℕ) (hn : 1 ≤ 
     rcases Nat.eq_zero_or_pos (η d) with h | h
     · simp [h]
     · rw [ite_eq_left (by omega)]
-      exact model_log_factorial_le h
-  have hlow := model_le_log_factorial hn
+      exact Stirling.log_factorial_le h
+  have hlow := Stirling.le_log_factorial hn
   have hsumR : ∑ d ∈ R, (η d : ℝ) = n := by exact_mod_cast hsum
   have hD' : ∑ d ∈ R, (if η d ≠ 0 then (1 : ℝ) else 0) = D := by
     rw [sum_boole]
@@ -2707,7 +2485,7 @@ private theorem model_const_le : √2 + 3 / 4 ≤ Real.pi * √(2 / 3) := by
 /-- **One group of Eq. (39).** For a group with `e_r ≤ c n_r`, the excess
 `X_r = n_r H(η_r) - ln(n_r!/∏_d η_d^r!)` of the entropy over the logarithm of the number of
 degree sequences with the degree counts `η_r` satisfies `0 ≤ X_r ≤ (π √(2c/3) + 1) √n_r`: the
-lower bound is the method of types (`model_multinomial_mul_prod_pow_le`), the upper bound
+lower bound is the method of types (`Nat.multinomial_mul_prod_pow_le`), the upper bound
 `X_r ≤ 1 + (√2 + 3/4) √e_r` is Stirling's (`model_types_excess`). -/
 private theorem model_group_excess {c : ℝ} {e : Fin B → Fin B → ℕ} {b : Fin N → Fin B}
     {k : Fin N → ℕ} (hk : DegreesFit k b e) (r : Fin B)
@@ -2727,11 +2505,11 @@ private theorem model_group_excess {c : ℝ} {e : Fin B → Fin B → ℕ} {b : 
   · have hη0 : ∀ d ∈ range (m + 1), η d = 0 := sum_eq_zero_iff.1 (hsum.trans hn0)
     rw [hn0, sum_eq_zero fun d hd => by rw [hη0 d hd]; simp]
     simp
-  have hent := model_mul_entropy (range (m + 1)) η hsum
+  have hent := Real.mul_sum_negMulLog_div_eq (range (m + 1)) η hsum
   rw [degreeCountEntropy, hent]
   refine ⟨?_, ?_⟩
   · -- the method of types
-    have h1 := model_multinomial_mul_prod_pow_le (range (m + 1)) η
+    have h1 := Nat.multinomial_mul_prod_pow_le (range (m + 1)) η
     rw [hsum] at h1
     have hspec := Nat.multinomial_spec (range (m + 1)) η
     rw [hsum] at hspec
@@ -2744,7 +2522,7 @@ private theorem model_group_excess {c : ℝ} {e : Fin B → Fin B → ℕ} {b : 
     have h1' : (Nat.multinomial (range (m + 1)) η : ℝ) *
         ∏ d ∈ range (m + 1), ((η d : ℝ) ^ η d) ≤ (n : ℝ) ^ n := by exact_mod_cast h1
     have hlog := Real.log_le_log (mul_pos hM hP) h1'
-    rw [Real.log_mul hM.ne' hP.ne', model_log_prod_pow, Real.log_pow] at hlog
+    rw [Real.log_mul hM.ne' hP.ne', Real.log_prod_pow_self, Real.log_pow] at hlog
     have hfact : Real.log (n ! : ℝ) = ∑ d ∈ range (m + 1), Real.log ((η d)! : ℝ) +
         Real.log (Nat.multinomial (range (m + 1)) η) := by
       rw [← hspec, Nat.cast_mul, Nat.cast_prod, Real.log_mul (prod_ne_zero_iff.2 fun d _ => by

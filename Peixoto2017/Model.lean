@@ -2,6 +2,7 @@ module
 
 public import Peixoto2017.Defs
 import Peixoto2017.Bridges
+import Peixoto2017.Basic.Data.Nat
 
 /-! # Peixoto 2017, Sec. II: the microcanonical DC-SBM
 
@@ -133,11 +134,6 @@ theorem sum_sum_eq_two_mul_numEdges {n : ℕ} {A : Fin n → Fin n → ℕ} (hA 
 theorem zero_lt_xi {n : ℕ} (A : Fin n → Fin n → ℕ) : 0 < xi A := by
   unfold xi
   positivity
-
-/-- `((n k)) > 0` for `n > 0`. -/
-theorem _root_.Nat.multichoose_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < Nat.multichoose n k := by
-  rw [Nat.multichoose_eq]
-  exact Nat.choose_pos (by omega)
 
 /-- A partition onto its groups has no empty group. -/
 theorem blockSize_pos_of_surjective {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)

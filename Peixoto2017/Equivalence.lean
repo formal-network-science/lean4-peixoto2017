@@ -17,6 +17,8 @@ import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 import Mathlib.Data.Nat.Choose.Cast
 import Peixoto2017.Basic.Algebra.Order.Antidiag
 import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
+import Peixoto2017.Basic.Algebra.BigOperators
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 
 /-! # Peixoto 2017, Sec. IV: ensemble equivalence (exact parts)
 
@@ -281,14 +283,6 @@ private theorem sum_degree_eq_edgeTotal (A : Fin N → Fin N → ℕ) (b : Fin N
     ∑ i with b i = r, degree A i = edgeTotal (blockEdges A b) r :=
   degreesFit_blockEdges A b r
 
-/-- `ln n‼ = (n/2) ln 2 + ln (n/2)!` for even `n`. -/
-private theorem log_doubleFactorial_of_even {n : ℕ} (hn : Even n) :
-    Real.log ((n‼ : ℕ) : ℝ) = ((n / 2 : ℕ) : ℝ) * Real.log 2 + Real.log ((n / 2)! : ℝ) := by
-  obtain ⟨m, rfl⟩ := hn.two_dvd
-  rw [Nat.mul_div_cancel_left m two_pos, Nat.doubleFactorial_two_mul]
-  push_cast
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]
-
 /-- `n‼ > 0` in `ℝ`. -/
 private theorem doubleFactorial_cast_pos (n : ℕ) : (0 : ℝ) < ((n‼ : ℕ) : ℝ) := by
   exact_mod_cast Nat.doubleFactorial_pos n
@@ -322,7 +316,7 @@ theorem logLikelihoodWith_logFactorial (A : Fin N → Fin N → ℕ) (hA : IsAdj
     Real.log_div (hF _) (hD A), Real.log_div (hF _) (hD (blockEdges A b)),
     log_denominator, log_denominator, Real.log_prod fun i _ => by positivity,
     Real.log_prod fun i _ => by positivity]
-  simp only [log_doubleFactorial_of_even (heA.2 _), sum_add_distrib]
+  simp only [Real.log_doubleFactorial_of_even (heA.2 _), sum_add_distrib]
   unfold logLikelihoodWith
   simp only [sum_add_distrib]
   ring
@@ -1025,20 +1019,6 @@ theorem equation51 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
   rw [marginal_algebra hTh, hOff, hDg, ← hpE, xi]
   ring
 
-/-- `∑_r #{s > r} + B = B(B+1)/2`, the number of pairs of groups `r ≤ s`. -/
-theorem _root_.Fin.sum_card_Ioi_add (B : ℕ) : ∑ r : Fin B, #(Ioi r) + B = B * (B + 1) / 2 := by
-  simp only [Fin.card_Ioi]
-  rw [Fin.sum_univ_eq_sum_range (fun i => B - 1 - i) B]
-  have h1 : ∑ i ∈ range B, (B - 1 - i) = ∑ i ∈ range B, i := sum_range_reflect (fun i => i) B
-  have h2 := Finset.sum_range_id_mul_two B
-  rw [h1]
-  symm
-  apply Nat.div_eq_of_eq_mul_left two_pos
-  rcases B with _ | m
-  · simp
-  · simp only [Nat.add_sub_cancel] at h2
-    nlinarith [h2]
-
 /-- The number of pairs of groups `r ≤ s` is `B(B+1)/2`. -/
 private theorem card_groupPair (B : ℕ) : Fintype.card (GroupPair B) = B * (B + 1) / 2 := by
   rw [← Fin.sum_card_Ioi_add]
@@ -1426,20 +1406,6 @@ likelihoods of option 2 (Eq. (55)) and option 1 (Eq. (51)) for the same partitio
 noncomputable def lambdaRatio (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) : ℝ :=
   marginalOption2 A b / marginalOption1 A b
 
-/-- A sum over the pairs `s ≤ r` of a symmetric function: the pairs `r < s` and the diagonal. -/
-theorem _root_.Fin.sum_sum_Iic_of_symm {M : Type*} [AddCommMonoid M] (f : Fin B → Fin B → M)
-    (hf : ∀ r s, f r s = f s r) :
-    ∑ r, ∑ s ∈ Iic r, f r s = (∑ r, ∑ s ∈ Ioi r, f r s) + ∑ r, f r r := by
-  have h1 : ∀ r, ∑ s ∈ Iic r, f r s = ∑ s ∈ Iio r, f r s + f r r := by
-    intro r
-    rw [← Finset.insert_Iio, sum_insert (by simp), add_comm]
-  simp only [h1, sum_add_distrib]
-  congr 1
-  rw [Finset.sum_comm' (t' := univ) (s' := fun s => Ioi s)]
-  · exact sum_congr rfl fun s _ => sum_congr rfl fun r _ => hf r s
-  · intro r s
-    simp
-
 /-- The factor of a pair of groups in the ratio of Eqs. (51) and (55):
 `m!/(x + 1)^{m+1} ⋅ ((1 + 1/x)/(1 + 1/λ̄))^m (1 + x)/(1 + λ̄) = m! λ̄^m / (x^m (λ̄ + 1)^{m+1})`. -/
 private theorem pair_factor {x L : ℝ} (hx : 0 < x) (hL : 0 < L) (m : ℕ) :
@@ -1676,43 +1642,6 @@ private theorem log_exp_mul_div (hB : 1 ≤ B) :
   rw [show Real.exp 1 * B / (B + 1) = Real.exp 1 / (1 + 1 / B) by field_simp,
     Real.log_div (Real.exp_pos 1).ne' (by positivity), Real.log_exp]
 
-/-- `1/(B + 1) < ln(1 + 1/B) ≤ 1/B` for `B ≥ 1`, from `ln x ≤ x - 1`, strict for `x ≠ 1`. -/
-private theorem log_one_add_inv_bounds (hB : 1 ≤ B) :
-    1 / ((B : ℝ) + 1) < Real.log (1 + 1 / B) ∧ Real.log (1 + 1 / B) ≤ 1 / B := by
-  have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-  refine ⟨?_, ?_⟩
-  · have h := Real.log_lt_sub_one_of_pos (x := (1 + 1 / (B : ℝ))⁻¹) (by positivity)
-      (by rw [Ne, inv_eq_one]; intro h; have : (1 : ℝ) / B = 0 := by linarith
-          exact (by positivity : (0:ℝ) < 1 / B).ne' this)
-    rw [Real.log_inv] at h
-    have : (1 + 1 / (B : ℝ))⁻¹ - 1 = -(1 / ((B : ℝ) + 1)) := by field_simp; ring
-    linarith
-  · have h := Real.log_le_sub_one_of_pos (x := 1 + 1 / (B : ℝ)) (by positivity)
-    linarith
-
-/-- A sum over the pairs `s ≤ r` of a function that takes the value `D` on the diagonal and `O`
-off it: `B D + (B(B-1)/2) O`. -/
-theorem _root_.Fin.sum_sum_Iic_ite (D O : ℝ) :
-    ∑ r : Fin B, ∑ s ∈ Iic r, (if r = s then D else O) = B * D + B * (B - 1) / 2 * O := by
-  have h1 : ∀ r : Fin B, ∑ s ∈ Iic r, (if r = s then D else O) = D + (r : ℕ) * O := by
-    intro r
-    have : ∀ s, (if r = s then D else O) = O + (if r = s then D - O else 0) := by
-      intro s; split_ifs <;> ring
-    simp only [this, sum_add_distrib, sum_const, Fin.card_Iic, nsmul_eq_mul, sum_ite_eq,
-      mem_Iic, le_refl, ite_true]
-    push_cast; ring
-  simp only [h1, sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
-    ← sum_mul]
-  have h2 : (∑ i : Fin B, ((i : ℕ) : ℝ)) * 2 = B * (B - 1) := by
-    rw [Fin.sum_univ_eq_sum_range (fun i => (i : ℝ)) B]
-    rcases B.eq_zero_or_pos with rfl | hB
-    · simp
-    · have := Finset.sum_range_id_mul_two B
-      have h' : ((∑ i ∈ range B, i : ℕ) : ℝ) * 2 = B * ((B - 1 : ℕ) : ℝ) := by exact_mod_cast this
-      push_cast [Nat.cast_sub hB] at h'
-      exact h'
-  linear_combination O / 2 * h2
-
 /-- **Eq. (62)** (`peixoto2017:eq62`). For `B ≥ 2` equal groups `n_r = N/B` and the planted edge
 counts of Eq. (61), the right-hand side of Eq. (60) is
 `B²(c + 1)/2 - (B(B+1)/2) ln(eB/(B + 1)) - B ln 2`, independently of `N` and `E`. -/
@@ -1790,7 +1719,7 @@ theorem sec4_orderB2 (B : ℕ) {c : ℝ} (hc : c ≤ 1) : lnLambdaPlanted B c �
   rcases B.eq_zero_or_pos with rfl | hB
   · simp [lnLambdaPlanted]
   have hB' : (1 : ℝ) ≤ B := by exact_mod_cast hB
-  obtain ⟨-, hℓ⟩ := log_one_add_inv_bounds hB
+  obtain ⟨-, hℓ⟩ := Real.log_one_add_inv_bounds hB
   unfold lnLambdaPlanted
   rw [log_exp_mul_div hB]
   have hBℓ : (B : ℝ) * Real.log (1 + 1 / B) ≤ 1 := by
@@ -1807,7 +1736,7 @@ theorem sec4_threshold_printed {B : ℕ} (hB : 1 ≤ B) {c : ℝ} (hc : 2 * Real
     0 < lnLambdaPlanted B c := by
   rw [(sec4_threshold hB).2.2]
   have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-  obtain ⟨hℓ, -⟩ := log_one_add_inv_bounds hB
+  obtain ⟨hℓ, -⟩ := Real.log_one_add_inv_bounds hB
   refine lt_trans ?_ hc
   unfold cStar
   rw [div_lt_div_iff_of_pos_right hB']
@@ -1822,7 +1751,7 @@ theorem sec4_orderB2_lower (B : ℕ) (c : ℝ) :
   rcases B.eq_zero_or_pos with rfl | hB
   · simp [lnLambdaPlanted]
   have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-  obtain ⟨hℓ, -⟩ := log_one_add_inv_bounds hB
+  obtain ⟨hℓ, -⟩ := Real.log_one_add_inv_bounds hB
   rw [div_lt_iff₀ (by positivity)] at hℓ
   unfold lnLambdaPlanted
   rw [log_exp_mul_div hB]
@@ -1872,7 +1801,7 @@ theorem sec4_random_printed_false {N E : ℝ} (hN : N ≠ 0) (hE : E ≠ 0) :
     ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_div_const (by norm_num : (0 : ℝ) < 2))
   filter_upwards [eventually_ge_atTop 1] with B hB
   have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-  obtain ⟨hℓ, -⟩ := log_one_add_inv_bounds hB
+  obtain ⟨hℓ, -⟩ := Real.log_one_add_inv_bounds hB
   rw [div_lt_iff₀ (by positivity)] at hℓ
   nlinarith [mul_comm (Real.log (1 + 1 / B)) ((B : ℝ) + 1)]
 
@@ -1890,13 +1819,13 @@ theorem sec4_random_limit {N E : ℝ} (hN : N ≠ 0) (hE : E ≠ 0) :
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup ?_ ?_
   · filter_upwards [eventually_ge_atTop 1] with B hB
     have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-    obtain ⟨hℓ, -⟩ := log_one_add_inv_bounds hB
+    obtain ⟨hℓ, -⟩ := Real.log_one_add_inv_bounds hB
     rw [div_lt_iff₀ (by positivity)] at hℓ
     rw [le_div_iff₀ hB']
     nlinarith [mul_comm (Real.log (1 + 1 / B)) ((B : ℝ) + 1)]
   · filter_upwards [eventually_ge_atTop 1] with B hB
     have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-    obtain ⟨-, hℓ⟩ := log_one_add_inv_bounds hB
+    obtain ⟨-, hℓ⟩ := Real.log_one_add_inv_bounds hB
     rw [le_div_iff₀ hB'] at hℓ
     rw [div_le_iff₀ hB']
     have : (1 / 2 - Real.log 2 + 1 / 2 / (B : ℝ)) * B = (1 / 2 - Real.log 2) * B + 1 / 2 := by

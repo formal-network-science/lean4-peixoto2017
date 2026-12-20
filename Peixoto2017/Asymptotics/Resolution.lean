@@ -14,6 +14,13 @@ import IntegerPartitions.UpperBound.Basic
 import Peixoto2017.Equivalence
 import Peixoto2017.Model
 import NetworkScience.Partition.Basic
+import Peixoto2017.Basic.Algebra.BigOperators
+import Peixoto2017.Basic.Algebra.GeomSum
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Gamma
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
+import Peixoto2017.Basic.Data.Nat
+import Peixoto2017.Basic.Topology.Compactness
 
 /-! # Peixoto 2017, Sec. V: the resolution limit (asymptotic claims)
 
@@ -235,19 +242,11 @@ private theorem edgeTotal_plantedEdges_eq (q E : ℕ) (r : Fin q) :
     edgeTotal (plantedEdges q E) r = 2 * E / q := by
   simp [edgeTotal, plantedEdges]
 
-/-- The pairs of groups `r < s` are `q(q - 1)/2` in number. -/
-private theorem sum_card_Ioi_fin (q : ℕ) : ∑ r : Fin q, #(Ioi r) = q * (q - 1) / 2 := by
-  simp only [Fin.card_Ioi]
-  rw [Fin.sum_univ_eq_sum_range (fun i => q - 1 - i) q]
-  have h1 : ∑ i ∈ range q, (q - 1 - i) = ∑ i ∈ range q, i := sum_range_reflect (fun i => i) q
-  rw [h1]
-  exact (Nat.div_eq_of_eq_mul_left two_pos (sum_range_id_mul_two q).symm).symm
-
 /-- A product over the pairs of groups `r < s` of a function of the planted edge counts, which
 vanish there. -/
 private theorem prod_Ioi_plantedEdges {q E : ℕ} (g : ℕ → ℝ) :
     ∏ r : Fin q, ∏ s ∈ Ioi r, g (plantedEdges q E r s) = g 0 ^ (q * (q - 1) / 2) := by
-  rw [← sum_card_Ioi_fin, ← prod_pow_eq_pow_sum]
+  rw [← Fin.sum_card_Ioi, ← prod_pow_eq_pow_sum]
   refine prod_congr rfl fun r _ => ?_
   rw [← prod_const]
   exact prod_congr rfl fun s hs => by rw [plantedEdges, ite_eq_right (ne_of_lt (mem_Ioi.1 hs))]
@@ -622,24 +621,12 @@ private noncomputable def stirlingLead (x : ℝ) : ℝ := x * Real.log x - x
 private theorem continuous_stirlingLead : Continuous stirlingLead :=
   Real.continuous_mul_log.sub continuous_id
 
-/-- For `0 ≤ x ≤ y`, `(y - x)(ln y - 1) ≤ S(y) - S(x) ≤ (y - x) ln y`: the slope of `S`, `ln t`,
-is at most `ln y` on `[x, y]`, and `x ln(y/x) ≤ y - x`. -/
+/-- For `0 ≤ x ≤ y`, `(y - x)(ln y - 1) ≤ S(y) - S(x) ≤ (y - x) ln y`
+(`Real.mul_log_sub_bounds`). -/
 private theorem stirlingLead_sub_bounds {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
     (y - x) * (Real.log y - 1) ≤ stirlingLead y - stirlingLead x ∧
-      stirlingLead y - stirlingLead x ≤ (y - x) * Real.log y := by
-  unfold stirlingLead
-  rcases hx.eq_or_lt with rfl | hx0
-  · simp only [Real.log_zero, mul_zero, sub_zero, sub_self]
-    constructor <;> nlinarith [hxy]
-  have hy0 : 0 < y := hx0.trans_le hxy
-  have h1 : 0 ≤ x * (Real.log y - Real.log x) :=
-    mul_nonneg hx (sub_nonneg.2 (Real.log_le_log hx0 hxy))
-  have h2 : x * (Real.log y - Real.log x) ≤ y - x := by
-    rw [← Real.log_div hy0.ne' hx0.ne']
-    have := Real.log_le_sub_one_of_pos (div_pos hy0 hx0)
-    have e : x * (y / x - 1) = y - x := by field_simp
-    nlinarith
-  constructor <;> nlinarith
+      stirlingLead y - stirlingLead x ≤ (y - x) * Real.log y :=
+  Real.mul_log_sub_bounds hx hxy
 
 /-- `|S(y) - S(x)| ≤ |y - x| (|ln x| + |ln y| + 1)` for `x, y ≥ 0`. -/
 private theorem abs_stirlingLead_sub_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
@@ -658,106 +645,11 @@ private theorem abs_stirlingLead_sub_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y
     have := neg_abs_le (Real.log x)
     constructor <;> nlinarith [sub_nonneg.2 h]
 
-/-- Stirling's formula at the natural numbers: `S(n) ≤ ln n! ≤ S(n) + (1/2) ln n + 1`. -/
-private theorem log_factorial_bounds (n : ℕ) :
-    stirlingLead n ≤ Real.log (n ! : ℝ) ∧
-      Real.log (n ! : ℝ) ≤ stirlingLead n + Real.log n / 2 + 1 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [stirlingLead]
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlogn : 0 ≤ Real.log n := Real.log_nonneg hn'
-  constructor
-  · have := Stirling.le_log_factorial_stirling hn.ne'
-    have h2 : 0 ≤ Real.log (2 * Real.pi) :=
-      Real.log_nonneg (by nlinarith [Real.two_le_pi])
-    unfold stirlingLead
-    linarith
-  · -- `stirlingSeq n ≤ stirlingSeq 1 = e/√2`
-    have hseq : Stirling.stirlingSeq n ≤ Stirling.stirlingSeq 1 := by
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-      exact Stirling.stirlingSeq'_antitone (Nat.zero_le m)
-    have hpos : 0 < Stirling.stirlingSeq n := by
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-      exact Stirling.stirlingSeq'_pos m
-    have hlog := Real.log_le_log hpos hseq
-    rw [Stirling.log_stirlingSeq_formula, Stirling.stirlingSeq_one,
-      Real.log_div (Real.exp_pos 1).ne' (by positivity), Real.log_exp,
-      Real.log_sqrt (by norm_num : (0:ℝ) ≤ 2)] at hlog
-    rw [Real.log_mul (by norm_num) (by positivity),
-      Real.log_div (by positivity) (Real.exp_pos 1).ne', Real.log_exp] at hlog
-    unfold stirlingLead
-    nlinarith
-
-/-- `ln Γ(y)` between consecutive factorials: for `n ≥ 1` and `y ∈ [n, n + 1)`,
-`ln n! - ln y ≤ ln Γ(y) ≤ ln n!`, by the log-convexity of `Γ` (Bohr-Mollerup) at `n, y, n + 1`
-and at `y, n + 1, y + 1`, and `Γ(y + 1) = y Γ(y)`. -/
-private theorem log_Gamma_bounds {n : ℕ} (hn : 1 ≤ n) {y : ℝ} (hny : (n : ℝ) ≤ y)
-    (hyn : y < n + 1) :
-    Real.log (n ! : ℝ) - Real.log y ≤ Real.log (Real.Gamma y) ∧
-      Real.log (Real.Gamma y) ≤ Real.log (n ! : ℝ) := by
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hy0 : 0 < y := by linarith
-  set t := y - n with ht
-  have ht0 : 0 ≤ t := by linarith
-  have ht1 : t < 1 := by linarith
-  have hconv := Real.convexOn_log_Gamma.2
-  -- `Γ(n) = (n - 1)!` and `Γ(n + 1) = n!`
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have hG1 : Real.Gamma ((m + 1 : ℕ) : ℝ) = (m ! : ℝ) := by
-    rw [Nat.cast_add, Nat.cast_one, Real.Gamma_nat_eq_factorial]
-  have hG2 : Real.Gamma (((m + 1 : ℕ) : ℝ) + 1) = ((m + 1)! : ℝ) :=
-    Real.Gamma_nat_eq_factorial _
-  have hfac : Real.log ((m + 1)! : ℝ) = Real.log (m ! : ℝ) + Real.log ((m + 1 : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ, Nat.cast_mul, Real.log_mul (by positivity) (by positivity), add_comm]
-  constructor
-  · -- `n + 1 = t y + (1 - t)(y + 1)`
-    have h := hconv (x := y) hy0 (y := y + 1) (by simp only [Set.mem_Ioi]; linarith)
-      (a := t) (b := 1 - t) ht0 (by linarith) (by ring)
-    have e1 : t • y + (1 - t) • (y + 1) = ((m + 1 : ℕ) : ℝ) + 1 := by
-      simp only [smul_eq_mul, ht]
-      ring
-    rw [e1] at h
-    simp only [Function.comp, smul_eq_mul, hG2] at h
-    rw [Real.Gamma_add_one hy0.ne', Real.log_mul hy0.ne' (Real.Gamma_pos_of_pos hy0).ne'] at h
-    have hly : 0 ≤ Real.log y := Real.log_nonneg (by linarith)
-    nlinarith
-  · -- `y = (1 - t) n + t (n + 1)`
-    have h := hconv (x := ((m + 1 : ℕ) : ℝ)) (by simp only [Set.mem_Ioi]; linarith)
-      (y := ((m + 1 : ℕ) : ℝ) + 1) (by simp only [Set.mem_Ioi]; linarith)
-      (a := 1 - t) (b := t) (by linarith) ht0 (by ring)
-    have e1 : (1 - t) • ((m + 1 : ℕ) : ℝ) + t • (((m + 1 : ℕ) : ℝ) + 1) = y := by
-      simp only [smul_eq_mul, ht]
-      ring
-    rw [e1] at h
-    simp only [Function.comp, smul_eq_mul, hG1, hG2] at h
-    rw [hfac] at h
-    have hl : 0 ≤ Real.log ((m + 1 : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m + 1))
-    rw [hfac]
-    nlinarith
-
 /-- **Stirling's formula at real arguments**: `|ln Γ(x + 1) - (x ln x - x)| ≤ 2 ln(x + 1) + 1` for
-`x ≥ 0`. With `n = ⌊x⌋ + 1`, `ln Γ(x + 1)` lies in `[ln n! - ln(x + 1), ln n!]`
-(`log_Gamma_bounds`), `ln n!` in `[S(n), S(n) + (1/2) ln n + 1]` (Stirling's formula at `n`), and
-`S(n) - S(x)` in `[-1, ln(x + 1)]` (`stirlingLead_sub_bounds`). -/
+`x ≥ 0` (`Real.abs_log_Gamma_add_one_sub_le`). -/
 private theorem abs_realLogFactorial_sub_le {x : ℝ} (hx : 0 ≤ x) :
-    |realLogFactorial x - stirlingLead x| ≤ 2 * Real.log (x + 1) + 1 := by
-  set n := ⌊x⌋₊ + 1 with hn
-  have hn1 : 1 ≤ n := by omega
-  have hnx : (n : ℝ) ≤ x + 1 := by
-    rw [hn, Nat.cast_add, Nat.cast_one]
-    linarith [Nat.floor_le hx]
-  have hxn : x < n := by
-    rw [hn, Nat.cast_add, Nat.cast_one]
-    exact Nat.lt_floor_add_one x
-  obtain ⟨hG1, hG2⟩ := log_Gamma_bounds hn1 hnx (by linarith)
-  obtain ⟨hF1, hF2⟩ := log_factorial_bounds n
-  obtain ⟨hS1, hS2⟩ := stirlingLead_sub_bounds hx hxn.le
-  have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
-  have hlogn : 0 ≤ Real.log n := Real.log_nonneg hn1'
-  have hlogn' : Real.log n ≤ Real.log (x + 1) := Real.log_le_log (by linarith) hnx
-  have hlogx : 0 ≤ Real.log (x + 1) := Real.log_nonneg (by linarith)
-  rw [realLogFactorial, abs_le]
-  constructor <;> nlinarith
+    |realLogFactorial x - stirlingLead x| ≤ 2 * Real.log (x + 1) + 1 :=
+  Real.abs_log_Gamma_add_one_sub_le hx
 
 /-- The bound of `abs_realLogFactorial_sub_le` at any `X ≥ x`. -/
 private theorem abs_realLogFactorial_sub_le' {x X : ℝ} (hx : 0 ≤ x) (hxX : x ≤ X) :
@@ -1095,13 +987,6 @@ private theorem plantedLogEdgePrior_approx {E q : ℝ} (hE : 0 ≤ E) (hq : 1 �
         (realLogFactorial E - stirlingLead E)
   linarith
 
-/-- `ln y ≤ 2 ln x` for `0 < y ≤ x²`. -/
-private theorem log_le_two_mul_log {x y : ℝ} (hy : 0 < y) (h : y ≤ x ^ 2) :
-    Real.log y ≤ 2 * Real.log x := by
-  have : Real.log (x ^ 2) = 2 * Real.log x := by rw [Real.log_pow]; norm_num
-  rw [← this]
-  exact Real.log_le_log hy h
-
 /-- The error of the sharp form of Eq. (68): `q ln((N + E)/q + 2) + ln(N + E)`, which is the
 size of the Stirling errors of the `q` groups of `N/q` nodes and `2E/q` half-edges. -/
 private noncomputable def sec5Err (N E q : ℝ) : ℝ :=
@@ -1406,7 +1291,7 @@ private theorem planted_base_approx :
     linarith
   have hsq : ∀ y : ℝ, 0 ≤ y → y + 1 ≤ ((N + E) / q + 2) ^ 2 → Real.log (y + 1) ≤ 2 * Λ := by
     intro y hy h
-    exact log_le_two_mul_log (by linarith) h
+    exact Real.log_le_two_mul_log (by linarith) h
   have hNEq : (N + E) / q = N / q + E / q := by ring
   have hl1 : Real.log (2 * E / q + 1) ≤ 2 * Λ := hsq _ (by positivity) (by
     rw [hNEq, mul_div_assoc]; nlinarith)
@@ -1419,7 +1304,7 @@ private theorem planted_base_approx :
     have := Real.log_two_gt_d9
     linarith
   have hℓN : Real.log (N + 1) ≤ 2 * ℓ := by
-    exact log_le_two_mul_log (by linarith) (by nlinarith)
+    exact Real.log_le_two_mul_log (by linarith) (by nlinarith)
   -- the three expansions, added
   have hid : plantedLogLikelihood E q + plantedLogDegreePrior N E q +
       plantedLogPartitionPrior N q - plantedLogJointConst N E - (E - N) * Real.log q =
@@ -1468,15 +1353,15 @@ private theorem planted_edge_approx :
     have := Real.log_two_gt_d9
     linarith
   have hl1 : Real.log (2 * E / q + 1) ≤ 2 * Λ :=
-    log_le_two_mul_log (by positivity) (by rw [hNEq, mul_div_assoc]; nlinarith)
+    Real.log_le_two_mul_log (by positivity) (by rw [hNEq, mul_div_assoc]; nlinarith)
   have hℓ1 : 1 ≤ 2 * ℓ := by
     have : Real.log 2 ≤ ℓ := Real.log_le_log (by norm_num) (by linarith)
     have := Real.log_two_gt_d9
     linarith
   have hℓT : Real.log (q * (q + 1) / 2 + E) ≤ 2 * ℓ :=
-    log_le_two_mul_log (by nlinarith) (by nlinarith)
+    Real.log_le_two_mul_log (by nlinarith) (by nlinarith)
   have hℓE : Real.log (E + 2) ≤ 2 * ℓ :=
-    log_le_two_mul_log (by linarith) (by nlinarith)
+    Real.log_le_two_mul_log (by linarith) (by nlinarith)
   have m1 : q * (Real.log (2 * E / q + 1) + 1) ≤ q * (4 * Λ) :=
     mul_le_mul_of_nonneg_left (by linarith) hq0.le
   rw [sec5Err]
@@ -1518,7 +1403,7 @@ private theorem sec5Err_le {N E q : ℝ} (hN : 2 ≤ N) (hE : 0 ≤ E) (hq : 1 �
   have hq0 : 0 < q := by linarith
   have hℓ : Real.log 2 ≤ Real.log (N + E) := Real.log_le_log (by norm_num) (by linarith)
   have h : Real.log ((N + E) / q + 2) ≤ 2 * Real.log (N + E) := by
-    refine log_le_two_mul_log (by positivity) ?_
+    refine Real.log_le_two_mul_log (by positivity) ?_
     have : (N + E) / q ≤ N + E := div_le_self (by linarith) hq
     nlinarith
   have := Real.log_two_gt_d9
@@ -1556,7 +1441,7 @@ theorem equation68 :
         mul_le_mul_of_nonneg_left (sec5Err_le hN hE hq) hK0
     _ = _ := by ring
 
-/-! ## Maximizers of functions that converge on compacts -/
+/-! ## Maximizers at the scale `√N` -/
 
 /-- `S(N x) = N S(x) + N x ln N` for `N > 0`, `x ≥ 0`. -/
 private theorem stirlingLead_mul {N x : ℝ} (hN : 0 < N) (hx : 0 ≤ x) :
@@ -1747,62 +1632,6 @@ private theorem sqrtNScaled_le_of_le {J : ℝ → ℝ} {C N E t t' : ℝ} (hN : 
   unfold sqrtNScaled
   exact div_le_div_of_nonneg_right (by linarith) hN.le
 
-/-- A function continuous on a compact set and below `c` there is below `c - δ` there, for some
-`δ ∈ (0, 1]`. -/
-private theorem exists_le_sub_of_lt {β : Type*} [TopologicalSpace β] {f : β → ℝ} {K : Set β}
-    (hK : IsCompact K) (hf : ContinuousOn f K) {c : ℝ} (h : ∀ s ∈ K, f s < c) :
-    ∃ δ, 0 < δ ∧ δ ≤ 1 ∧ ∀ s ∈ K, f s ≤ c - δ := by
-  rcases K.eq_empty_or_nonempty with rfl | hne
-  · exact ⟨1, one_pos, le_rfl, fun s hs => hs.elim⟩
-  obtain ⟨s₀, hs₀, hmax⟩ := hK.exists_isMaxOn hne hf
-  refine ⟨min 1 (c - f s₀), lt_min one_pos (sub_pos.2 (h s₀ hs₀)), min_le_left _ _,
-    fun s hs => ?_⟩
-  have := hmax hs
-  have := min_le_right 1 (c - f s₀)
-  simp only [Set.mem_ofPred_eq] at *
-  linarith
-
-/-- **Maximizers of functions that converge on a compact set.** Let `K` be a compact subset of a
-metric space, `Φ` continuous on `K` with a strict maximum over `K` at `x ∈ K`, and, along a filter,
-functions `f_i` on sets `s_i` with maps `g_i` into the metric space such that `f_i` is uniformly
-within any `η > 0` of `Φ ∘ g_i` where `g_i ∈ K`, `f_i ≤ Φ(x) - δ₀` where `g_i ∉ K`, and `f_i` takes
-a value at least `Φ(x) - η` on `s_i`. Then `g_i(z_i) → x` for every maximizer `z_i` of `f_i` over
-`s_i`: at distance `≥ r` from `x`, `Φ ≤ Φ(x) - δ` on `K` (compactness), so that
-`f_i(z_i) ≤ Φ(x) - (3/4) min(δ, δ₀)`, against `f_i(z_i) ≥ Φ(x) - (1/4) min(δ, δ₀)`. -/
-private theorem tendsto_of_isMaxOn_of_uniform_on_compact {ι α β : Type*} [MetricSpace β]
-    {l : Filter ι} {f : ι → α → ℝ} {g : ι → α → β} {s : ι → Set α} {z : ι → α} {Φ : β → ℝ}
-    {K : Set β} {x : β} (hK : IsCompact K) (hΦ : ContinuousOn Φ K)
-    (hmaxΦ : ∀ t ∈ K, t ≠ x → Φ t < Φ x)
-    (hz : ∀ᶠ i in l, z i ∈ s i ∧ IsMaxOn (f i) (s i) (z i)) {δ₀ : ℝ} (hδ₀ : 0 < δ₀)
-    (hout : ∀ᶠ i in l, ∀ a ∈ s i, g i a ∉ K → f i a ≤ Φ x - δ₀)
-    (hunif : ∀ η > 0, ∀ᶠ i in l, ∀ a ∈ s i, g i a ∈ K → |f i a - Φ (g i a)| ≤ η)
-    (hcmp : ∀ η > 0, ∀ᶠ i in l, ∃ a ∈ s i, Φ x - η ≤ f i a) :
-    Tendsto (fun i => g i (z i)) l (𝓝 x) := by
-  rw [Metric.tendsto_nhds]
-  intro r hr
-  have hK' : IsCompact (K ∩ {t | r ≤ dist t x}) :=
-    hK.inter_right (isClosed_le continuous_const (continuous_id.dist continuous_const))
-  obtain ⟨δ, hδ, -, hδK⟩ := exists_le_sub_of_lt hK' (hΦ.mono Set.inter_subset_left)
-    fun t ht => hmaxΦ t ht.1 fun h => by
-      have := ht.2
-      simp only [Set.mem_ofPred_eq, h, dist_self] at this
-      linarith
-  set δ' := min δ δ₀ with hδ'
-  have hδ'0 : 0 < δ' := lt_min hδ hδ₀
-  filter_upwards [hz, hout, hunif (δ' / 4) (by positivity), hcmp (δ' / 4) (by positivity)]
-    with i ⟨hzs, hzmax⟩ hout hunif ⟨a, has, ha⟩
-  have hfz : f i a ≤ f i (z i) := isMaxOn_iff.1 hzmax a has
-  by_contra hfar
-  have hfar : r ≤ dist (g i (z i)) x := not_lt.1 hfar
-  by_cases hzK : g i (z i) ∈ K
-  · have h1 := hδK _ ⟨hzK, hfar⟩
-    have h2 := (abs_le.1 (hunif _ hzs hzK)).2
-    have h3 : δ' ≤ δ := min_le_left _ _
-    linarith
-  · have h1 := hout _ hzs hzK
-    have h3 : δ' ≤ δ₀ := min_le_right _ _
-    linarith
-
 /-- **Maximizers at the scale `√N`.** Let the log-joint `J_i` be
 `C_i + (E - N) ln √N + N Φ_{E/N}(q/√N)` up to an error `ε_i(q)` that is `o(N)` for `q = O(√N)`
 and `O(N)` for `q ≤ N/2`, with `N → ∞`, `E/N → e > 1`, a profile `Φ` as in `SqrtNProfile` whose
@@ -1888,18 +1717,6 @@ private theorem stirlingLead_add_sub_ge {e y : ℝ} (he : 0 < e) (hy0 : 0 < y) :
   unfold stirlingLead at *
   nlinarith
 
-/-- `log x / √x → 0` as `x → ∞`. -/
-private theorem tendsto_log_div_sqrt : Tendsto (fun x : ℝ => Real.log x / √x) atTop (𝓝 0) := by
-  have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp Real.tendsto_sqrt_atTop
-  have h2 : Tendsto (fun x : ℝ => 2 * (Real.log √x ^ 1 / (1 * √x + 0))) atTop (𝓝 (2 * 0)) :=
-    h.const_mul 2
-  rw [mul_zero] at h2
-  refine h2.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with x hx
-  rw [Real.log_sqrt hx.le]
-  simp only [pow_one, one_mul, add_zero]
-  ring
-
 /-- The flat profile has the properties of `SqrtNProfile` at every `e > 0`. -/
 private theorem flatProfile_sqrtNProfile {e : ℝ} (he : 0 < e) : SqrtNProfile flatProfile e where
   cont := by
@@ -1953,7 +1770,7 @@ private theorem sqrtNError_of_le {ι : Type*} {l : Filter ι} {N E : ι → ℝ}
       have h1 : Tendsto (fun x : ℝ => (c + Real.log x) / √x) atTop (𝓝 0) := by
         have h2 : Tendsto (fun x : ℝ => c / √x) atTop (𝓝 0) :=
           tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop
-        have := h2.add tendsto_log_div_sqrt
+        have := h2.add Real.tendsto_log_div_sqrt_atTop
         rw [add_zero] at this
         exact this.congr fun x => by ring
       have := (h1.comp hN).const_mul (K * (b + 1))
@@ -2055,14 +1872,6 @@ private theorem flatProfile_lt_of_ne {kbar x : ℝ} (hk : 2 < kbar) (hx : 0 < x)
     rw [h]
     exact hmax hy
 
-/-- `x √N ≤ N/2` eventually. -/
-private theorem eventually_mul_sqrt_le {ι : Type*} {l : Filter ι} {N : ι → ℝ}
-    (hN : Tendsto N l atTop) (x : ℝ) : ∀ᶠ i in l, x * √(N i) ≤ N i / 2 := by
-  filter_upwards [hN.eventually_ge_atTop (4 * x ^ 2), hN.eventually_gt_atTop 0] with i hi hi0
-  have hs : 2 * |x| ≤ √(N i) := (Real.le_sqrt (by positivity) hi0.le).2 (by
-    rw [mul_pow, sq_abs]; linarith)
-  have hss : √(N i) * √(N i) = N i := Real.mul_self_sqrt hi0.le
-  nlinarith [le_abs_self x, Real.sqrt_nonneg (N i)]
 /-- The setup at the scale `√N` for a log-joint `J(N, E, q)` with a leading form `F` that scales
 with a profile `Φ`, from two bounds of `|J - C(N, E) - F|`: `K (q ln(N + E) + ln(N + E))`, which is
 `o(N)` for `q = O(√N)`, and the sharp `K (q ln((N + E)/q + 2) + ln(N + E))`, which is `O(N)` up to
@@ -2147,7 +1956,7 @@ theorem equation69 {ι : Type*} {l : Filter ι} {kbar x : ℝ} (hk : 2 < kbar) (
   exact sqrtN_tendsto (U := fun i => N i / 2) (by linarith) hx
     (flatProfile_sqrtNProfile (by linarith))
     (fun s hs hsx => flatProfile_lt_of_ne hk hx hx70 hs hsx)
-    hN hE hJ hε (Eventually.of_forall fun i => le_rfl) (eventually_mul_sqrt_le hN x) hq
+    hN hE hJ hε (Eventually.of_forall fun i => le_rfl) (Real.eventually_mul_sqrt_le_div_two hN x) hq
 
 /-- `S'(y) = ln y` for `y > 0`. -/
 private theorem hasDerivAt_stirlingLead {y : ℝ} (hy : 0 < y) :
@@ -2156,40 +1965,6 @@ private theorem hasDerivAt_stirlingLead {y : ℝ} (hy : 0 < y) :
     (Real.hasDerivAt_mul_log hy.ne').sub (hasDerivAt_id' y)
   rw [add_sub_cancel_right] at h
   exact h
-
-/-- `φ(u) = u ln(1 + c/u)` is strictly increasing on `(0, ∞)` for `c > 0`: its derivative
-`ln(1 + c/u) - c/(u + c)` is positive, by `ln x < x - 1` at `x = u/(u + c)`. -/
-private theorem strictMonoOn_mul_log_one_add_div' {c : ℝ} (hc : 0 < c) :
-    StrictMonoOn (fun u : ℝ => u * Real.log (1 + c / u)) (Set.Ioi 0) := by
-  have hd : ∀ u : ℝ, 0 < u → HasDerivAt (fun u : ℝ => u * Real.log (1 + c / u))
-      (Real.log (1 + c / u) - c / (u + c)) u := by
-    intro u hu
-    have h1 : 0 < 1 + c / u := by positivity
-    have h := (hasDerivAt_id u).mul
-      (((hasDerivAt_inv hu.ne').const_mul c).const_add 1 |>.log h1.ne')
-    convert h using 1
-    · funext v
-      simp [div_eq_mul_inv]
-    · simp only [id, one_mul]
-      field_simp
-      ring
-  refine strictMonoOn_of_deriv_pos (convex_Ioi 0)
-    (fun u hu => (hd u hu).continuousAt.continuousWithinAt) fun u hu => ?_
-  rw [interior_Ioi] at hu
-  have hu : (0 : ℝ) < u := hu
-  rw [(hd u hu).deriv]
-  have hx0 : 0 < u / (u + c) := by positivity
-  have hx1 : u / (u + c) ≠ 1 := by
-    rw [ne_eq, div_eq_one_iff_eq (by positivity)]
-    linarith
-  have hlog := Real.log_lt_sub_one_of_pos hx0 hx1
-  have e : 1 + c / u = (u / (u + c))⁻¹ := by
-    field_simp
-  rw [e, Real.log_inv]
-  have : 1 - u / (u + c) = c / (u + c) := by
-    field_simp
-    ring
-  linarith
 
 /-- The derivative of the flat profile: `Φ_e'(s) = ((e - 1) - s² ln(1 + 2e/s²))/s`. -/
 private theorem flatProfile_hasDerivAt {e s : ℝ} (he : 0 < e) (hs : 0 < s) :
@@ -2228,7 +2003,7 @@ private theorem flatProfile_strictMonoOn {kbar x : ℝ} (hk : 2 < kbar) (hx : 0 
     intro a ha b hb hab
     have ha : (0 : ℝ) < a := ha
     have hb : (0 : ℝ) < b := hb
-    have := strictMonoOn_mul_log_one_add_div' (by positivity : 0 < 2 * (kbar / 2))
+    have := Real.strictMonoOn_mul_log_one_add_div (by positivity : 0 < 2 * (kbar / 2))
       (show 0 < a ^ 2 by positivity) (show 0 < b ^ 2 by positivity)
       (pow_lt_pow_left₀ hab ha.le two_ne_zero)
     simp only [hG]
@@ -2318,7 +2093,8 @@ private theorem flat_tendsto_of_ge {ι : Type*} {l : Filter ι} {kbar β x : ℝ
       ⟨Set.mem_Ioi.2 he, hs⟩ : ContinuousOn (fun s => Function.uncurry flatProfile
         (kbar / 2, s)) (Set.Ioi 0))
   -- the compact set `[a, β - r]`, where `Φ < m`
-  obtain ⟨δ, hδ, hδ1, hδK⟩ := exists_le_sub_of_lt (isCompact_Icc (a := a) (b := β - r))
+  obtain ⟨δ, hδ, hδ1, hδK⟩ :=
+    IsCompact.exists_forall_le_sub_of_lt (isCompact_Icc (a := a) (b := β - r))
     (hcont.mono fun s hs => lt_of_lt_of_le ha0 hs.1) fun s hs =>
       hmono ⟨lt_of_lt_of_le ha0 hs.1, by linarith [hs.2]⟩ ⟨hβ, hβx⟩ (by linarith [hs.2])
   -- `Φ(U/√N) → m`
@@ -2393,7 +2169,8 @@ theorem sec5_sqrtN {ι : Type*} {l : Filter ι} {kbar β x : ℝ} (hk : 2 < kbar
     refine flat_tendsto_of_lt hk hx hx70 (x' := (x + β) / 2) (by linarith) hN hE
       (U := fun i => min (B i) (N i / 2)) (Eventually.of_forall fun i => min_le_right _ _) ?_ hq
     filter_upwards [hB.eventually (Ioi_mem_nhds (by linarith : (x + β) / 2 < β)),
-      eventually_mul_sqrt_le hN ((x + β) / 2), hN.eventually_gt_atTop 0] with i h1 h2 h3
+      Real.eventually_mul_sqrt_le_div_two hN ((x + β) / 2), hN.eventually_gt_atTop 0]
+      with i h1 h2 h3
     refine le_min ?_ h2
     have hs := Real.sqrt_pos.2 h3
     have : (x + β) / 2 < B i / √(N i) := h1
@@ -2430,7 +2207,7 @@ theorem sec5_sqrtN_atTop {ι : Type*} {l : Filter ι} {kbar x : ℝ} (hk : 2 < k
     Tendsto (fun i => q i / Real.sqrt (N i)) l (𝓝 x) := by
   refine flat_tendsto_of_lt hk hx hx70 (x' := x + 1) (by linarith) hN hE
     (U := fun i => min (B i) (N i / 2)) (Eventually.of_forall fun i => min_le_right _ _) ?_ hq
-  filter_upwards [hB.eventually_ge_atTop (x + 1), eventually_mul_sqrt_le hN (x + 1),
+  filter_upwards [hB.eventually_ge_atTop (x + 1), Real.eventually_mul_sqrt_le_div_two hN (x + 1),
     hN.eventually_gt_atTop 0] with i h1 h2 h3
   refine le_min ?_ h2
   have hs := Real.sqrt_pos.2 h3
@@ -2477,7 +2254,7 @@ theorem sec5_sqrtN_small {ι : Type*} {l : Filter ι} {kbar : ℝ} (hk : 2 < kba
       have h1 : Tendsto (fun x : ℝ => (c' + Real.log x) / √x) atTop (𝓝 0) := by
         have h2 : Tendsto (fun x : ℝ => c' / √x) atTop (𝓝 0) :=
           tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop
-        have := h2.add tendsto_log_div_sqrt
+        have := h2.add Real.tendsto_log_div_sqrt_atTop
         rw [add_zero] at this
         exact this.congr fun x => by ring
       simpa using (h1.comp hN).const_mul (2 * |K₀|)
@@ -2746,14 +2523,14 @@ private theorem canonical1_sharp :
     have := Real.log_two_gt_d9
     linarith
   have hXΛ : X ≤ 2 * Λ := by
-    refine log_le_two_mul_log (by linarith) ?_
+    refine Real.log_le_two_mul_log (by linarith) ?_
     rw [hNEq, hm2_def, mul_div_assoc]
     nlinarith
   have hℓ1 : 1 ≤ 2 * ℓ := by
     have : Real.log 2 ≤ ℓ := Real.log_le_log (by norm_num) (by linarith)
     have := Real.log_two_gt_d9
     linarith
-  have hℓN : Real.log (N + 1) ≤ 2 * ℓ := log_le_two_mul_log (by linarith) (by nlinarith)
+  have hℓN : Real.log (N + 1) ≤ 2 * ℓ := Real.log_le_two_mul_log (by linarith) (by nlinarith)
   have m1 : q * (2 * X + 1) + q * (3 * X + 2) + q * (3 * X + 2) + q * (2 * X) + q * (3 * X + 2) ≤
       q * (40 * Λ) := by
     rw [← mul_add, ← mul_add, ← mul_add, ← mul_add]
@@ -2848,7 +2625,7 @@ private theorem canonical2_sharp :
       have := Real.log_two_gt_d9
       linarith
     have hl : Real.log (1 + E / (q ^ 2 / 2)) ≤ 2 * Λ := by
-      refine log_le_two_mul_log (by positivity) ?_
+      refine Real.log_le_two_mul_log (by positivity) ?_
       have h3 : E / (q ^ 2 / 2) ≤ 2 * (E / q) := by
         rw [div_le_iff₀ (by positivity)]
         have : E / q * q = E := by field_simp
@@ -2892,37 +2669,6 @@ theorem sec5_variants_expansion55 :
         mul_le_mul_of_nonneg_left (sec5Err_le hN hE hq) hK0
     _ = _ := by ring
 
-/-- The Padé lower bound `ln(1 + y) ≥ 2y/(2 + y)` for `y ≥ 0`: the difference vanishes at `0` and
-has the derivative `y²/((1 + y)(2 + y)²) ≥ 0`. -/
-private theorem two_mul_div_two_add_le_log_one_add {y : ℝ} (hy : 0 ≤ y) :
-    2 * y / (2 + y) ≤ Real.log (1 + y) := by
-  have hd : ∀ z : ℝ, 0 ≤ z → HasDerivAt (fun z => Real.log (1 + z) - 2 * z / (2 + z))
-      (z ^ 2 / ((1 + z) * (2 + z) ^ 2)) z := by
-    intro z hz
-    have h1 : HasDerivAt (fun z : ℝ => Real.log (1 + z)) (1 / (1 + z)) z := by
-      have := ((hasDerivAt_id' z).const_add 1).log (by positivity : (1 : ℝ) + z ≠ 0)
-      simpa using this
-    have h2 : HasDerivAt (fun z : ℝ => 2 * z / (2 + z)) ((2 * (2 + z) - 2 * z * 1) / (2 + z) ^ 2) z :=
-      ((hasDerivAt_id z).const_mul 2 |>.congr_deriv (by simp)).div
-        ((hasDerivAt_id z).const_add 2 |>.congr_deriv (by simp)) (by positivity)
-    convert h1.sub h2 using 1
-    have : (1 : ℝ) + z ≠ 0 := by positivity
-    have : (2 : ℝ) + z ≠ 0 := by positivity
-    field_simp
-    ring
-  have hmono : MonotoneOn (fun z => Real.log (1 + z) - 2 * z / (2 + z)) (Set.Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      (fun z hz => (hd z hz).continuousAt.continuousWithinAt)
-      (fun z hz => (hd z (interior_subset hz)).differentiableAt.differentiableWithinAt)
-      fun z hz => ?_
-    rw [interior_Ici] at hz
-    rw [(hd z (le_of_lt hz)).deriv]
-    have : (0 : ℝ) < z := hz
-    positivity
-  have h := hmono (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hy) hy
-  simp only [add_zero, Real.log_one, mul_zero, zero_div, sub_zero] at h
-  linarith
-
 /-- `K(u) = u ln(1 + 2E/u) + 2E² u/((E + u)(u + 2E))`: with `u = q²`, `q F₁'(q) = (E - N) - K(q²)`. -/
 private noncomputable def eq51Rhs (E u : ℝ) : ℝ :=
   u * Real.log (1 + 2 * E / u) + 2 * E ^ 2 * u / ((E + u) * (u + 2 * E))
@@ -2962,8 +2708,8 @@ private theorem eq51Rhs_strictMonoOn {E : ℝ} (hE : 0 < E) : StrictMonoOn (eq51
   rw [interior_Ioi] at hu
   have hu : (0 : ℝ) < u := hu
   rw [(hd u hu).deriv]
-  have hp := two_mul_div_two_add_le_log_one_add (by positivity : (0 : ℝ) ≤ 2 * E / u)
-  have e1 : 2 * (2 * E / u) / (2 + 2 * E / u) = 2 * E / (u + E) := by field_simp
+  have hp := Real.le_log_one_add_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * E / u)
+  have e1 : 2 * (2 * E / u) / (2 * E / u + 2) = 2 * E / (u + E) := by field_simp; ring
   rw [e1] at hp
   have key : 2 * E / (u + E) - 2 * E / (u + 2 * E) + (2 * E ^ 2 * ((E + u) * (u + 2 * E)) -
       2 * E ^ 2 * u * ((u + 2 * E) + (E + u))) / ((E + u) * (u + 2 * E)) ^ 2 =
@@ -3275,7 +3021,7 @@ theorem sec5_variants_canonical51 {ι : Type*} {l : Filter ι} {kbar x : ℝ} (h
   exact sqrtN_tendsto (U := fun i => N i / 2) (by linarith) hx
     (canonical1_sqrtNProfile (by linarith))
     (fun s hs hsx => canonical1Profile_lt_of_ne hk hx hx51 hs hsx)
-    hN hE hJ hε (Eventually.of_forall fun i => le_rfl) (eventually_mul_sqrt_le hN x) hq
+    hN hE hJ hε (Eventually.of_forall fun i => le_rfl) (Real.eventually_mul_sqrt_le_div_two hN x) hq
 
 /-- **Sec. V** (`peixoto2017:sec5:variants`), Eq. (55). Along any filter on which `N → ∞` and
 `E/N → ⟨k⟩/2` with `⟨k⟩ > 2`, every maximizer `q*` of the log-joint of option 2 over
@@ -3304,22 +3050,7 @@ theorem sec5_variants_canonical55 {ι : Type*} {l : Filter ι} {kbar x : ℝ} (h
   exact sqrtN_tendsto (U := fun i => N i / 2) (by linarith) hx
     (flatProfile_sqrtNProfile (by linarith))
     (fun s hs hsx => flatProfile_lt_of_ne hk hx hx70 hs hsx)
-    hN hE hJ hε (Eventually.of_forall fun i => le_rfl) (eventually_mul_sqrt_le hN x) hq
-
-/-- If `q/√N → x > 0` and `N → ∞`, then `q/√(N/ln N) → ∞`. -/
-private theorem tendsto_div_sqrt_div_log {ι : Type*} {l : Filter ι} {N q : ι → ℝ} {x : ℝ}
-    (hN : Tendsto N l atTop) (hx : 0 < x)
-    (hq : Tendsto (fun i => q i / Real.sqrt (N i)) l (𝓝 x)) :
-    Tendsto (fun i => q i / Real.sqrt (N i / Real.log (N i))) l atTop := by
-  have hlog : Tendsto (fun i => Real.sqrt (Real.log (N i))) l atTop :=
-    Real.tendsto_sqrt_atTop.comp (Real.tendsto_log_atTop.comp hN)
-  refine (hq.pos_mul_atTop hx hlog).congr' ?_
-  filter_upwards [hN.eventually_gt_atTop 1] with i hi
-  have h1 : 0 < Real.log (N i) := Real.log_pos hi
-  have h2 : 0 < Real.sqrt (N i) := Real.sqrt_pos.2 (by linarith)
-  have h3 : 0 < Real.sqrt (Real.log (N i)) := Real.sqrt_pos.2 h1
-  rw [Real.sqrt_div' _ h1.le]
-  field_simp
+    hN hE hJ hε (Eventually.of_forall fun i => le_rfl) (Real.eventually_mul_sqrt_le_div_two hN x) hq
 
 /-- **Sec. V** (`peixoto2017:sec5:variants`). The paper's `B_max ∝ √(N/ln N)` for Eq. (51) is
 false: along any filter on which `N → ∞` and `E/N → ⟨k⟩/2` with `⟨k⟩ > 2`, every maximizer `q*`
@@ -3335,7 +3066,7 @@ theorem sec5_variants_printed51 {ι : Type*} {l : Filter ι} {kbar : ℝ} (hk : 
   obtain ⟨-, -, -, -, x, hx, -, hx51, -⟩ :=
     sec5_variants_equation51 (N := 1) (E := kbar / 2) one_pos (by linarith)
   rw [show 2 * (kbar / 2) / 1 = kbar by ring] at hx51
-  exact tendsto_div_sqrt_div_log hN hx (sec5_variants_canonical51 hk hx hx51 hN hE hq)
+  exact Real.tendsto_div_sqrt_div_log_atTop hN hx (sec5_variants_canonical51 hk hx hx51 hN hE hq)
 
 /-- **Sec. V** (`peixoto2017:sec5:variants`). The paper's `B_max ∝ √(N/ln N)` for Eq. (55) is
 false: along any filter on which `N → ∞` and `E/N → ⟨k⟩/2` with `⟨k⟩ > 2`, every maximizer `q*`
@@ -3350,7 +3081,7 @@ theorem sec5_variants_printed55 {ι : Type*} {l : Filter ι} {kbar : ℝ} (hk : 
   obtain ⟨-, -, -, -, x, hx, -, hx70, -⟩ :=
     equation70 (N := 1) (E := kbar / 2) one_pos (by linarith)
   rw [show 2 * (kbar / 2) / 1 = kbar by ring] at hx70
-  exact tendsto_div_sqrt_div_log hN hx (sec5_variants_canonical55 hk hx hx70 hN hE hq)
+  exact Real.tendsto_div_sqrt_div_log_atTop hN hx (sec5_variants_canonical55 hk hx hx70 hN hE hq)
 
 /-! ## Sec. V, the uniform hyperprior of the degrees: `B_max = x(⟨k⟩) √N` -/
 
@@ -3554,7 +3285,7 @@ private theorem planted_degree_sharp {N E q : ℝ} (hN : 2 ≤ N) (hE : 0 ≤ E)
     have := Real.log_two_gt_d9
     linarith
   have hl2 : Real.log (N / q + 2 * E / q + 1) ≤ 2 * Λ := by
-    refine log_le_two_mul_log (by positivity) ?_
+    refine Real.log_le_two_mul_log (by positivity) ?_
     have h4 : (N + E) / q = N / q + E / q := by ring
     rw [h4, mul_div_assoc]
     nlinarith
@@ -3695,36 +3426,12 @@ theorem sec5_variants_regular {ι : Type*} {l : Filter ι} {k : ℕ} (hk : 2 < k
   exact sqrtN_tendsto (U := fun i => N i / 2) (by linarith) hx
     (flatProfile_sqrtNProfile (by linarith))
     (fun s hs hsx => flatProfile_lt_of_ne hkR hx hx70 hs hsx)
-    hN hE hsetup hε (Eventually.of_forall fun i => le_rfl) (eventually_mul_sqrt_le hN x) hq
+    hN hE hsetup hε (Eventually.of_forall fun i => le_rfl) (Real.eventually_mul_sqrt_le_div_two hN x)
+    hq
 
 /-! ## Eqs. (72)-(73): the uniform hierarchy -/
 
 /-! ### The levels of the uniform hierarchy at a real number of groups -/
-
-/-- `m' = σ(σ+1)/2` as a real number is the natural number `σ(σ+1)/2`. -/
-private theorem cast_mul_succ_div_two (σ : ℕ) :
-    (((σ * (σ + 1) / 2 : ℕ)) : ℝ) = (σ : ℝ) * (σ + 1) / 2 := by
-  rw [Nat.cast_div (even_iff_two_dvd.mp (Nat.even_mul_succ_self σ)) two_ne_zero]
-  push_cast
-  ring
-
-/-- `ln Γ(y + n) = ln Γ(y) + ∑_{j < n} ln(y + j)` for `y > 0`. -/
-private theorem log_Gamma_add_nat {y : ℝ} (hy : 0 < y) (n : ℕ) :
-    Real.log (Real.Gamma (y + n)) = Real.log (Real.Gamma y) + ∑ j ∈ range n, Real.log (y + j) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.cast_succ, ← add_assoc, Real.Gamma_add_one (by positivity),
-      Real.log_mul (by positivity) (Real.Gamma_pos_of_pos (by positivity)).ne', ih, sum_range_succ]
-    ring
-
-/-- `ln n! = ∑_{j < n} ln(1 + j)`. -/
-private theorem log_factorial_eq_sum (n : ℕ) :
-    Real.log (n ! : ℝ) = ∑ j ∈ range n, Real.log (1 + j) := by
-  rw [← Finset.prod_range_add_one_eq_factorial, Nat.cast_prod,
-    Real.log_prod (fun j _ => by positivity)]
-  push_cast
-  exact sum_congr rfl fun j _ => by ring_nf
 
 /-- The multiset coefficient `((m  x))` at a natural `m ≥ 1` and a real `x ≥ 0`:
 `ln ((m  x)) = ∑_{j < m - 1} ln(x + 1 + j) - ln (m - 1)!`, by `Γ(y + 1) = y Γ(y)`. -/
@@ -3736,7 +3443,7 @@ private theorem realLogMultichoose_natCast_left {m : ℕ} (hm : 1 ≤ m) {x : �
     show (m : ℝ) + x - 1 - x = ((m - 1 : ℕ) : ℝ) by rw [← hm1]; ring,
     realLogFactorial_natCast, realLogFactorial, realLogFactorial,
     show (m : ℝ) + x - 1 + 1 = (x + 1) + ((m - 1 : ℕ) : ℝ) by rw [← hm1]; ring,
-    log_Gamma_add_nat (by linarith)]
+    Real.log_Gamma_add_nat (by linarith)]
   ring
 
 /-- `0 ≤ ln ((m  x)) ≤ (m - 1) ln(x + m)` for a natural `m ≥ 1` and `x ≥ 0`. -/
@@ -3746,7 +3453,7 @@ private theorem realLogMultichoose_natCast_left_bounds {m : ℕ} (hm : 1 ≤ m) 
   rw [realLogMultichoose_natCast_left hm hx]
   have hm1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; simp
   constructor
-  · rw [log_factorial_eq_sum, sub_nonneg]
+  · rw [Real.log_factorial_eq_sum, sub_nonneg]
     exact sum_le_sum fun j _ => Real.log_le_log (by positivity) (by linarith)
   · have h0 : 0 ≤ Real.log ((m - 1)! : ℝ) :=
       Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _))
@@ -3763,7 +3470,7 @@ coefficient is a polynomial of degree `m - 1` in `x`. -/
 private theorem abs_realLogMultichoose_natCast_left_sub_le {m : ℕ} (hm : 1 ≤ m) {x : ℝ}
     (hx : 1 ≤ x) :
     |realLogMultichoose m x - ((m : ℝ) - 1) * Real.log x| ≤ ((m : ℝ) - 1) * Real.log m := by
-  rw [realLogMultichoose_natCast_left hm (by linarith), log_factorial_eq_sum]
+  rw [realLogMultichoose_natCast_left hm (by linarith), Real.log_factorial_eq_sum]
   have hm1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; simp
   have hx0 : 0 < x := by linarith
   have hm0 : (1 : ℝ) ≤ m := by exact_mod_cast hm
@@ -3855,7 +3562,7 @@ private theorem abs_logLevelFactor_add_le {σ : ℕ} (hσ : 2 ≤ σ) :
       B * realLogMultichoose ((σ * (σ + 1) / 2 : ℕ) : ℝ) (E / B) + σ * B * Real.log (σ * B) =
       B * Real.log (σ ! : ℝ) - (realLogFactorial (σ * B) - stirlingLead (σ * B)) + σ * B -
         realLogChoose (σ * B - 1) (B - 1) - Real.log (σ * B) := by
-    rw [logLevelFactor, hσB, cast_mul_succ_div_two, realLogFactorial_natCast, stirlingLead]
+    rw [logLevelFactor, hσB, Nat.cast_mul_succ_div_two, realLogFactorial_natCast, stirlingLead]
     ring
   rw [e]
   have h1 := abs_le.1 hR
@@ -3889,27 +3596,6 @@ private theorem log_hierarchyPrior_uniform {σ : ℕ} (hσ : 2 ≤ σ) (L E : �
       (σ * (σ : ℝ) ^ i)) 1 (m := L + 1) (n := L) le_rfl, Nat.sub_self, Nat.add_sub_cancel,
     Nat.Ico_zero_eq_range]
 
-/-- `(s - 1)² ∑_{i < L} i s^i = (L - 1) s^{L+1} - L s^L + s`. -/
-private theorem sq_sub_one_mul_sum_range_mul_pow (s : ℝ) (L : ℕ) :
-    (s - 1) ^ 2 * ∑ i ∈ range L, (i : ℝ) * s ^ i = (L - 1) * s ^ (L + 1) - L * s ^ L + s := by
-  induction L with
-  | zero => simp
-  | succ L ih =>
-    rw [sum_range_succ, mul_add, ih]
-    push_cast
-    ring
-
-/-- `L² ≤ 4 ⋅ 2^L`. -/
-private theorem sq_le_four_mul_two_pow (L : ℕ) : (L : ℝ) ^ 2 ≤ 4 * 2 ^ L := by
-  have h : L ^ 2 ≤ 4 * 2 ^ L := by
-    induction L with
-    | zero => norm_num
-    | succ L ih =>
-      have := Nat.lt_two_pow_self (n := L)
-      have h2 : 2 ^ (L + 1) = 2 * 2 ^ L := pow_succ' 2 L
-      nlinarith
-  exact_mod_cast h
-
 /-- **Eq. (72)** (`peixoto2017:eq72`), the cost of the uniform hierarchy in every regime. For
 `σ ≥ 2` there is `K` such that for every `L` and every `E > 0` divisible by `B = σ^L`, the
 hierarchical edge prior of Eq. (71) satisfies
@@ -3931,7 +3617,7 @@ theorem equation72_expansion {σ : ℕ} (hσ : 2 ≤ σ) :
   have hm2 : 2 ≤ m := by
     have : 4 ≤ σ * (σ + 1) := by nlinarith
     omega
-  have hmR : (m : ℝ) = (σ : ℝ) * (σ + 1) / 2 := cast_mul_succ_div_two σ
+  have hmR : (m : ℝ) = (σ : ℝ) * (σ + 1) / 2 := Nat.cast_mul_succ_div_two σ
   set s : ℝ := (σ : ℝ) with hs_def
   have hs : (2 : ℝ) ≤ s := by rw [hs_def]; exact_mod_cast hσ
   have hls : 0 < Real.log s := Real.log_pos (by linarith)
@@ -4010,7 +3696,7 @@ theorem equation72_expansion {σ : ℕ} (hσ : 2 ≤ σ) :
     linarith
   have hL2 : (L : ℝ) ^ 2 ≤ 4 * s ^ L := by
     have h2 : (2 : ℝ) ^ L ≤ s ^ L := pow_le_pow_left₀ (by norm_num) hs L
-    linarith [sq_le_four_mul_two_pow L]
+    linarith [Nat.cast_sq_le_four_mul_two_pow L]
   have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   -- `P - L G = (s + L (s - 1) - s^{L+1})/(s - 1)²`
   have hPLG : (s - 1) ^ 2 * (P - L * G) = s + L * (s - 1) - s ^ (L + 1) := by
@@ -4313,49 +3999,6 @@ private theorem abs_logLevelFactor_top_le {σ : ℕ} (hσ : 2 ≤ σ) :
   rw [abs_le]
   constructor <;> nlinarith
 
-/-- `(ln y)² ≤ 4 y` for `y ≥ 1`. -/
-private theorem log_sq_le_four_mul {y : ℝ} (hy : 1 ≤ y) : Real.log y ^ 2 ≤ 4 * y := by
-  have hs : 0 < √y := Real.sqrt_pos.2 (by linarith)
-  have h1 : Real.log y = 2 * Real.log √y := by
-    rw [Real.log_sqrt (by linarith)]; ring
-  have h2 := Real.log_le_sub_one_of_pos hs
-  have h3 : 0 ≤ Real.log y := Real.log_nonneg hy
-  have h4 : √y ^ 2 = y := Real.sq_sqrt (by linarith)
-  nlinarith
-
-/-- `n ≤ 2 ln q` when `2 ≤ s` and `s^n < q`. -/
-private theorem natCast_le_two_mul_log {s q : ℝ} {n : ℕ} (hs : 2 ≤ s) (hlow : s ^ n < q) :
-    (n : ℝ) ≤ 2 * Real.log q := by
-  have h1 : (2 : ℝ) ^ n ≤ s ^ n := pow_le_pow_left₀ (by norm_num) hs n
-  have h2 : (n : ℝ) * Real.log 2 < Real.log q := by
-    rw [← Real.log_pow]
-    exact Real.log_lt_log (by positivity) (by linarith)
-  have h3 := Real.log_two_gt_d9
-  have h4 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  nlinarith
-
-/-- `(∑_{j < n} x^j)(1 - x) = 1 - x^n` for `x < 1`. -/
-private theorem geom_sum_mul_one_sub {x : ℝ} (hx1 : x < 1) (n : ℕ) :
-    (∑ j ∈ range n, x ^ j) * (1 - x) = 1 - x ^ n := by
-  rw [geom_sum_eq (by linarith) n, div_mul_eq_mul_div, div_eq_iff (by linarith : x - 1 ≠ 0)]
-  ring
-
-/-- `∑_{j < n} j x^j ≤ 2` for `0 < x ≤ 1/2`. -/
-private theorem sum_range_mul_pow_le_two {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1 / 2) (n : ℕ) :
-    ∑ j ∈ range n, (j : ℝ) * x ^ j ≤ 2 := by
-  have h := sq_sub_one_mul_sum_range_mul_pow x n
-  set P := ∑ j ∈ range n, (j : ℝ) * x ^ j
-  have hxn : 0 ≤ x ^ n := by positivity
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have h1 : ((n : ℝ) - 1) * x ^ (n + 1) - n * x ^ n ≤ 0 := by
-    rw [pow_succ]
-    have : ((n : ℝ) - 1) * x ≤ n := by nlinarith
-    nlinarith
-  have h2 : (x - 1) ^ 2 * P ≤ x := by linarith
-  have h3 : 1 / 4 ≤ (x - 1) ^ 2 := by nlinarith
-  have hP0 : 0 ≤ P := sum_nonneg fun j _ => by positivity
-  nlinarith
-
 /-- The Stirling errors of the levels, summed: `∑_j |u_j| ≤ (c + 160) q` when
 `|u_j| ≤ c B_j + 9 ln(q + 1) + 4`, `∑_j B_j ≤ q` and `n ≤ 2 ln q`. -/
 private theorem abs_sum_level_errors_le {n : ℕ} {u B : ℕ → ℝ} {c q : ℝ} (hc : 0 ≤ c)
@@ -4363,7 +4006,7 @@ private theorem abs_sum_level_errors_le {n : ℕ} {u B : ℕ → ℝ} {c q : ℝ
     (hB : ∑ j ∈ range n, B j ≤ q) (hn : (n : ℝ) ≤ 2 * Real.log q) :
     |∑ j ∈ range n, u j| ≤ (c + 160) * q := by
   have hlq : Real.log q ≤ Real.log (q + 1) := Real.log_le_log (by linarith) (by linarith)
-  have hsq := log_sq_le_four_mul (by linarith : 1 ≤ q + 1)
+  have hsq := Real.log_sq_le_four_mul (by linarith : 1 ≤ q + 1)
   have hl1 : Real.log (q + 1) ≤ q + 1 :=
     (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
   have hl0 : 0 ≤ Real.log (q + 1) := Real.log_nonneg (by linarith)
@@ -4387,7 +4030,7 @@ private theorem hier_geom_facts {s : ℝ} (hs : 2 ≤ s) (n : ℕ) :
       (∑ j ∈ range n, s⁻¹ ^ j) * (1 - s⁻¹) = 1 - s⁻¹ ^ n := by
   have hx0 : 0 < s⁻¹ := by positivity
   have hx1 : s⁻¹ ≤ 1 / 2 := by rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
-  have hG := geom_sum_mul_one_sub (by linarith : s⁻¹ < 1) n
+  have hG := geom_sum_mul_neg s⁻¹ n
   have hG0 : 0 ≤ ∑ j ∈ range n, s⁻¹ ^ j := sum_nonneg fun j _ => by positivity
   refine ⟨hG0, ?_, sum_nonneg fun j _ => by positivity, sum_range_mul_pow_le_two hx0 hx1 n, hG⟩
   have h1 : s⁻¹ * ∑ j ∈ range n, s⁻¹ ^ j ≤ 1 / 2 * ∑ j ∈ range n, s⁻¹ ^ j :=
@@ -4571,7 +4214,7 @@ theorem equation72_real {σ : ℕ} (hσ : 2 ≤ σ) :
   have hm1 : 1 ≤ m := by
     have : 2 ≤ σ * (σ + 1) := by nlinarith
     omega
-  have hmR : (m : ℝ) = s * (s + 1) / 2 := cast_mul_succ_div_two σ
+  have hmR : (m : ℝ) = s * (s + 1) / 2 := Nat.cast_mul_succ_div_two σ
   have hms : (m : ℝ) ≤ s ^ 2 := by rw [hmR]; nlinarith
   refine ⟨c + 160 + s ^ 2 + 2 * s ^ 2 * Real.log s + 2 * s + 2 * Real.log s + 2 * Ct,
     by positivity, fun E q hE hq => ?_⟩
@@ -4621,7 +4264,7 @@ theorem equation72_real {σ : ℕ} (hσ : 2 ≤ σ) :
       have h2 : Real.log (s * (q * s⁻¹ ^ (j + 1)) + 1) ≤ Real.log (q + 1) := by
         rw [hsB]
         exact Real.log_le_log (by positivity) (by linarith [hsBq j])
-      exact h.trans (by linarith)) hSB (natCast_le_two_mul_log hs hlow)
+      exact h.trans (by linarith)) hSB (Real.natCast_le_two_mul_log hs hlow)
   obtain ⟨hM0, hM⟩ := hier_multigraph_le hs hm1 hms hq hE n
   have hL := hier_partition_le (n := n) hs hq hupp'
   -- each level factor
@@ -4691,33 +4334,6 @@ private theorem nlogScaled_eq {J : ℝ → ℝ} {C N E q a : ℝ} (hN : 1 < N) (
     Real.log_div hN0.ne' hl.ne']
   field_simp
   ring
-
-/-- `ln(A ln x + c)/ln x → 0` as `x → ∞`, for `A ≥ 0`, `c ≥ 1`. -/
-private theorem tendsto_log_mul_log_add_div_log {A c : ℝ} (hA : 0 ≤ A) (hc : 1 ≤ c) :
-    Tendsto (fun x : ℝ => Real.log (A * Real.log x + c) / Real.log x) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun y : ℝ => (Real.log (A + c + 1) + Real.log y) / y) atTop (𝓝 0) := by
-    have h2 : Tendsto (fun y : ℝ => Real.log (A + c + 1) / y) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop tendsto_id
-    have h3 : Tendsto (fun y : ℝ => Real.log y / y) atTop (𝓝 0) := by
-      simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-    simpa [add_div] using h2.add h3
-  have h4 : Tendsto (fun y : ℝ => Real.log (A * y + c) / y) atTop (𝓝 0) := by
-    refine squeeze_zero' ?_ ?_ h1
-    · filter_upwards [eventually_ge_atTop 1] with y hy
-      exact div_nonneg (Real.log_nonneg (by nlinarith)) (by linarith)
-    · filter_upwards [eventually_ge_atTop 1] with y hy
-      refine div_le_div_of_nonneg_right ?_ (by linarith)
-      rw [← Real.log_mul (by positivity) (by linarith)]
-      exact Real.log_le_log (by nlinarith) (by nlinarith)
-  exact h4.comp Real.tendsto_log_atTop
-
-/-- `(c + ln x)/x → 0` as `x → ∞`. -/
-private theorem tendsto_const_add_log_div {c : ℝ} :
-    Tendsto (fun x : ℝ => (c + Real.log x) / x) atTop (𝓝 0) := by
-  have h2 : Tendsto (fun x : ℝ => c / x) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
-  have h3 : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
-    simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-  simpa [add_div] using h2.add h3
 
 /-- The error for `q ≤ t N/ln N`: at most `4 t N + c₁ + ln N`, when `ln N ≥ max(1, c₁)` and
 `ln(N + E + c₀) ≤ c₁ + ln N`. -/
@@ -4814,7 +4430,7 @@ private theorem nlog_left {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J :
   have ht₀0 : 0 < t₀ := lt_min one_pos (Real.exp_pos _)
   refine ⟨t₀, ht₀0, min_le_left _ _, ?_⟩
   have hlim1 : Tendsto (fun i => K * ((c₁ + Real.log (N i)) / N i)) l (𝓝 0) := by
-    simpa using (tendsto_const_add_log_div.comp hN).const_mul K
+    simpa using (Real.tendsto_const_add_log_div_atTop.comp hN).const_mul K
   filter_upwards [nlog_eventually (by linarith) hc₀ hN hE, hJ,
     hE.eventually (Ioi_mem_nhds (show e₀ < e by linarith)),
     hlim1.eventually (gt_mem_nhds one_pos)]
@@ -4862,13 +4478,6 @@ private theorem nlog_left {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J :
     positivity
   linarith
 
-/-- `ln(ln x)/ln x → 0` as `x → ∞`. -/
-private theorem tendsto_log_log_div_log :
-    Tendsto (fun x : ℝ => Real.log (Real.log x) / Real.log x) atTop (𝓝 0) := by
-  have h : Tendsto (fun y : ℝ => Real.log y / y) atTop (𝓝 0) := by
-    simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-  exact h.comp Real.tendsto_log_atTop
-
 /-- Large `q ln N/N`: the scaled log-joint is below any `c` for `t₁ N/ln N ≤ q ≤ N/2`, `t₁`
 large: there `ln q ≥ (1/2) ln N`, so that the partition priors of the hierarchy cost at least
 `(a/2) t` in the scaled form, against `(e - 1) ln t`. -/
@@ -4886,14 +4495,15 @@ private theorem nlog_right {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J 
   have hlogN := Real.tendsto_log_atTop.comp hN
   have hδ : Tendsto (fun i => K * ((Real.log ((e + 2) / 1 * Real.log (N i) + c₀) + 1) /
       Real.log (N i))) l (𝓝 0) := by
-    have h1 := (tendsto_log_mul_log_add_div_log (A := (e + 2) / 1) (by positivity) hc₀).comp hN
+    have h1 := (Real.tendsto_log_mul_log_add_div_log_atTop (A := (e + 2) / 1) (by positivity)
+      hc₀).comp hN
     have h2 : Tendsto (fun i => 1 / Real.log (N i)) l (𝓝 0) :=
       tendsto_const_nhds.div_atTop hlogN
     simpa [add_div] using (h1.add h2).const_mul K
   have hlim1 : Tendsto (fun i => K * ((c₁ + Real.log (N i)) / N i)) l (𝓝 0) := by
-    simpa using (tendsto_const_add_log_div.comp hN).const_mul K
+    simpa using (Real.tendsto_const_add_log_div_atTop.comp hN).const_mul K
   have hsq : ∀ᶠ i in l, √(N i) ≤ N i / Real.log (N i) := by
-    filter_upwards [(tendsto_log_div_sqrt.comp hN).eventually (gt_mem_nhds one_pos),
+    filter_upwards [(Real.tendsto_log_div_sqrt_atTop.comp hN).eventually (gt_mem_nhds one_pos),
       hN.eventually_gt_atTop 1] with i hi hN1
     have hN0 : 0 < N i := by linarith
     have hs : 0 < √(N i) := Real.sqrt_pos.2 hN0
@@ -4982,10 +4592,10 @@ private theorem nlog_mid {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J : 
   set c₁ := Real.log (e + 2 + c₀) with hc₁
   have hlogN := Real.tendsto_log_atTop.comp hN
   have hlim1 : Tendsto (fun i => K * ((c₁ + Real.log (N i)) / N i)) l (𝓝 0) := by
-    simpa using (tendsto_const_add_log_div.comp hN).const_mul K
+    simpa using (Real.tendsto_const_add_log_div_atTop.comp hN).const_mul K
   have hlim2 : Tendsto (fun i => K * |t₁| * ((Real.log ((e + 2) / t₀ * Real.log (N i) + c₀) + 1) /
       Real.log (N i))) l (𝓝 0) := by
-    have h1 := (tendsto_log_mul_log_add_div_log (A := (e + 2) / t₀)
+    have h1 := (Real.tendsto_log_mul_log_add_div_log_atTop (A := (e + 2) / t₀)
       (div_nonneg (by linarith) ht₀.le) hc₀).comp hN
     have h2 : Tendsto (fun i => 1 / Real.log (N i)) l (𝓝 0) :=
       tendsto_const_nhds.div_atTop hlogN
@@ -4994,7 +4604,7 @@ private theorem nlog_mid {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J : 
       l (𝓝 0) := by
     have h1 : Tendsto (fun i => Lt / Real.log (N i)) l (𝓝 0) :=
       tendsto_const_nhds.div_atTop hlogN
-    have h2 := tendsto_log_log_div_log.comp hN
+    have h2 := Real.tendsto_log_log_div_log_atTop.comp hN
     simpa [add_div] using (h1.add h2).const_mul (a * |t₁|)
   have hlim4 : Tendsto (fun i => |E i / N i - e| * Lt) l (𝓝 0) := by
     have := ((hE.sub_const e).abs).mul_const Lt
@@ -5091,20 +4701,6 @@ private theorem nlog_mid {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J : 
     _ ≤ η / 4 + η / 4 + (η / 4 + η / 4) := by gcongr
     _ = η := by ring
 
-/-- `N/ln N ≥ √N` for `N` large. -/
-private theorem eventually_sqrt_le_div_log {ι : Type*} {l : Filter ι} {N : ι → ℝ}
-    (hN : Tendsto N l atTop) : ∀ᶠ i in l, √(N i) ≤ N i / Real.log (N i) := by
-  filter_upwards [(tendsto_log_div_sqrt.comp hN).eventually (gt_mem_nhds one_pos),
-    hN.eventually_gt_atTop 1] with i hi hN1
-  have hN0 : 0 < N i := by linarith
-  have hs : 0 < √(N i) := Real.sqrt_pos.2 hN0
-  have hl : 0 < Real.log (N i) := Real.log_pos hN1
-  have : Real.log (N i) / √(N i) < 1 := hi
-  rw [div_lt_one hs] at this
-  rw [le_div_iff₀ hl]
-  have hss : √(N i) * √(N i) = N i := Real.mul_self_sqrt hN0.le
-  nlinarith
-
 /-- **Maximizers at the scale `N/ln N`.** Let the log-joint `J_i` be
 `C_i + (E - N) ln q - a q ln q` up to `K (q ln((N + E)/q + c₀) + q + ln(N + E + c₀))`, with
 `N → ∞` and `E/N → e > 1`. Then every maximizer `q*` of `J_i` over `[1, N/2]` satisfies
@@ -5171,7 +4767,7 @@ private theorem nlog_tendsto {ι : Type*} {l : Filter ι} {N E C q : ι → ℝ}
   · intro η hη
     have hlogN := Real.tendsto_log_atTop.comp hN
     filter_upwards [nlog_mid he ha hc₀ hK hN hE hJ ht₀0 (t₁ := t₁) hη,
-      hN.eventually_gt_atTop 1, eventually_sqrt_le_div_log hN,
+      hN.eventually_gt_atTop 1, Real.eventually_sqrt_le_div_log hN,
       (Real.tendsto_sqrt_atTop.comp hN).eventually_ge_atTop (1 / x),
       hlogN.eventually_ge_atTop (2 * x)] with i hmi hN1 hsq hsx hlx
     have hN0 : 0 < N i := by linarith

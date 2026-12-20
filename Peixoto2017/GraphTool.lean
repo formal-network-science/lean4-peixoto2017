@@ -3,6 +3,8 @@ module
 public import Peixoto2017.Defs
 import Peixoto2017.Model
 import Peixoto2017.Bridges
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import Peixoto2017.Basic.Data.Nat
 
 /-! # graph-tool's description lengths
 
@@ -183,15 +185,6 @@ open scoped Nat
 private theorem half_succ_pos {n : ℕ} (hn : 0 < n) : 0 < n * (n + 1) / 2 :=
   Nat.div_pos (Nat.mul_le_mul hn (by omega : 2 ≤ n + 1)) two_pos
 
-/-- `ln (2m)!! = ln m! + m ln 2`. -/
-private theorem log_doubleFactorial {x : ℕ} (hx : Even x) :
-    Real.log (x‼ : ℝ) = Real.log ((x / 2)! : ℝ) + (x / 2 : ℕ) * Real.log 2 := by
-  obtain ⟨m, rfl⟩ := hx
-  rw [← two_mul, Nat.doubleFactorial_two_mul, Nat.mul_div_cancel_left m two_pos]
-  push_cast
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]
-  ring
-
 /-- `ln Ξ(A) = ∑_i ln k_i! - ∑_{i<j} ln A_ij! - ∑_i ln A_ii!!` (Eq. (2)). -/
 private theorem log_xi {n : ℕ} (A : Fin n → Fin n → ℕ) :
     Real.log (xi A) = ∑ i, Real.log ((degree A i)! : ℝ) -
@@ -244,7 +237,7 @@ private theorem sparseEntropy_eq (degCorr : Bool) {A : Fin N → Fin N → ℕ} 
     intro x hx
     split_ifs with h
     · simp [h]
-    · simp only [GraphTool.etermExact, ite_true, log_doubleFactorial hx]
+    · simp only [GraphTool.etermExact, ite_true, Real.log_doubleFactorial_of_even hx]
       ring
   have hpar : GraphTool.parallelEntropy A =
       (∑ i, ∑ j ∈ Ioi i, Real.log ((A i j)! : ℝ)) + ∑ i, Real.log ((A i i)‼ : ℝ) := by
@@ -257,7 +250,7 @@ private theorem sparseEntropy_eq (degCorr : Bool) {A : Fin N → Fin N → ℕ} 
         all_goals simp [h0]
     · refine sum_congr rfl fun i _ => ?_
       split_ifs with h
-      · rw [log_doubleFactorial (hA.2 i)]
+      · rw [Real.log_doubleFactorial_of_even (hA.2 i), add_comm]
       · obtain h0 | h0 : A i i = 0 ∨ A i i = 1 := by omega
         all_goals simp [h0]
   have hE := isAdj_blockEdges_of_isAdj hA b

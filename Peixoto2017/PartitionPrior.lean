@@ -8,6 +8,7 @@ import Mathlib.Data.Sym.Card
 import NetworkScience.Partition.Basic
 import NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
 import NetworkScience.ForMathlib.Probability.PoissonSplitting
+import Peixoto2017.Basic.Data.Nat
 
 /-! # Peixoto 2017, Sec. III B: the prior of the node partition
 
@@ -470,10 +471,6 @@ private theorem sum_blockEdges_succAbove (A : Fin N → Fin N → ℕ) (b : Fin 
   rw [Fin.sum_univ_succAbove _ r, blockEdges_succAbove_right, zero_add]
   simp only [blockEdges_succAbove]
 
-private theorem multichoose_pos_of_one_le {n k : ℕ} (hn : 1 ≤ n) : 0 < Nat.multichoose n k := by
-  rw [Nat.multichoose_eq]
-  exact Nat.choose_pos (by omega)
-
 /-- The uniform edge prior (40) does not decrease when an empty group is removed: the number
 `((B(B + 1)/2 E))` of the edge count matrices grows with the number of groups. -/
 private theorem edgePriorUniform_succAbove_le (E : ℕ) (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B)
@@ -489,7 +486,7 @@ private theorem edgePriorUniform_succAbove_le (E : ℕ) (A : Fin N → Fin N →
       nlinarith
     have hmono : B * (B + 1) / 2 ≤ (B + 1) * (B + 1 + 1) / 2 :=
       Nat.div_le_div_right (by nlinarith)
-    refine inv_anti₀ (by exact_mod_cast multichoose_pos_of_one_le hm) ?_
+    refine inv_anti₀ (by exact_mod_cast Nat.multichoose_pos hm _) ?_
     rw [Nat.multichoose_eq, Nat.multichoose_eq]
     exact_mod_cast Nat.choose_le_choose E (by omega)
   · have h' : ¬ (IsAdj (blockEdges A (r.succAbove ∘ b)) ∧
@@ -547,11 +544,11 @@ theorem sec3b_footnote (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N �
     have hlt : Nat.multichoose B N < Nat.multichoose (B + 1) N := by
       obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 := ⟨N - 1, by omega⟩
       rw [Nat.multichoose_succ_succ]
-      have := multichoose_pos_of_one_le (n := B + 1) (k := m) (by omega)
+      have := Nat.multichoose_pos (n := B + 1) (by omega) m
       omega
     have hN : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
     refine div_lt_div_of_pos_right (div_lt_div_of_pos_left (by positivity) ?_ ?_) hN
-    · exact_mod_cast multichoose_pos_of_one_le hB
+    · exact_mod_cast Nat.multichoose_pos hB _
     · exact_mod_cast hlt
   calc _ < likelihood (degree A) (blockEdges A b) b A *
           degreePrior kind (blockEdges A b) b (degree A) *
