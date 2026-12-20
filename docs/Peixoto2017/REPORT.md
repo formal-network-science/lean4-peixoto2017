@@ -1,0 +1,1434 @@
+# Audit of the paper and the formalization
+
+Paper: T. P. Peixoto, *Nonparametric Bayesian inference of the microcanonical stochastic block
+model*, Phys. Rev. E 95, 012317 (2017), arXiv:1610.02703v4. The audit was made against the arXiv
+LaTeX source of that version; every finding below is also in the published article, against
+which the formulas involved were checked. Section, result and equation numbers are the paper's,
+(1)-(96), (A1)-(A16) and (B1)-(B7). The paper has no theorem environments: its claims are
+equations and sentences of running text, named by the labels of
+[`paper_routes.tsv`](paper_routes.tsv) (the TeX labels where the source has them). "l." refers to
+the lines of the TeX source of v4.
+
+Status of the formalization:
+
+- Every mathematical claim of the paper is stated and proved: the microcanonical model and its
+  pairing counts (Sec. II), the priors and their normalizations, the hierarchical model and its
+  relation to the flat one (Sec. III), the canonical marginal likelihoods and their relation to the
+  microcanonical model (Sec. IV), the resolution limits (Sec. V), the factorization of the
+  posterior, the Metropolis-Hastings chain and its proposals (Sec. VI), the decomposition of the
+  evidence (Sec. VII), and the degree distributions and directed variants of the appendices. Each
+  approximate claim ("≈", "approaches", "∼") is stated in a precise form, with explicit errors or
+  as a limit (Section 6). Section 9 lists what is not formalized: the empirical results and the
+  statements without mathematical content.
+- The results that the paper cites and uses are proved (Section 2): the asymptotics of restricted
+  partitions (Szekeres's formula by Canfield's proof, the theorems of Erdős and Lehner on few parts
+  and on the number of parts by their own proofs, the Hardy-Ramanujan formula by Flajolet and
+  Sedgewick's saddle-point method) in the
+  package IntegerPartitions, restated in [`Peixoto2017/External/`](../../Peixoto2017/External);
+  Peixoto (2012)'s count of the multigraphs with given block counts in the root library of the
+  collection, `NetworkScience`; the marginal likelihood that the paper takes from Newman and
+  Reinert (2016) in this library.
+- One result is assumed, by the maintainer's decision: the convergence theorem for regular finite
+  Markov chains (Fréchet 1938), the hypothesis `External.Frechet1938.Convergence` of
+  `sec6_ergodic`, the statement that the chain of Sec. VI samples the posterior eventually. That
+  statement is conditional on it; nothing else uses it.
+- There is no `sorry` outside the Challenge and no `axiom`. [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that
+  every declaration of the library, and of the libraries it requires, depends only on `propext`,
+  `Classical.choice` and `Quot.sound`, and writes the routes that
+  [`scripts/route_check.py`](../../scripts/route_check.py) compares with the paper's derivations (Section 8).
+- The Challenge, [`palomar/Peixoto2017/Challenge.lean`](../../palomar/Peixoto2017/Challenge.lean), restates in Mathlib's vocabulary the exact
+  results of Secs. II-IV and VI-VII: the likelihood (1)-(3), the collapse of the joint (7)-(10),
+  the normalizations of the priors and of the flat and hierarchical models, Eqs. (19), (29),
+  (30), (37), the levels of Sec. III D, the canonical marginals (51), (55), (56), detailed balance,
+  the proposal (80) and Eq. (84). Comparator accepts the Solution, with Lean's kernel and NanoDa.
+- The statements of the paper that are false as printed are formalized in corrected form
+  (Section 6, second list), most of them with a theorem that refutes the printed form; for E1, E2,
+  E6, E8, E9, E13, E15, E16 and E22, the corrected form and the refutation are the maintainer's
+  decision.
+- The proofs follow the paper's derivations, with the departures of Section 7: each replaces a
+  step of the paper that is wrong or unproved (E4, E15, E16, E18, E19, E20) or, in Eq. (39), the
+  paper's use of Eq. (36) at `n` proportional to `m`, outside the window where its source proves
+  it (E6), by `q(m, n) ≤ p(m)`.
+
+## 1. Summary
+
+| Kind | Findings |
+| --- | --- |
+| Errors | E1: "the probability of multiple edges will decrease with 1/N" is false read as a probability. E5: the boundary conditions of Eq. (30) give `q(2, 2) = 1`. E6: Eq. (36) is stated "as long as `n ≫ √m`", outside the window of the theorem it quotes, and fails at `n = c√m`. E7: Euler's recurrence (37) runs over `k > 0` only. E8: the indices of the levels of the hierarchy are inconsistent, and `L = 1` does not give the flat model. E9: at the fully random network `ln Λ` is `-B (ln 2 - 1/2) + O(1)`, not `-B ln 2`. E12: the cost `(B²/2) ln E` of the edge prior holds for `ln B = o(ln E)`, not "for `B² ≫ E`". E13: the canonical variants have `B_max ∝ √N`, not `√(N/ln N)`. E14: Eq. (71) has `2Eσ^l/B` for `Eσ^l/B` and omits the factors `1/B_{l-1}`. E15: the leading form of `ln P(e)` before Eq. (72) and the constant of Eq. (73) are wrong; the constant is `(σ - 1)(⟨k⟩ - 2)/(2σ)`. E16: the second equality of Eq. (75) is false. E19: replacing the sums of Eqs. (A9)-(A10) by integrals drops the nodes of degree `0`, which carry almost all the nodes; the solution for `λ` is wrong, the results for degrees `k ≥ 1` stand. E20: Eq. (A11) is solved as `e^{-λ} = 1 - exp(-N/μ)` for `1 - exp(-Nμ)`. E21: Eqs. (A14)-(A15) are off by a factor `4`. E22: the directed conditioned prior (B4)-(B5) is not normalized |
+| Gaps | E4: the approach of the degree law under Eq. (26) to the geometric law is asserted, not shown. E18: the saddle point of Eq. (A1) is not shown to be the maximum, and the Lagrangian has no multiplier for the normalization |
+| Missing hypotheses | E2: the per-edge rate of multiple edges needs bounded degrees (or `∑ k_i(k_i - 1) = O(E)`), not only `E ∝ N`. E3: with more than one group it needs assumptions on the groups. E10: the rescaling of Sec. V needs `q` to divide `B`. E11: Eqs. (69)-(70) need `⟨k⟩ > 2`. E17: the proposal (80) needs `k_i > 0` |
+| Redundant hypotheses | Section 5: `B ≫ 1` and `N ≫ B` in Sec. V, `B ≪ N` and large groups in Eq. (18), `n_r ≫ 1` in Eq. (39), `B ≫ 1` in the threshold of Sec. IV, `N ≫ B²` in Eq. (60) |
+| Use of cited results | E1: the configuration model of Bollobás (1980) does not have the vanishing probability of multiple edges that the paper attributes to it. E6: Erdős and Lehner's limit law is stated outside its window. E23: Erdős and Lehner's `n!` is misprinted `m!`. Every other citation is used correctly (Section 2) |
+| Typos | E23 |
+
+## 2. Results from prior work and how the paper uses them
+
+### Proved in `External/`
+
+The results of Szekeres, of Erdős and Lehner and of Hardy and Ramanujan are restated in
+[`Peixoto2017/External/`](../../Peixoto2017/External) in their sources' terms and proved from the package IntegerPartitions,
+each by the argument named in the last column; the package records where its proofs depart from
+their sources. The last rows are the results from prior work that the libraries this repository
+requires prove, or that this library proves where the paper uses them.
+
+| Result | Where the paper uses it | Source | Theorem | Argument |
+| --- | --- | --- | --- | --- |
+| Szekeres's formula for `q(m, n)`, uniformly for `n ≥ m^{1/6}`, and the uniqueness of `v(u)` | Eqs. (31)-(34), to compute `q(m, n)` for large arguments; no derivation rests on it | Szekeres (1951, 1953); Canfield (1996), Theorem | `External.Szekeres1951.szekeres`, `External.Szekeres1951.existsUnique_v` | Canfield's proof (`Nat.partitionNumberAtMost_szekeres`, `Nat.existsUnique_szekeresV`) |
+| Partitions into few parts, `q(m, n) ~ C(m - 1, n - 1)/n!` for `n = o(m^{1/3})` | Eq. (35), to compute `q(m, n)` | Erdős and Lehner (1941), (1.5) and Theorem 4.1 | `External.ErdosLehner1941.fewParts` | the source's proof, Lemmas 4.2 to 4.5, with Canfield's count of compositions with a repeated part (`Nat.erdosLehner_fewParts`) |
+| The limit law of the number of parts | Eq. (36), used in Eq. (39) | Erdős and Lehner (1941), Theorem 1.1 | `External.ErdosLehner1941.limitLaw` | the source's proof: a sieve over the parts larger than `n`, Bonferroni's inequalities, the Hardy-Ramanujan formula (`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`) |
+| The Hardy-Ramanujan formula `p(m) ~ e^{π√(2m/3)}/(4√3 m)` | Eq. (38), used in Eq. (39) | Hardy and Ramanujan (1918), (1.41) | `External.HardyRamanujan1918.partitionNumber_isEquivalent` | Flajolet and Sedgewick's saddle-point method (2009, Section VIII.6), not Hardy and Ramanujan's (`Nat.isEquivalent_partitionNumber`) |
+| The numbers of multigraphs and of directed multigraphs with given block counts | Eq. (42) ("basic enumeration"), and Eq. (40) as its case of one group; Eq. (B2) | Peixoto (2012), Eqs. (22)-(23) and (27) | `NetworkScience.Multigraph.card_blockEdges_eq`, `NetworkScience.Multigraph.Directed.card_blockEdges_eq` (lean4-netsci), through `equation42_card` | Peixoto (2012)'s enumeration, formalized in `NetworkScience.Count` |
+| The marginal likelihood of option 1 | Eq. (51), "as computed in" the source | Newman and Reinert (2016) | `equation51`, in this library | Eq. (46), Gamma integrals in the `λ_rs` and Dirichlet integrals on the simplices of the groups; the paper performs "the same integral" for Eq. (55), `equation55` |
+
+The paper uses each of these through its statement: Eq. (39) uses Eqs. (36) and (38) only to bound
+`ln q(e_r, n_r)` by `O(√n_r)`, which the formalization obtains from `q(m, n) ≤ p(m)` and Eq. (38)
+(`equation39_log_q_bigO`), without Eq. (36) (Section 7). The forms with explicit constants obtain
+it from the elementary bound `p(m) ≤ e^{π√(2m/3)}` (`Nat.partitionNumberAtMost_le_exp`, in
+`equation39_log_q`).
+
+The model of Sec. II is the configuration model (the paper cites Bollobás 1980 and Fosdick et al.
+2016) with the pairings constrained by the block counts, and Eq. (46) is the canonical DC-SBM of
+Karrer and Newman (2011). The paper restates both, and the formalization defines them as printed
+(`likelihood`, the law of the multigraph of a uniformly random pairing; `canonicalLikelihood`); no
+theorem of these sources is used. The limit of the probability that a configuration is simple,
+which bears on E1, is cited in the docstring of `sec2_multiedge_cubic` and not used by any proof.
+
+### Assumed (a conditional formalization only)
+
+| Result | Where the paper uses it | Source | Hypothesis in the formalization | Why it is still assumed |
+| --- | --- | --- | --- | --- |
+| A finite Markov chain with a primitive (regular) transition matrix `P` has `(P^n)_{ij} → π_j` for its stationary law `π` | Sec. VI, l.1295-1299: positive proposals and the Metropolis-Hastings acceptance "are sufficient to guarantee that hierarchical partitions are eventually sampled from the correct posterior distribution" (the paper cites only Metropolis et al. 1953 and Hastings 1970) | Fréchet (1938) | `External.Frechet1938.Convergence`, the hypothesis `hconv` of `sec6_ergodic` | the maintainer's decision, until a library that proves it can be required |
+
+The hypothesis states the convergence for every row-stochastic primitive matrix on a finite
+nonempty set of states and every stationary law of it. This is the classical theorem (a primitive
+stochastic matrix has a unique stationary law, and its powers converge to the matrix whose rows
+are that law), so the hypothesis assumes nothing beyond its source and is satisfiable; its only
+user is `sec6_ergodic`, and it is not in the Challenge. The source itself could not be read; the
+statement was compared with the standard form of the theorem (Levin, Peres and Wilmer, *Markov
+Chains and Mixing Times*, 2nd ed., 2017, Theorem 4.9). Every other step of the claim is
+proved: the matrix is row-stochastic, irreducible (`sec6_constraint`), with a positive diagonal,
+hence primitive (`sec6_ergodic_primitive`), and the posterior is a stationary law by detailed
+balance (`sec6_ergodic_stationary`).
+
+### Standard facts used without citation
+
+| Fact | Where | In the formalization |
+| --- | --- | --- |
+| The pairings of half-edges with given numbers of pairs between classes number `∏_x d_x! / (∏_{x<y} M_xy! ∏_x M_xx!!)` | Eqs. (1)-(3) | `Equiv.Perm.card_isPairing_classPairCount_mul` (lean4-netsci) |
+| The words with given letter counts number the multinomial coefficient | Eqs. (16), (24), (28) | `ProbabilityTheory.card_countVec_eq` (lean4-netsci), `Nat.multinomial_spec` |
+| Stars and bars: `((n m))` multisets | Eqs. (17), (22), (26), (40) | `Sym.card_sym_eq_multichoose`, `Finset.card_piAntidiag_nat_eq_multichoose` (`Basic/`) |
+| The uniform law has the largest entropy on a finite set | Eq. (16), "a maximum entropy distribution" | `entropy_le_partitionGivenSizes`, from `Real.concaveOn_negMulLog` |
+| The recurrence `q(m, n) = q(m, n - 1) + q(m - n, n)` | Eq. (30) | `Nat.partitionNumberAtMost_eq_add` (IntegerPartitions, by Canfield's Comment 1) |
+| Euler's pentagonal recurrence for `p(m)` | Eq. (37) | `Nat.partitionNumber_eq_sum_pentagonal` (IntegerPartitions, from Mathlib's pentagonal number theorem) |
+| The dilogarithm: its series and Landen's identity | Eq. (34) | `Real.hasSum_dilog`, `Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg` (IntegerPartitions) |
+| The Dirichlet integral | Eqs. (19), (50), (51), (54), (55) | `MeasureTheory.integral_lowerSimplex_pow` (lean4-netsci) |
+| The Gamma integral | Eqs. (51), (55), (A11)-(A14) | `integral_rpow_mul_exp_neg_mul_Ioi` (Mathlib), `Real.integral_pow_mul_exp_neg_mul_exp_density` (`Basic/`) |
+| Stirling's formula, with bounds | Eqs. (18), (39), (68), (72), Sec. IV | `Stirling.le_log_factorial_stirling`, `Stirling.log_stirlingSeq_sdiff_le`; `Stirling.log_factorial_le` and, at real arguments, `Real.log_Gamma_bounds` (`Basic/`) |
+| The polylogarithm as the integral `Γ(s)⁻¹ ∫_0^∞ t^{s-1}/(e^t/z - 1) dt`, and `ζ(2) = π²/6` | Eqs. (A11)-(A14) | `polylog_eq_integral`, `polylog_one`; `hasSum_zeta_two` |
+| Detailed balance of the Metropolis-Hastings step (cited to Metropolis et al. 1953 and Hastings 1970) | Eq. (77) | `sec6_detailedBalance`, by the standard argument |
+| An irreducible nonnegative matrix with a positive diagonal is primitive | Sec. VI | `Matrix.IsIrreducible.isPrimitive_of_diag_pos` (`Basic/`) |
+
+### Does the paper use each cited result correctly?
+
+| Cited result | Where | Verdict |
+| --- | --- | --- |
+| Bollobás (1980), Fosdick et al. (2016): the configuration model | Sec. II, l.196-232 | The model is used correctly. The sentence on multiple edges attributes to "the traditional configuration model" a vanishing probability of multiple edges, which the configuration model does not have (E1); the per-edge statement holds for bounded degrees (E2) |
+| Karrer and Newman (2011): the canonical DC-SBM | Eq. (46) | Correct, up to the misprint `A_ij/2` for `A_ii/2` (E23) |
+| Newman and Reinert (2016): the marginal likelihood | Eq. (51) | Correct, up to the misprint `e_rs/2 + 1` for `e_rr/2 + 1` (E23); the formalization computes the integral (`equation51`) |
+| Andrews (1984): restricted partitions | Eqs. (29)-(30) | Correct as a definition; the boundary conditions printed with the recurrence are wrong (E5) |
+| Szekeres (1951, 1953), Canfield (1996): Eqs. (31)-(34) | Sec. III C | Correct, with the source's range `n ≥ m^{1/6}`; used for computation only |
+| Erdős and Lehner (1941), Theorem 4.1 | Eq. (35) | Applied correctly, misprinted (`m!` for `n!`, E23) |
+| Erdős and Lehner (1941), Theorem 1.1 | Eq. (36), used in Eq. (39) | Stated wrongly: the paper gives the range "`n ≫ √m`", while the theorem holds at `n = (√(6m)/(2π)) ln m + x√m`, and the approximation fails at `n = c√m` (E6). The use in Eq. (39), with `n` proportional to `m`, is outside that window too; what Eq. (39) needs is `q(m, n) ≤ p(m)`, the inequality that Eq. (36) refines, and its conclusion is correct (Section 7) |
+| Hardy and Ramanujan (1917, 1918) | Eq. (38), used in Eq. (39) | Correct |
+| Peixoto (2012): the uniform multigraph SBM | Eq. (42) | Correct |
+| Metropolis et al. (1953), Hastings (1970) | Eqs. (77)-(78), Sec. VI | Detailed balance applied correctly. The convergence needs aperiodicity beyond the "ergodicity" the paper names; the paper's proposals give it, since they include the current group (Section 6) |
+| Peixoto (2014, efficient MCMC): the proposal | Eq. (80) | Correct for nodes with neighbours; undefined for `k_i = 0` (E17) |
+
+The other citations give context and are not used in proofs: the surveys and the work on
+modularity (Fortunato 2010, 2016; Guimerà et al. 2004; Fortunato and Barthélemy 2007; Good et al.
+2010; Hric et al. 2014; Newman 2006), the SBM and its Bayesian treatments (Holland et al. 1983;
+Guimerà and Sales-Pardo 2009; Yan et al. 2010; Côme and Latouche 2015; Latouche et al. 2009;
+Hofman and Wiggins 2008; Yan 2016; Yan et al. 2014; Peixoto 2015; Gopalan and Blei 2013), MDL
+(Rissanen 1978; Grünwald 2007; Rosvall and Bergstrom 2007), the earlier resolution limits
+(Peixoto 2013, 2014), ensemble nonequivalence (Bianconi 2009; Squartini et al. 2015; Garlaschelli
+et al. 2016), detectability (Decelle et al. 2011, both papers; Condon and Karp 2001), the methods
+for the evidence (Jeffreys; Frenkel and Smit; Neal; Wang and Landau; Mézard and Montanari),
+Clauset et al. (2009) on degree distributions, graph-tool, and the sources of the data of
+Sec. VIII.
+
+## 3. Errors and gaps in the paper
+
+### E1. Sec. II, l.229-232: the probability of multiple edges
+
+```tex
+However --- as is true with the traditional
+configuration model --- the probability of multiple edges will decrease
+with $1/N$ for sparse networks with $E \propto N$ edges, and hence their
+occurrence can be neglected as $N$ becomes large.
+```
+
+Read as a probability, the claim is false already for the configuration model (one group). For
+`3`-regular degrees on `N` nodes, the probability that the multigraph of a uniformly random
+pairing has a self-loop or a pair of parallel edges is at least `1/2` for every `N`
+(`sec2_multiedge_cubic`), and tends to `1 - e^{-2} ≈ 0.865`, by the classical limit
+`e^{-(r² - 1)/4}` of the probability that a random configuration of an `r`-regular sequence is
+simple (Bender and Canfield 1978; Bollobás 1980, the paper's reference for the configuration
+model). A simulation of 4000 pairings at each size
+gives `0.87` at `N = 10², 10³, 10⁴`.
+
+What holds is the per-edge statement: in the configuration model with all degrees at most `d` and
+`E ≥ cN` edges, the expected number of self-loops and pairs of parallel edges is at most
+`d(d - 1)`, so at most `d(d - 1)/(cN)` per edge (`sec2_multiedge`, `sec2_multiedge_perEdge`). The
+paper's conclusion, that multiple edges can be neglected for large `N`, holds in this sense (the
+fraction of the edges involved vanishes), under the conditions of E2 and E3. By the maintainer's
+decision the printed reading is refuted by a theorem and the per-edge reading is the formal one.
+
+### E2. Sec. II, l.229-232: the per-edge rate needs a condition on the degrees
+
+The per-edge reading of E1 fails under the paper's condition alone, sparse networks with
+`E ∝ N`. A hub of degree `h` joined to `h` leaves has `N = h + 1` nodes and `E = h` edges, and its
+expected number of self-loops in the configuration model is `C(h, 2)/(2h - 1) ≥ (h - 1)/4`, so
+about `1/4` per edge (`0.237`, `0.249`, `0.250` at `h = 10, 100, 1000`; `sec2_multiedge_star`).
+With `S = ∑_i k_i(k_i - 1)`, the expected numbers of self-loops and of pairs of parallel edges per
+edge are of the orders `S/E²` and `S²/E³`; the condition that makes them `O(1/N)` is
+`S = O(E)`, for instance bounded degrees, which `sec2_multiedge_perEdge` assumes. It is the
+condition under which Janson (2009) shows that the probability of a simple configuration stays
+away from `0`. Missing hypothesis (Section 4).
+
+### E3. Sec. II, l.229-232: the per-edge rate with more than one group
+
+The sentence is about the model of Eq. (3), whose pairings respect the block counts `e_rs`; with
+more than one group the constraints can force parallel edges. Put the `N = 2m` nodes in `N` groups
+of one node and join the groups `2t` and `2t + 1` by `e_rs = 2`: every degree is `2`, `E = N`, and
+the likelihood gives probability one to the multigraph with a double edge between the nodes `2t`
+and `2t + 1`, half a pair of parallel edges per edge at every `N`
+(`sec2_multiedge_pairedSingletons`; with two groups of one node and `e_12 = E`, all `E` edges are
+parallel, `sec2_multiedge_twoSingletons`). The claim needs assumptions on the sizes of the groups
+against the edge counts between them, which the paper does not state; the formalization proves it
+for the configuration model, the paper's comparison. Missing hypothesis (Section 4).
+
+### E4. Sec. III C, l.603-607, and Appendix A, l.1938-1941: the geometric degree law
+
+```tex
+Indeed, if the number of nodes is
+sufficiently large, it can be shown that the expected degree
+distribution inside each group with the above prior will approach an
+exponential $p_k = p(1-p)^k$, with an average $\avg{k}=(1-p)/p$ (see
+Appendix~\ref{sec:deg_dist}).
+```
+
+```tex
+This canonical ensemble is not
+identical to the microcanonical one used in the main text, but will
+approach it asymptotically in the the thermodynamic limit, i.e. when the
+number of nodes and edges become sufficiently large.
+```
+
+Appendix A derives the geometric law in the canonical ensemble, where the total degree fluctuates
+(Eqs. (A1)-(A5)), and asserts that the microcanonical prior of Eq. (26) approaches it; this step
+is the content of the claim and is not argued. It holds: under Eq. (26), the degree of a node of a
+group of `n ≥ 2` nodes and `e` half-edges is `d` with probability
+`C(e - d + n - 2, n - 2)/C(e + n - 1, n - 1)` (`sec3c_geometric_exact`), which tends to
+`p(1 - p)^d` with `p = 1/(1 + c)` as `n → ∞` and `e/n → c` (`sec3c_geometric`), the marginal of
+Eq. (A4) at `λ = ln(1 + N/E)` (`sec3c_geometric_canonical`); the moments are those the paper
+states (`sec3c_geometric_moments`, `sec3c_geometric_sd`). The law is geometric (discrete), as
+Appendix A calls it. The formal proof supplies the missing step (Section 7).
+
+### E5. Eq. (30): the boundary conditions
+
+```tex
+and the boundary conditions $q(m, 1) = 1$ for $m>0$, and $q(m, n) = 0$
+for $m\le 0$ or $n\le 0$.
+```
+
+The recurrence is right, but `q(m, n) = 0` at `m = 0` is wrong: with the printed rules,
+`q(2, 2) = q(2, 1) + q(0, 2) = 1 + 0 = 1`, while `2` has two partitions into at most two parts,
+`2` and `1 + 1` (`equation30_printed`). The printed rules give `1, 1, 2, 3, 5, 7, 11` for
+`q(m, m)`, `m = 1, …, 7`, where `p(m)` is `1, 2, 3, 5, 7, 11, 15`. Correct boundary values:
+`q(0, n) = 1` for every `n ≥ 0` (the empty partition), `q(m, 0) = 0` for `m > 0`, and
+`q(m - n, n) = 0` when `m < n` (`equation30`, for `1 ≤ n ≤ m`, and `equation30_boundary`, with
+`q(m, n) = q(m, m)` for `n ≥ m`). Every value that the printed recurrence reaches through
+`q(0, n)` is too small; the reference implementation, graph-tool, sets `q(0, 0) = 1` and computes
+the right values. Yen and Larremore (2020) repeat the printed boundary conditions (Section 10).
+
+### E6. Eq. (36): the range of the approximation
+
+```tex
+\begin{equation}
+  q(m, n) \approx p(m) \exp\left(-\frac{\sqrt{6m}}{\pi}e^{-\pi n/\sqrt{6m}}\right),
+\end{equation}
+as long as $n \gg \sqrt{m}$
+```
+
+The paper quotes Erdős and Lehner's Theorem 1.1, which proves the limit
+`q(m, n)/p(m) → exp(-(√6/π) e^{-πx/√6})` at `n = (√(6m)/(2π)) ln m + x√m` (with
+`C = π√(2/3)`, their `C⁻¹√m log m + x√m`); in that window the two sides of Eq. (36) have the same
+limit (`equation36`). The range "`n ≫ √m`" is too wide, and no fixed multiple of `√m` suffices.
+At `n = c√m`, Szekeres's formula (31) and Eq. (38) give the logarithm of the ratio of `q(m, n)` to
+the right-hand side as `√m D(c) + O(1)`, with `D(c) = g(c) - π√(2/3) + (√6/π) e^{-πc/√6}`, and
+numerically `D(c) < 0`: `D(0.5) ≈ -0.431`, `D(1) ≈ -0.135`, `D(2) ≈ -0.0143`,
+`D(3) ≈ -0.0016`. The exact log-ratios at `n = ⌊√m⌋` are `-4.363`, `-8.505`, `-13.382` at
+`m = 10³, 4 ⋅ 10³, 10⁴`, about `-0.134√m`, and the ratio tends to `0` (`equation36_printed`).
+Read as `n/√m → ∞`, the range is still too wide: numerically `|D(u)|` decays like
+`u² e^{-2πu/√6}` (the ratio is `0.31`, `0.24`, `0.22` at `u = 4, 8, 12`), so the ratio also tends
+to `0` when `n/√m` grows more slowly than `(√6/(4π)) ln m`. The approximation needs `n` above
+about `(√(6m)/(4π)) ln m`, of the order of the window of the theorem. The result that the paper draws
+from Eq. (36) stands: in Eq. (39) `n` is proportional to `m`, and `q(m, n) ≤ p(m)` with Eq. (38)
+suffices (`equation39_log_q_bigO`).
+By the maintainer's decision the printed range is refuted by a theorem.
+
+### E7. Eq. (37): Euler's recurrence
+
+```tex
+\begin{equation}
+  p(m)=\sum_{k > 0} (-1)^{k-1}p\left(m- k(3k -1)/2\right)
+\end{equation}
+```
+
+With `k > 0` only, the right-hand side at `m = 2` is `p(1) = 1`, while `p(2) = 2`
+(`equation37_printed`); the printed sums are `1, 1, 2, 3, 4, 6, 9` at `m = 1, …, 7`. The recurrence
+runs over all nonzero integers `k`, the generalized pentagonal numbers `k(3k - 1)/2` (`equation37`,
+from the pentagonal number theorem). No result of the paper rests on Eq. (37).
+
+### E8. Secs. III D-E and VI: the indices of the levels of the hierarchy
+
+```tex
+\begin{equation}\label{eq:upper}
+  P(\{\bm{e}_l\}|\{\bm{b}_l\}) = \prod_{l=1}^LP(\bm{e}_l|\bm{e}_{l+1},\bm{b}_l),
+\end{equation}
+where $\bm{b}_l$ is the partition of the groups in level $l$, $\bm{e}_l$
+is the (weighted) adjacency matrix at level $l$, and we enforce always
+that $B_L=1$.
+```
+
+```tex
+Note that if we make $L=1$, we recover the uniform prior of
+Eq.~\ref{eq:uniform_edge_prior}, making it a special case.
+```
+
+```tex
+where for each level we use again Eq.~\ref{eq:partition_prior}, but
+replacing $B\to B_l$ and $N\to B_{l-1}$, with the boundary condition
+$B_0=N$.
+```
+
+In Eqs. (41)-(42), `b_l` partitions the groups of level `l` (of sizes `n^l`) and generates `e_l`
+from `e_{l+1}`; in Eq. (43), `b_l` partitions the `B_{l-1}` groups of level `l - 1` into `B_l`
+groups. Eq. (45) pairs the multigraph factor of the first reading with the partition prior of the
+second; Eq. (44) and Eq. (75) (`P(e_{l-1}, b_l | e_l)`, `e_0 = A`) follow the second, Eq. (76)
+(`P(e_l | e_{l+1}, b_l)`) the first, and l.880 calls the bottom partition `b_0` where Eq. (44)
+calls it `b_1`. With `B_L = 1` and the reading of Eq. (43), `L = 1` puts every node in one group;
+the hierarchy that gives the prior (40) has one level above the bottom partition, and its joint is
+the flat joint times `1/B`, the prior (23) of the top partition into one group (`sec3d_oneLevel`).
+So "the non-hierarchical version of each model can be recovered by simply enforcing a hierarchy
+with just one level" (l.882-885) holds for the edge prior but not for the joint: for two nodes
+joined by one edge, each in its own group, the hierarchical joint is half the flat joint
+(`sec3d_oneLevel_ne`). The factor depends on `B`, so it matters when models with different
+numbers of groups are compared. The formalization takes the reading of Eq. (43), which is
+graph-tool's, and proves the claims in it. Peixoto's later chapter (2017; 2019) numbers the levels
+`0, …, L` with `B_L = 1` and `P(b_L) = 1`, with which `L = 1` gives the flat model exactly
+(Section 10). By the maintainer's decision this is recorded as an error, with the counterexample.
+
+### E9. Sec. IV, l.1043-1046: `ln Λ` at the fully random network
+
+```tex
+From this, and if we further assume groups of equal sizes $n_r=N/B$ as
+well as $B\gg 1$, we see that as the network approaches a fully random
+structure with $e_{rs} = pn_rn_s$, we have $\ln\Lambda \to -B\ln 2$ and
+hence a situation that favors option 1.
+```
+
+At `n_r = N/B` and `e_rs = p n_r n_s`, each of the `B(B + 1)/2` terms of Eq. (60) is
+`-ln((1 + δ_rs)B/(B + 1))`, and the right-hand side of Eq. (60) is
+`-B ln 2 + (B(B + 1)/2) ln(1 + 1/B) = -B(ln 2 - 1/2) + O(1)` (`sec4_random`,
+`sec4_random_limit`; `sec4_random_printed_false` refutes the printed limit). The terms
+`ln(1 + 1/B) ≈ 1/B`, small one by one, add up to about `B/2`. Values: `-1.689` at `B = 10`,
+`-19.07` at `B = 100`, `-192.9` at `B = 1000`, against `-B ln 2 = -6.93`, `-69.3`, `-693.1`. The
+paper's own Eq. (62) at `c = 1/B`, which l.1062 identifies with the fully random network, gives the
+same `-1.689` at `B = 10`; the exact log-ratio of Eqs. (55) and (51) (`equation60_exact`) at
+`N = 10⁶`, `⟨k⟩ = 10` is `-1.689` at `B = 10` and `-19.04` at `B = 100`. The conclusion stands:
+`ln 2 > 1/2`, so `ln Λ < 0` and option 1 is favoured at the fully random network. By the
+maintainer's decision the corrected limit is formalized with the refutation.
+
+### E10. Sec. V, Eq. (67): the rescaled partition
+
+```tex
+where $\bm{b}(q) = \{\ceil{b_i q / B}\}$ is the re-scaled partition
+according to parameter $q\in [1,B]$. Because of point 2 above, and as
+long as $B^*\le B$, this amounts to maximizing the joint likelihood
+given by Eqs.~\ref{eq:pp_l} to~\ref{eq:pp_k} with respect to the number
+of groups $B$ replaced by $q$.
+```
+
+The merged partition is the planted model with `q` groups only when `q` divides `B`: for `B = 3`
+and `q = 2`, `⌈b_i q/B⌉` sends the planted groups `1, 2, 3` to `1, 2, 2`, groups of unequal
+sizes, whose joint is not Eqs. (63)-(66) with `B → q`. With `q ∣ B` (and `B ∣ E`, so that the
+counts are integers) the rescaling is exact (`sec5_rescale`, `sec5_rescale_log`). The paper then
+treats `q` as a real variable, and the formalization maximizes the same expression, the planted
+log-joint at real `q` with `x! = Γ(x + 1)`; the asymptotic results of Sec. V are about its
+maximizers and are unaffected. Missing hypothesis (Section 4).
+
+### E11. Eqs. (69)-(70): the condition `⟨k⟩ > 2`
+
+```tex
+\begin{equation}
+  B_{\text{max}} = x(\avg{k})\sqrt{N},
+\end{equation}
+with $x(\avg{k})$ being the solution of
+\begin{equation}
+  \avg{k} - 2 = 2x^2f'(1+x^2/\avg{k})
+\end{equation}
+```
+
+The right-hand side `F` of Eq. (68) has `q F'(q) = (E - N) - q² ln(1 + 2E/q²)`, since
+`f'(y) = ln(y/(y - 1))` gives `2x² f'(1 + x²/⟨k⟩) = 2x² ln(1 + ⟨k⟩/x²)`. For `⟨k⟩ ≤ 2`
+(`E ≤ N`), `F' < 0` on `(0, ∞)`, `F` decreases, and Eq. (70) has no positive solution, its
+left-hand side being `≤ 0` and its right-hand side positive. For `⟨k⟩ > 2`, `F` has a unique
+maximizer `x√N` (`equation70`), and every maximizer of the exact log-joint satisfies
+`q*/√N → x(⟨k⟩)` (`equation69`): `x(3) = 0.4139`, `x(10) = 1.5719`, `x(20) = 2.5091`. The paper
+states the condition nowhere. Peixoto (2014) observes the same threshold `⟨k⟩ = 2` for its
+benchmark, and Zhang and Peixoto (2020) state `⟨k⟩ > 2` for their planted partition model
+(Section 10). Missing hypothesis (Section 4).
+
+### E12. Sec. V, l.1180-1183: the cost of the edge prior
+
+```tex
+A lack of prior
+information on the large-scale structure incurs a cost in the
+description length that scales roughly as $-\ln P(\bm{e}) \sim
+(B^2/2)\ln E$ (for $B^2\gg E$).
+```
+
+`-ln P(e) = ln((B(B+1)/2, E))`. For `B² ≫ E` it is `E ln(m/E) (1 + o(1))`, `m = B(B + 1)/2`
+(`sec5_costPe_manyGroups`), and its ratio to `(B²/2) ln E` tends to `0` (`sec5_costPe_printed`; at
+`B = 1000`, `E = 10⁴`: `4.92 ⋅ 10⁴` against `4.61 ⋅ 10⁶`). The law holds when `ln B = o(ln E)`
+(`sec5_costPe_largeB`), in particular for fixed `B` (`sec5_costPe`: at `B = 5` the ratio of
+`-ln P(e)` to `(m - 1) ln E` is `0.741`, `0.870`, `0.935`, `0.967` at `E = 10³, 10⁶, 10¹², 10²⁴`).
+`B² ≪ E` alone is not enough: at `B² = E/ln E` the ratio tends to `0`. At the maximizer of
+Eq. (69), `B ~ √E`, where `-ln P(e)` is of order `B²` without the factor `ln E`. Peixoto (2013)
+gives the same law in the limit `E ≫ B²` (Section 10). The sentence is an explanation; Eqs.
+(68)-(70) and the `√N` law do not rest on it.
+
+### E13. Sec. V, l.1185-1193: the variants of the model
+
+```tex
+In particular, using either Eq.~\ref{eq:canonical} or
+\ref{eq:canonical_alt} we obtain asymptotic expressions for the joint
+distribution that are very similar to Eq.~\ref{eq:asymp_l}, and yield
+only a slightly worse scaling for the maximum number of groups,
+$B_{\text{max}}\propto \sqrt{N/\ln N}$, with the $\sqrt{\ln N}$ difference due to
+the priors of Eqs.~\ref{eq:lambda_prior_1} and ~\ref{eq:lambda_prior_2},
+that allow the total number of edges to fluctuate.
+```
+
+The paper gives no derivation, and the claim is false: both variants have `B_max ∝ √N`. With the
+partition prior (64), every maximizer of the planted log-joint of Eq. (51) satisfies
+`q*/√N → x₁(⟨k⟩)`, the positive solution of
+`⟨k⟩ - 2 = 2x² ln(1 + ⟨k⟩/x²) + 2⟨k⟩²x²/((⟨k⟩ + x²)(⟨k⟩ + 2x²))` (`sec5_variants_canonical51`,
+`sec5_variants_equation51`; `x₁(10) = 1.2098`), and for Eq. (55) `q*/√N → x(⟨k⟩)`, the constant
+of the microcanonical model (`sec5_variants_canonical55`); `q*/√(N/ln N) → ∞` for both
+(`sec5_variants_printed51`, `sec5_variants_printed55`). The maximizers of the exact log-joints at
+`⟨k⟩ = 10` give `q*/√(N/ln N) = 4.82, 5.85, 6.75` for Eq. (55) and `3.70, 4.50, 5.19` for
+Eq. (51) at `N = 10⁴, 10⁶, 10⁸`. At `q ~ √N` each pair of groups costs `ln(1 + 2E/q²) = O(1)`,
+not `O(ln N)`; for Eq. (55), the factor `P(E | q)` that lets the number of edges fluctuate is
+`O(ln(E + q²))` in logarithm and nearly independent of `q` (`sec5_variants_expansion55`). The next
+sentence, that the uniform hyperprior of the degrees "also has no effect", is formalized for
+regular degree sequences, with the same constant `x(k̄)` (`sec5_variants_regular`). The paper's
+explanation of the limit, the noninformative edge prior, is unaffected. By the maintainer's
+decision the corrected laws are formalized with the refutations.
+
+### E14. Eq. (71): the hierarchical edge prior of the planted partition
+
+```tex
+\begin{multline}
+  P(\bm{e}) = \prod_{l=1}^{\log_\sigma B}\multiset{\sigma(\sigma+1)/2}{2E\sigma^l/B}^{-B/\sigma^l}\times\\
+  \frac{\sigma!^{B/\sigma^l}}{(B/\sigma^{l-1})!}{B/\sigma^{l-1} - 1\choose B/\sigma^l - 1}^{-1}.
+\end{multline}
+```
+
+At level `l` each of the `B/σ^l` groups contains `Eσ^l/B` edges, and the multiset coefficient of
+Eq. (42) counts `e_rr/2` edges inside a group: the second argument is `Eσ^l/B`, not `2Eσ^l/B`. The
+partition prior (23) of each level also has the factor `1/B_{l-1}` (`P(B) = 1/N` with
+`N → B_{l-1}`), which is omitted. The corrected Eq. (71) is `equation71`, and
+`log_nestedJoint_planted` identifies it with the joint of the library. Both changes move
+`ln P(e)` by lower-order terms (`O(B)` and `O(ln² B)`); the leading order is the subject of E15.
+
+### E15. Eqs. (72)-(73): the cost of the hierarchy and the constant of `B_max`
+
+```tex
+Assuming $B \gg \sigma$, and keeping only the leading terms, we have
+$\ln P(\bm{e}) \approx -[B\sigma(\sigma+1) \ln E]/[2(\sigma-1)]$, and
+hence
+\begin{equation}
+  \ln P(\bm{A},\bm{k},\bm{e},\bm{b}(q)) \approx (E - N)\ln q - \frac{\sigma(\sigma+1)}{2(\sigma-1)} q\ln E,
+\end{equation}
+from which we obtain the upper bound
+\begin{equation}
+  B_{\text{max}} = \frac{(\sigma-1)(\avg{k}-2)}{\sigma(\sigma+1)}\times \frac{N}{\ln N}.
+\end{equation}
+```
+
+Two steps fail. (a) `ln((m' x)) = (m' - 1) ln x + O(1)` as `x → ∞`, the multiset coefficient
+being a polynomial of degree `m' - 1` in `x`, with `m' = σ(σ + 1)/2`; where the multigraph factors
+lead, that is when `ln B = o(ln E)`, `ln P(e) ~ -((m' - 1)/(σ - 1)) B ln E = -((σ + 2)/2) B ln E`
+(`equation72`, `equation72_printed`), not `-(σ(σ + 1)/(2(σ - 1))) B ln E` (`2` against `3` at
+`σ = 2`, `2.5` against `3` at `σ = 3`). (b) The maximizer is at `q ~ N/ln N`, where
+`ln q/ln E → 1` and the partition priors of the upper levels, dropped as lower order, cost
+`(σ/(σ - 1)) q ln q`, the same order as the kept terms, while the multigraph factors cost only
+`O(q ln ln N)`, since `E/q ~ ln N` (`equation72_real`, `equation72_expansion`). Maximizing the
+corrected joint gives `q* ln N/N → (σ - 1)(⟨k⟩ - 2)/(2σ)` (`equation73`), not
+`(σ - 1)(⟨k⟩ - 2)/(σ(σ + 1))` (`equation73_printed`). At `⟨k⟩ = 10` the constants are `2`,
+`2.667`, `3` for `σ = 2, 3, 4`, against the printed `1.333`, `1.333`, `1.2`. The maximizers of the
+exact planted log-joint approach them slowly: at `σ = 2`, `⟨k⟩ = 10`, `q* ln N/N` is `2.029`,
+`2.019`, `2.014` at `N = 10⁶, 10⁸, 10¹⁰`; at `σ = 2`, `⟨k⟩ = 20`, `4.493, 4.480, 4.477` against
+`4.5`; at `σ = 3`, `⟨k⟩ = 10`, `2.519, 2.526, 2.536` against `2.667`, through terms in `ln ln N`. The
+`N/ln N` scaling stands; the constant is wrong. By the maintainer's decision the corrected
+constant is formalized with the refutation.
+
+### E16. Eq. (75): the posterior as a product of per-level posteriors
+
+```tex
+\begin{align}
+  P(\{\bm{b}_l\}|\bm{A}) &= \frac{\prod_lP(\bm{e}_{l-1},\bm{b}_l|\bm{e}_l)}{P(\bm{A})}\nonumber\\
+  &=\prod_lP(\bm{b}_l|\bm{e}_{l-1},\bm{e}_l)
+\end{align}
+```
+
+The first equality holds (`equation75`). The second does not: the per-level posteriors are
+normalized by `P(e_{l-1} | e_l)`, which depend on the partitions, and their product is not `P(A)`.
+For two nodes joined by one edge, the nested states whose upper levels have fewer groups are the
+bottom partition `00`, and `01` or `10` under `00`; the products of their per-level posteriors are
+`1`, `1/2`, `1/2`, which add up to `2`, while a posterior adds up to at most `1` over any set of
+states (`equation75_counterexample`). With levels that keep the number of groups, which Eq. (23)
+allows, the products are not even summable over the nested states (`equation75_not_summable`).
+What the algorithm of Sec. VI needs is true: the conditional distribution of one level given the
+others, over the partitions that keep the level above, is proportional to
+`P(e_{l-1} | e_l, b_l) P(b_l)` (`sec6_levelConditional`, `sec6_bottomConditional`; Section 7).
+The algorithm is right; the product formula is not. Peixoto's merge-split paper (2020) samples each
+level from its full conditional without Eq. (75) (Section 10). By the maintainer's decision this
+is recorded as an error, with the counterexamples.
+
+### E17. Eq. (80): nodes without neighbours
+
+```tex
+where $P(t|i,l) = \sum_jA_{ij}^{(l)}\delta({b_j^{(l)},t})/k_i^{(l)}$ is the
+fraction of neighbors of node $i$ in level $l$ that belong to group $t$,
+```
+
+For a node with `k_i = 0`, `P(t | i, l)` is `0/0`; read as `0`, the expression of Eq. (80) adds up
+to `0` over the groups and is not a proposal (`equation80_noNeighbours`, `equation80_zeroWeights`),
+and step 1 of the sampling procedure, "sampling a random neighbor", is impossible. Eq. (80) is a
+probability distribution, positive on every group, when the weights `P(t | i, l)` add up to `1`,
+that is when `k_i ≥ 1` (`equation80_sum`, `equation80_pos`, `sec6_steps`). A node without
+neighbours needs another proposal, such as Eq. (79), for the chain to reach every state. Missing
+hypothesis (Section 4).
+
+### E18. Eqs. (A1)-(A3): the saddle point
+
+```tex
+\begin{equation}
+  \mathcal{F} = -\sum_{\bm{k}}P(\bm{k})\ln P(\bm{k}) -\lambda\left(\sum_{\bm{k}}P(\bm{k})\sum_ik_i - E\right),
+\end{equation}
+where $\lambda$ is a Lagrange multiplier that enforces the
+constraint. Obtaining the saddle point $\{\partial \mathcal{F}/\partial
+P(\bm{k})=0, \partial \mathcal{F}/\partial\lambda=0\}$ yields the usual
+canonical ensemble
+```
+
+The Lagrangian has no multiplier for the normalization `∑_k P(k) = 1`, so its stationary point is
+`e^{-1-λ∑_i k_i}`, normalized only afterwards; and a stationary point is not shown to be the
+maximum of the entropy that the text says it is. The constraint of Eq. (A3) is also written
+`E = ∑_i k_i` where its mean is meant. The result holds: by the Gibbs inequality
+`-x ln x ≤ -x ln y + y - x`, summed at `x = P(k)`, `y = P_λ(k)` with the constraints, every law
+with mean `E` has entropy at most `λE + ln Z`, the entropy of the canonical law at
+`λ = ln(1 + N/E)` (`equationA1_maxEntropy`), with equality only at that law
+(`equationA1_maxEntropy_unique`). This is the concavity argument that makes the stationary point
+the maximum (Section 7).
+
+### E19. Eqs. (A9)-(A12): the nodes of degree `0`
+
+```tex
+For sufficiently large $E$ and $N$, the sums may be approximated by
+integrals, and using the polylogarithm function, $\operatorname{Li}_s(z)
+= \Gamma(s)^{-1} \int_0^\infty [t^{s-1}/(e^t/z-1)]\dd t$, we
+have
+```
+
+Replacing the sum of Eq. (A9) by the integral (A11) drops the term `k = 0`,
+`⟨n_0⟩ = 1/(e^λ - 1)`, which dominates as `λ → 0`. The exact constraints have one solution
+(`appA_constraints_existsUnique`); at `N = 10⁴`, `E = 10⁵` it is `λ = 1.175 ⋅ 10⁻⁴` (`λN = 1.175`)
+and `μ = 0.004052`, with `⟨n_0⟩ = 8509.5`: most nodes have degree `0`. The integral
+`Li_1(e^{-λ})/μ` is `2233` there, not `N = 10⁴`, and the `λ` that Eq. (A11) gives at this `μ`,
+`-ln(1 - e^{-Nμ})`, is `2.5 ⋅ 10⁻¹⁸`. In the thermodynamic limit `⟨n_0⟩/N → 1` and `λN → 1`
+(`appA_condensation`, `appA_lam_mul_tendsto`), the solution of Eq. (A11) is smaller than the `λ` of
+the constraints by a factor that tends to infinity (`appA_integral_route_false`), and the integral
+of Eq. (A11) is a vanishing fraction of `N` (`appA_integral_count_false`). The number of nodes with
+a nonzero degree, `N - ⟨n_0⟩ = 1490.5`, is of the order of the number of parts of a uniformly
+random partition of `E`, `(√(6E)/(2π)) ln E ≈ 1419` (Erdős and Lehner's Theorem 1.1). The results
+for degrees `k ≥ 1` stand: `μ√E → √ζ(2)` (`μ = 0.004052` against `√(ζ(2)/E) = 0.004056`;
+`appA_mu_sqrt_tendsto`), Eq. (A13) (`equationA13`), Eq. (A15) with the factor of E21
+(`equationA15`) and Eq. (A16) (`equationA16_occupation_small`, `equationA16_occupation_large`).
+The derivation of `λ → 0` is wrong; the conclusion `λ → 0` holds, for another reason (Section 7).
+
+### E20. Appendix A, l.1978-1981: the solution of Eq. (A11)
+
+```tex
+Eq.~\ref{eq:lambda} can be solved for $\lambda$ as
+$e^{-\lambda}=1-\exp(-N/\mu)$, but the same cannot be done for
+Eq.~\ref{eq:mu} in closed form. However, for $N \gg \mu$, we have
+$\lambda \to 0$,
+```
+
+`Li_1(z) = -ln(1 - z)`, so Eq. (A11) holds exactly when `e^{-λ} = 1 - e^{-Nμ}` (`appA_solve`), and
+the condition for `λ → 0` is `Nμ ≫ 1`, not `N ≫ μ`. At `μ = 2` and `N = 1`, the value
+`e^{-λ} = 1 - e^{-2} = 0.865` satisfies Eq. (A11), while `1 - e^{-N/μ} = 0.393`
+(`appA_solve_printed_false`). By E19 the solution of Eq. (A11) is not the `λ` of the constraints
+in any case.
+
+### E21. Eqs. (A14)-(A15): the second moment
+
+```tex
+\begin{equation}
+  N\avg{k^2} = \int_0^\infty \frac{k^2\,\dd k}{\exp(\lambda + \mu k) - 1} = \frac{\operatorname{Li}_3(e^{-\lambda})}{2\mu^3},
+\end{equation}
+which leads to
+\begin{equation}
+  \avg{k^2} = \frac{\zeta(3)}{2}\left(\frac{\avg{k}}{\zeta(2)}\right)^{3/2}\sqrt{N},
+\end{equation}
+```
+
+With the paper's own definition of `Li_s`, the integral is `Γ(3) Li_3(e^{-λ})/μ³ = 2 Li_3/μ³`:
+`Γ(3) = 2` multiplies (`equationA14`, `equationA14_printed_false`; at `λ = 0.3`, `μ = 0.7`,
+quadrature gives `4.8541`, `2 Li_3/μ³ = 4.8541`, the printed form `1.2135`). The second moment is
+`⟨k²⟩ ~ 2ζ(3)(⟨k⟩/ζ(2))^{3/2}√N` (`appA_secondMoment_isEquivalent`, `equationA15`), four times the
+printed value (`equationA15_printed_false`). The divergence `∝ √N` stands
+(`equationA15_tendsto_atTop`).
+
+### E22. Eqs. (B4)-(B5): the directed conditioned prior
+
+```tex
+Analogously for the conditioned degree prior we need to account for the
+joint (in, out)-degree distribution,
+\begin{equation}
+  P(\bm{k}|\bm{\eta}) = \prod_r \frac{\prod_{k^+,k^-}\eta_{k^+,k^-}^r!}{n_r!}
+\end{equation}
+and an uniform hyperprior
+\begin{equation}
+  P(\bm{\eta}|\bm{e},\bm{b}) = \prod_r q(e_r^+, n_r)^{-1}q(e_r^-, n_r)^{-1}.
+\end{equation}
+```
+
+The hyperprior (B5) counts the in- and out-degree counts separately, while (B4) conditions on the
+joint counts, so the product is not normalized. One group of `n = 2` nodes with `e⁺ = e⁻ = 1`:
+the four pairs of in- and out-degree sequences fall into two joint count tables, each table shared
+by two of them, so each has `P(k | η) = 1/2`, and `q(1, 2)⁻² = 1`: the total is `2`
+(`equationB5_printed_sum`). Two corrections are normalized: (B4) with the hyperprior the inverse
+number of joint count tables of each group (`equationB5_jointCorrected_hasSum`), or the separate in-
+and out-degree counts with the hyperprior (B5), which is graph-tool's form and the product of two
+undirected priors (`equationB5_hasSum`). By the maintainer's decision this is recorded as an
+error, with the counterexample.
+
+### E23. Typos
+
+- l.628-632, Eq. (29): `q(m, n)` is "the number of different degree counts with the sum of degrees
+  being exactly `m` and that have at most `n` non-zero counts". Read literally this counts too
+  much: at `m = 3`, `n = 1` it admits `η_3 = 1` and `η_1 = 3`, two, while `q(3, 1) = 1`. Meant: the
+  degree counts of `n` nodes, `∑_d η_d = n` (`equation29`).
+- Eq. (35): `C(m - 1, n - 1)/m!` for `C(m - 1, n - 1)/n!`, the number of orders of `n` distinct
+  parts; Erdős and Lehner's (1.5) has `k!`, and graph-tool divides by `n!`. As printed the ratio at
+  `n = 1` is `m!` (`equation35`, `equation35_printed`).
+- Eq. (46): the exponent `A_ij/2` in the self-loop factor for `A_ii/2` (`equation46`).
+- Eq. (51): the exponent `e_rs/2 + 1` in the diagonal factor for `e_rr/2 + 1` (`equation51`).
+- l.997-1000, Eqs. (57)-(58): "the probability of the degree counts as `B(B+1)/2` independent
+  exponential variables": they are the edge counts, geometric (discrete) with mean `λ̄`
+  (`equation57_mean`). The main text calls the geometric law of Sec. III C "exponential" too
+  (l.606, l.712).
+- Eq. (65): the exponent `-1` is missing, `P(e | b) = ((B(B+1)/2, E))⁻¹` (`equation65`).
+- Eq. (A5): "with an average `⟨k⟩ = (1-p)/p = E/N`": the mean of `(1 - p)p^k` is `p/(1 - p)`
+  (`equationA5_mean`; at `p = 1/3` it is `1/2`, not `2`, `equationA5_printed_false`); the value
+  `E/N` is right (`equationA5`). The formula `(1 - p)/p` is the mean of `p(1 - p)^k`, the
+  parametrization of l.606.
+
+## 4. Missing hypotheses
+
+Conditions without which a statement of the paper is false. The last column says where the
+formalization states them.
+
+| Where | Missing hypothesis | Counterexample without it | In the formalization |
+| --- | --- | --- | --- |
+| Sec. II, l.229-232 (E2) | bounded degrees, or `∑_i k_i(k_i - 1) = O(E)`, for multiple edges to be `O(1/N)` per edge | a hub with `h` leaves: about `1/4` self-loop per edge (`sec2_multiedge_star`) | `sec2_multiedge_perEdge` assumes degrees at most `d` |
+| Sec. II, l.229-232 (E3) | assumptions on the groups, for the model of Eq. (3) with `B > 1` | `N` groups of one node, paired by `e_rs = 2`: half a pair of parallel edges per edge (`sec2_multiedge_pairedSingletons`) | the per-edge statement is proved for the configuration model (`B = 1`) |
+| Eq. (67), Sec. V (E10) | `q` divides `B` (and `B` divides `E`), for the merged partition to be the planted model with `q` groups | `B = 3`, `q = 2`: merged groups of one and two planted groups | `sec5_rescale`, `sec5_rescale_log` assume `q ∣ B` |
+| Eqs. (69)-(70) (E11) | `⟨k⟩ > 2` | `⟨k⟩ ≤ 2`: the right-hand side of Eq. (68) decreases in `q`, and Eq. (70) has no positive solution | `equation70` assumes `E > N`; `equation69`, `sec5_sqrtN` and the variants assume `⟨k⟩ > 2` |
+| Eq. (80) (E17) | `k_i > 0` | a node without neighbours: `P(t \| i, l)` is `0/0`, and Eq. (80) adds up to `0` (`equation80_noNeighbours`) | `equation80_sum`, `equation80_pos`, `sec6_steps` take weights that add up to `1` |
+
+## 5. Redundant hypotheses
+
+Hypotheses that the paper states for an approximate claim and that its precise form does not need.
+The Lean statements leave them out.
+
+| Result | Hypothesis that is not needed | Lean |
+| --- | --- | --- |
+| Eq. (18) | `B ≪ N`, and groups large enough for Stirling's approximation | `equation18` holds for every `N` and `B`: `-N H(n) - (B - 1) ln(N + 1) ≤ ln P(b, n \| B) ≤ -N H(n)` |
+| Eq. (39) | `n_r ≫ 1` (and `e_r ∝ n_r` is needed only as `e_r ≤ c n_r`) | `equation39_bigO` holds for every group size, with one constant `K` for each `c`; `equation39` with `K = π√(2c/3) + 1` |
+| Sec. IV, l.1060-1061 | `B ≫ 1`, for `c > (2 ln 2)/B` to make `ln Λ > 0` | `sec4_threshold_printed` holds for every `B ≥ 1` |
+| Eq. (60) | `N ≫ B²` | `equation60` bounds the error for every multigraph and partition into nonempty groups; `N ≫ B²` is what makes the bound small |
+| Eq. (68) | `N ≫ 1`, `E ∝ N`, `B ≫ 1`, `N ≫ B` | `equation68` and `equation68_sharp` hold for `N ≥ 2`, `E ≥ 0` and `1 ≤ q ≤ N/2`, with an explicit error |
+| `B* = min(B, B_max)`, Sec. V | `B ≫ 1` | `sec5_sqrtN_small` covers `B/√N → 0`, bounded `B` included: the error of Eq. (68), `O(B ln N)`, is `o(N)` there |
+
+Among the other statements, `plantedFlatLogJoint_exists_isMaxOn` (Eq. (67)) assumes of `N` only
+that the range `[1, b]` of `q` lies in `[1, N/2]`, and `sec6_ergodic_stay` (Sec. VI) assumes no
+positivity of the target. The positivity
+hypotheses of the statements on description lengths (`equation11`, `equation12`,
+`posterior_isMax_iff`) and of `sec3b_marginal` replace the paper's infinite description length of
+a zero probability, since Lean's `Real.log 0` is `0`.
+
+## 6. How the formalization reads the paper
+
+Representation:
+
+- A multigraph on the nodes `Fin N` is its matrix of adjacency counts `A` with `IsAdj A`: symmetric,
+  with `A_ii` twice the number of self-loops at `i`, as in the paper. A partition is a map
+  `b : Fin N → Fin B` (labelled groups); the groups are nonempty when `b` is surjective, and the
+  prior (23) is zero otherwise. Bridges in `Peixoto2017/Bridges.lean` identify these with the
+  multigraphs, block counts and pairings of `NetworkScience`.
+- Probabilities are real numbers, and a distribution is a family with `HasSum … 1`. The likelihood
+  (3) is defined as the law of the multigraph of a uniformly random pairing of the half-edges
+  among the pairings with the given block counts, and Eqs. (1)-(3) are theorems about it. The
+  joints are taken at `k = k̂(A)` and `e = ê(A, b)`, the only values of positive probability
+  (Eqs. (7)-(10), `equation7`).
+- The levels of the hierarchy follow Eq. (43), graph-tool's reading (E8): the bottom partition `b`
+  is the paper's `b_1`, and a `Hierarchy B` holds `b_2, …, b_L`, each partitioning the groups of
+  the level below, with `B_L = 1`. The hierarchical model sums over hierarchies of every depth with
+  no prior on the depth (`equation44_hasSum`); the prior `P(L) = 1/L_max` changes the posterior by
+  a constant factor (`sec3d_depthPrior`).
+- Eq. (19)'s density with `δ(1 - ∑_r p_r)` is an integral over the coordinates of all groups but
+  the last; the canonical marginals (51), (55) integrate `θ` over the free coordinates of the
+  simplices of the groups (`canonicalMarginal`).
+
+Readings of the approximate claims:
+
+- Eq. (18): explicit bounds, `-N H(n) - (B - 1) ln(N + 1) ≤ ln P(b, n | B) ≤ -N H(n)`
+  (`equation18`), which is how the paper uses it, `-N H(n) + O(B ln N)`. The term `-B ln N` is not
+  the second-order term: for fixed `B` and sizes proportional to `N` it is `-((B - 1)/2) ln N`, by
+  Stirling's formula with its `√(2πn)` factors (stated in the docstring, not proved). "A deeper
+  hierarchy gains at most `O(ln N)` per group" is `sec3b_marginal`.
+- Sec. II, multiple edges: per edge, for the configuration model with bounded degrees (E1-E3).
+- Sec. III C: "approaches a Poisson" and "approaches" the geometric law are pointwise limits of the
+  law of the degree of one node as `n_r → ∞` with `e_r/n_r → c` (`sec3c_poisson`,
+  `sec3c_geometric`), with the moments of the limits.
+- Eq. (39): `O(√n_r)` as one constant `K` for each `c`, so that
+  `|ln P(k | e, b) + ∑_r n_r H(η_r)| ≤ K ∑_r √n_r` for every group size with `e_r ≤ c n_r`
+  (`equation39_bigO`); `equation39` gives the explicit `K = π√(2c/3) + 1`.
+- Sec. IV, l.908-915: replacing `ln m!` by `m ln m - m` in the factorials of the block counts and
+  degrees turns the logarithm of Eq. (3) into that of Eq. (46) exactly (`sec4_stirling`); the true
+  difference is the signed sum of the remainders of Stirling's formula (`sec4_stirling_remainder`),
+  of the order of the sum of the logarithms of the counts, negligible against the log-likelihoods
+  only when the counts are large.
+- Sec. IV, l.1006-1015: option 2 is the microcanonical model with the priors (26) and (40) times
+  the probability `P(E | B)` of the number of edges (`sec4_same`). This factor depends on `B`, so
+  the two models assign proportional probabilities to partitions with the same number of groups,
+  and "not distinguishable from data" holds among those.
+- Eq. (60): an explicit error bound (`equation60`) from the exact identity `equation60_exact`.
+  "`ln Λ = O(B²)`" is the bound `ln Λ ≤ B²` on the right-hand side of Eq. (62) for `c ≤ 1`, with the
+  exact order `cB²/2` (`sec4_orderB2`, `sec4_orderB2_limit`).
+- Sec. V: the planted log-joints are functions of real `N`, `E` and `q`, with `x! = Γ(x + 1)`, and
+  equal the logarithm of the library's joints at integer `q` dividing `N` and `E`, less `ln Ξ(A)`.
+  Eq. (68) is an expansion with an explicit error, uniformly for `1 ≤ q ≤ N/2` (two nodes per
+  group). `B_max = x(⟨k⟩)√N` and `B* = min(B, B_max)` are limits of every maximizer as `N → ∞`
+  with `E/N → ⟨k⟩/2`, in each regime of `B/√N` (`equation69`, `sec5_sqrtN`, `sec5_sqrtN_atTop`,
+  `sec5_sqrtN_small`). The range `q ≤ N/2` is wider than the paper's `q ≤ B ≪ N`; for `q` of order
+  `N` the proofs use the sharp error of Eq. (68), `equation68_sharp`. The uniform hyperprior of the
+  degrees is read for regular degree sequences (`sec5_variants_regular`), since its value at the
+  merged groups depends on degree counts that the planted model leaves free.
+- Sec. VI: the states are labelled hierarchies of a fixed depth `L` (with levels of one group below
+  the top allowed), and the chain is one Metropolis-Hastings kernel whose proposal ranges over all
+  levels, objects and target groups (`sec6_ergodic`). The paper's sweeps, level by level, compose
+  such kernels and are not covered. The paper's "ergodicity" is irreducibility; the convergence
+  needs aperiodicity too, which the proposal of the current group (`s = r`) gives
+  (`sec6_ergodic_stay`). "The proposals do not bias the partitions" is detailed balance for any
+  positive proposal (`sec6_detailedBalance`). The greedy limit `β → ∞` is the Metropolis-Hastings
+  chain of `π^β`, whose law concentrates on the maximizers (`sec6_beta_detailedBalance`,
+  `sec6_beta_concentration`).
+- Sec. VII: Eq. (84) is stated for countable families with a posterior of finite entropy
+  (`equation84_tsum`), since the nested states are infinitely many; `equation84` is its finite
+  case.
+- Appendix A: the thermodynamic limit is a limit along any filter with `N → ∞` and `E/N → c`, at
+  the exact solution of the constraints (A9)-(A10) (`BoseLimit`). Eq. (A13) is the ratio of the two
+  sides tending to `1`, uniformly in the degrees `1 ≤ k = o(E)`; Eq. (A16) the two limit forms of
+  the profile, and of the occupations along sequences of degrees.
+- Sec. III B, footnote: "the most likely partition will never contain empty groups" holds when
+  the number of groups is maximized together with the partition (`sec3b_footnote_surjective`); at
+  a fixed `B > N` every partition has an empty group.
+- Appendix B: the directed priors are products of two undirected ones, as the paper says; the
+  conditioned prior is read with separate in- and out-degree counts, and the joint-count version
+  with its corrected hyperprior (E22).
+- Beyond the paper: graph-tool's description lengths (`BlockState.entropy()`,
+  `NestedBlockState.entropy()`, version 2.98) are minus the logarithms of the flat and hierarchical
+  joints (`GraphTool.flatEntropy_eq_neg_log_flatJoint`, `GraphTool.nestedEntropy_eq_neg_log_nestedJoint`),
+  for hierarchies whose top level has one group.
+
+Corrected statements (Section 3):
+
+- Sec. II (E1-E3): the per-edge reading, for the configuration model with bounded degrees; the
+  printed reading refuted (`sec2_multiedge_cubic`, `sec2_multiedge_star`,
+  `sec2_multiedge_pairedSingletons`).
+- Eq. (29) (E23): the degree counts of `n` nodes (`equation29`).
+- Eq. (30) (E5): `q(0, n) = 1` (`equation30_boundary`).
+- Eq. (35) (E23): `n!` (`equation35`).
+- Eq. (36) (E6): at the window of Erdős and Lehner's theorem (`equation36`); the printed range
+  refuted (`equation36_printed`).
+- Eq. (37) (E7): the sum over all nonzero `k` (`equation37`).
+- Secs. III D-E (E8): the levels of Eq. (43); `L = 1` gives the flat joint times `1/B`
+  (`sec3d_oneLevel`, `sec3d_oneLevel_ne`).
+- Eqs. (46), (51), (57) (E23): `A_ii/2`, `e_rr/2 + 1`, edge counts with geometric laws.
+- Sec. IV (E9): `ln Λ = -B ln 2 + (B(B+1)/2) ln(1 + 1/B)` at the fully random network
+  (`sec4_random`).
+- Eq. (65) (E23): the exponent `-1` (`equation65`).
+- Eq. (67) (E10): `q ∣ B` (`sec5_rescale`).
+- Eqs. (69)-(70) (E11): `⟨k⟩ > 2` (`equation70`).
+- Sec. V, cost of `P(e)` (E12): the regime `ln B = o(ln E)` (`sec5_costPe_largeB`).
+- Sec. V, variants (E13): `B_max = x₁(⟨k⟩)√N` and `x(⟨k⟩)√N` (`sec5_variants_canonical51`,
+  `sec5_variants_canonical55`).
+- Eq. (71) (E14): the argument `Eσ^l/B` and the factors `1/B_{l-1}` (`equation71`).
+- Eqs. (72)-(73) (E15): the coefficient `(σ + 2)/2` and the constant `(σ - 1)(⟨k⟩ - 2)/(2σ)`
+  (`equation72`, `equation73`).
+- Eq. (75) (E16): the first equality only (`equation75`); the conditionals of the levels
+  (`sec6_levelConditional`, `sec6_bottomConditional`).
+- Eq. (80) (E17): for `k_i > 0` (`equation80_sum`).
+- Appendix A (E19-E21, E23): the mean `p/(1 - p)`, `e^{-λ} = 1 - e^{-Nμ}`, the factor `2ζ(3)`, and
+  the limits at the exact constraints with the condensate at degree `0` (`equationA5_mean`,
+  `appA_solve`, `equationA15`, `appA_condensation`).
+- Eqs. (B4)-(B5) (E22): separate in- and out-degree counts, or the joint counts with their own
+  hyperprior (`equationB5_hasSum`, `equationB5_jointCorrected_hasSum`).
+
+## 7. Departures from the paper's proofs
+
+Every other proof makes the paper's argument, or, where the paper states a result without
+derivation, the standard one. Where a proof follows the paper's argument and corrects a wrong step
+of it (E9, E14, E15 for Eq. (72), E21), the correction is the finding of Section 3. The
+docstrings of the proofs below state each departure ("Departure from the paper"), and
+[`route_differences.tsv`](route_differences.tsv) records the routes that differ.
+
+| Result | The paper's argument | The formalization's | Why it is necessary | E-item |
+| --- | --- | --- | --- | --- |
+| Sec. III C, the geometric law (`sec3c_geometric`) | Appendix A: the geometric law in the canonical ensemble (Eqs. (A1)-(A5)), then the asserted approach of the microcanonical prior to it | the exact law of the degree under Eq. (26) and its limit, by the ratio of consecutive terms; Eq. (A4) identifies the limit (`sec3c_geometric_canonical`) | the asserted step is the content of the claim and has no argument to follow | E4 |
+| Eq. (39) (`equation39_log_q_bigO`, `equation39_bigO`, `equation39_trueCounts_bigO`) | `ln q(e_r, n_r) = O(√n_r)` read off Eqs. (36) and (38) | `q(m, n) ≤ q(m, m) = p(m)` and Eq. (38), without Eq. (36); the constant is not explicit. The forms with explicit constants (`equation39_log_q`, `equation39`, `equation39_trueCounts`) use the elementary generating-function bound `p(m) ≤ e^{π√(2m/3)}` (`Nat.partitionNumberAtMost_le_exp`) in place of Eq. (38), an alternative to the paper's route that no proof of a result of the paper uses | the formal reading of Eq. (36) (`equation36`) is a limit in Erdős and Lehner's window `n ≈ (√(6m)/(2π)) ln m`, which excludes `n ∝ m`; `q(m, n) ≤ p(m)` is the inequality that Eq. (36) refines | E6 |
+| Eq. (73) (`equation73`) | the maximum of `(E - N) ln q - c q ln E`, with the leading form of `ln P(e)` before Eq. (72) | the maximum of the joint with the sharp form of Eq. (68) (`equation68_sharp`) and the expansion of `ln P(e)` at real `q`, whose leading term is the partition priors of the upper levels (`equation72_real`) | the paper's leading form fails at the maximizer `q ~ N/ln N`, and the coarse error of Eq. (68) is of the order of the terms that fix the maximizer | E15 |
+| Eq. (76) (`sec6_levelConditional`, `sec6_bottomConditional`) | the per-level posteriors read off the second equality of Eq. (75) | the conditional of one level computed from the factorization of the joint by levels, the numerator of the first equality of Eq. (75) | the second equality of Eq. (75) is false | E16 |
+| Eqs. (A1)-(A2), maximum entropy (`equationA1_maxEntropy`, `equationA1_maxEntropy_unique`) | the saddle point of the Lagrangian (A1) | the Gibbs inequality summed with the constraints | a stationary point is not shown to be the maximum | E18 |
+| Appendix A, `μ ≈ √(ζ(2)/E)` (`appA_mu_sqrt_tendsto`, and through it Eqs. (A13), (A15)) | `λ → 0` from the solution of Eq. (A11), then Eq. (A12) | `λ → 0` from the term `k = 0` of the exact count constraint (the condensate), with Eqs. (A11)-(A12) and explicit errors between the sums and the integrals | the solution of Eq. (A11) is not the `λ` of the constraints | E19, E20 |
+
+## 8. What each result depends on
+
+Generated from the output of [`scripts/Audit.lean`](../../scripts/Audit.lean), in the order of the paper. Every result listed
+depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`; the last column lists
+the results from prior work (Section 2) that its proof reaches. `External.Frechet1938.Convergence`
+is a hypothesis, not a theorem.
+
+| Result | Lean | Results from prior work used |
+| --- | --- | --- |
+| Eq. (1) | `equation1` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (1) | `omega_eq_xi` | none |
+| Eq. (1) | `card_isPairing` | none |
+| Eq. (2) | `equation2` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (3) | `logLikelihoodWith_logFactorial` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (3) | `equation3` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (3) | `equation3_hasSum` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (3) | `isAdj_pairingAdj` | none |
+| Eq. (3) | `degree_pairingAdj` | none |
+| Sec. II, multiple edges | `sec2_multiedge_selfLoops` | none |
+| Sec. II, multiple edges | `sec2_multiedge_parallelPairs` | none |
+| Sec. II, multiple edges | `sec2_multiedge` | none |
+| Sec. II, multiple edges | `sec2_multiedge_perEdge` | none |
+| Sec. II, multiple edges | `sec2_multiedge_cubic` | none |
+| Sec. II, multiple edges | `sec2_multiedge_star` | none |
+| Sec. II, multiple edges | `sec2_multiedge_twoSingletons` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Sec. II, multiple edges | `sec2_multiedge_pairedSingletons` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (4) | `equation4_hasSum` | `Equiv.Perm.card_isPairing_classPairCount_mul`, `NetworkScience.Multigraph.card_blockEdges_eq`, `ProbabilityTheory.card_countVec_eq` |
+| Eq. (6) | `sum_posterior` | none |
+| Eq. (7) | `equation7` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (11) | `equation11` | none |
+| Eq. (12) | `equation12` | none |
+| Sec. III A, posterior and description length | `posterior_isMax_iff` | none |
+| Eq. (15) | `equation15` | none |
+| Eq. (16) | `card_blockSize_eq` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (16) | `partitionGivenSizes_eq_inv_card` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (16) | `sum_partitionGivenSizes` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (16) | `entropy_le_partitionGivenSizes` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (17) | `equation17` | none |
+| Eq. (18) | `equation18` | none |
+| Eq. (18) | `equation18_methodOfTypes` | none |
+| Sec. III B, deeper hyperpriors | `sec3b_marginal` | none |
+| Eq. (19) | `equation19` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (20) | `equation20` | none |
+| Sec. III B, empty groups | `sec3b_empty` | none |
+| Sec. III B, footnote | `sec3b_footnote` | none |
+| Sec. III B, footnote | `sec3b_footnote_surjective` | none |
+| Eq. (22) | `equation22` | none |
+| Sec. III B, empty groups (canonical) | `sec3b_canon_empty` | none |
+| Eq. (23) | `equation23_sum` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (24) | `card_placements` | none |
+| Eq. (24) | `card_placements_degree` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (24) | `equation24` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (24) | `equation24_hasSum` | none |
+| Eq. (25) | `equation25` | `Equiv.Perm.card_isPairing_classPairCount_mul`, `ProbabilityTheory.card_countVec_eq` |
+| Sec. III C, Poisson degrees | `sec3c_poisson_exact` | none |
+| Sec. III C, Poisson degrees | `sec3c_poisson` | none |
+| Sec. III C, Poisson degrees | `sec3c_poisson_moments` | none |
+| Eq. (26) | `equation26` | none |
+| Eq. (26) | `equation26_hasSum` | none |
+| Sec. III C, geometric degrees | `sec3c_geometric_exact` | none |
+| Sec. III C, geometric degrees | `sec3c_geometric` | none |
+| Sec. III C, geometric degrees | `sec3c_geometric_moments` | none |
+| Sec. III C, geometric degrees | `sec3c_geometric_sd` | none |
+| Sec. III C, geometric degrees | `sec3c_geometric_canonical` | none |
+| Eq. (28) | `equation28` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (29) | `equation29` | none |
+| Eq. (29) | `degreePrior_hasSum` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (30) | `equation30` | `Nat.partitionNumberAtMost_eq_add` |
+| Eq. (30) | `equation30_boundary` | none |
+| Eq. (30) | `equation30_printed` | none |
+| Eq. (31) | `equation31` | `External.Szekeres1951.szekeres` |
+| Eq. (32) | `equation32` | none |
+| Eq. (33) | `equation33` | none |
+| Eq. (34) | `equation34` | none |
+| Eq. (35) | `equation35` | `External.ErdosLehner1941.fewParts` |
+| Eq. (35) | `equation35_printed` | none |
+| Eq. (36) | `equation36` | `External.ErdosLehner1941.limitLaw` |
+| Eq. (36) | `equation36_printed` | `External.HardyRamanujan1918.partitionNumber_isEquivalent` |
+| Eq. (37) | `equation37` | `Nat.partitionNumber_eq_sum_pentagonal` |
+| Eq. (37) | `equation37_printed` | none |
+| Eq. (38) | `equation38` | `External.HardyRamanujan1918.partitionNumber_isEquivalent` |
+| Eq. (39) | `equation39_log_q_bigO` | `External.HardyRamanujan1918.partitionNumber_isEquivalent` |
+| Eq. (39) | `equation39_bigO` | `External.HardyRamanujan1918.partitionNumber_isEquivalent` |
+| Eq. (39) | `equation39_trueCounts_bigO` | `External.HardyRamanujan1918.partitionNumber_isEquivalent` |
+| Eq. (40) | `equation40_card` | `NetworkScience.Multigraph.card_blockEdges_eq` |
+| Eq. (40) | `equation40_hasSum` | `NetworkScience.Multigraph.card_blockEdges_eq` |
+| Sec. III D, configurations not uniform | `sec3d_nonuniform` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Sec. III D, levels cancel | `sec3d_telescope` | none |
+| Eq. (42) | `equation42_card` | `NetworkScience.Multigraph.card_blockEdges_eq` |
+| Eq. (42) | `equation42_hasSum` | `NetworkScience.Multigraph.card_blockEdges_eq` |
+| Sec. III D, L = 1 | `sec3d_oneLevel` | none |
+| Sec. III D, L = 1 | `sec3d_oneGroup` | none |
+| Sec. III D, prior of the depth | `sec3d_depthPrior` | none |
+| Eq. (44) | `equation44_hasSum` | `Equiv.Perm.card_isPairing_classPairCount_mul`, `NetworkScience.Multigraph.card_blockEdges_eq`, `ProbabilityTheory.card_countVec_eq` |
+| Eq. (45) | `equation45` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Sec. III E, locality of a move | `sec3e_locality_edges` | none |
+| Sec. III E, locality of a move | `sec3e_locality_card` | none |
+| Sec. III E, locality of a move | `sec3e_locality_groups` | none |
+| Sec. III E, the flat model | `sec3d_oneLevel_ne` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (46) | `equation46` | none |
+| Sec. IV, Stirling approach | `sec4_stirling` | none |
+| Sec. IV, Stirling approach | `sec4_stirling_remainder` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Sec. IV, Stirling approach | `stirlingRemainder_bounds` | none |
+| Sec. IV, Stirling approach | `stirlingRemainder_isLittleO` | none |
+| Sec. IV, scale of the parameters | `sec4_scale` | none |
+| Eq. (49) | `equation49_density` | none |
+| Eq. (50) | `equation50_integral` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (51) | `equation51` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Sec. IV, option 1 not microcanonical | `sec4_P1noneq` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (53) | `equation53_density` | none |
+| Eq. (54) | `equation54_integral` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (55) | `equation55` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (56) | `equation56` | `Equiv.Perm.card_isPairing_classPairCount_mul`, `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (57) | `equation57_hasSum` | none |
+| Eq. (57) | `equation57_mean` | none |
+| Eq. (58) | `equation58` | none |
+| Sec. IV, option 2 is microcanonical | `sec4_same_total` | none |
+| Sec. IV, option 2 is microcanonical | `sec4_same_conditional` | none |
+| Sec. IV, option 2 is microcanonical | `sec4_same` | `Equiv.Perm.card_isPairing_classPairCount_mul`, `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (60) | `equation60_exact` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Eq. (60) | `equation60` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Sec. IV, fully random network | `sec4_random` | none |
+| Sec. IV, fully random network | `sec4_random_printed_false` | none |
+| Sec. IV, fully random network | `sec4_random_limit` | none |
+| Eq. (62) | `equation62` | none |
+| Sec. IV, threshold in c | `sec4_threshold` | none |
+| Sec. IV, threshold in c | `sec4_threshold_printed` | none |
+| Sec. IV, threshold in c | `sec4_threshold_limit` | none |
+| Sec. IV, c = 1/B | `sec4_randomc` | none |
+| Sec. IV, ln Λ = O(B²) | `sec4_orderB2` | none |
+| Sec. IV, ln Λ = O(B²) | `sec4_orderB2_lower` | none |
+| Sec. IV, ln Λ = O(B²) | `sec4_orderB2_limit` | none |
+| Eq. (63) | `equation63` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (64) | `equation64` | none |
+| Eq. (65) | `equation65` | none |
+| Eq. (66) | `equation66` | none |
+| Sec. V, merged partition suffices | `sec5_sufficient` | none |
+| Sec. V, rescaling | `sec5_rescale` | none |
+| Sec. V, rescaling | `log_flatJoint_planted` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Sec. V, rescaling | `sec5_rescale_log` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (67) | `plantedFlatLogJoint_exists_isMaxOn` | none |
+| Eq. (67) | `plantedNestedLogJoint_exists_isMaxOn` | none |
+| Eq. (67) | `plantedCanonical1LogJoint_exists_isMaxOn` | none |
+| Eq. (67) | `plantedCanonical2LogJoint_exists_isMaxOn` | none |
+| Eq. (68) | `equation68` | none |
+| Eq. (68) | `equation68_sharp` | none |
+| Eq. (69) | `equation69` | none |
+| Eq. (70) | `equation70` | none |
+| Sec. V, B* = min(B, B_max) | `sec5_sqrtN` | none |
+| Sec. V, B* = min(B, B_max) | `sec5_sqrtN_atTop` | none |
+| Sec. V, B* = min(B, B_max) | `sec5_sqrtN_small` | none |
+| Sec. V, cost of P(e) | `neg_log_edgePriorUniform` | none |
+| Sec. V, cost of P(e) | `sec5_costPe` | none |
+| Sec. V, cost of P(e) | `sec5_costPe_largeB` | none |
+| Sec. V, cost of P(e) | `sec5_costPe_manyGroups` | none |
+| Sec. V, cost of P(e) | `sec5_costPe_printed` | none |
+| Sec. V, model variants | `log_marginalOption1_planted` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Sec. V, model variants | `log_marginalOption2_planted` | `MeasureTheory.integral_lowerSimplex_pow` |
+| Sec. V, model variants | `sec5_variants_expansion51` | none |
+| Sec. V, model variants | `sec5_variants_expansion55` | none |
+| Sec. V, model variants | `sec5_variants_equation51` | none |
+| Sec. V, model variants | `sec5_variants_canonical51` | none |
+| Sec. V, model variants | `sec5_variants_canonical55` | none |
+| Sec. V, model variants | `sec5_variants_printed51` | none |
+| Sec. V, model variants | `sec5_variants_printed55` | none |
+| Sec. V, model variants | `sec5_variants_regular` | none |
+| Eq. (71) | `equation71` | none |
+| Eq. (71) | `log_nestedJoint_planted` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (72) | `equation72_expansion` | none |
+| Eq. (72) | `equation72` | none |
+| Eq. (72) | `equation72_real` | none |
+| Eq. (72) | `equation72_printed` | none |
+| Eq. (73) | `equation73` | none |
+| Eq. (73) | `equation73_printed` | none |
+| Eq. (75) | `equation75` | none |
+| Eq. (75) | `equation75_counterexample` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (75) | `equation75_not_summable` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (76) | `sec6_levelConditional` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Eq. (76) | `sec6_bottomConditional` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Sec. VI, constrained moves | `sec6_constraint` | none |
+| Sec. VI, detailed balance and convergence | `sec6_detailedBalance` | none |
+| Sec. VI, detailed balance and convergence | `mhMatrix_isReversible` | none |
+| Sec. VI, detailed balance and convergence | `sec6_ergodic_irreducible` | none |
+| Sec. VI, detailed balance and convergence | `sec6_ergodic_stay` | none |
+| Sec. VI, detailed balance and convergence | `sec6_ergodic_primitive` | none |
+| Sec. VI, detailed balance and convergence | `sec6_ergodic_stationary` | `Equiv.Perm.card_isPairing_classPairCount_mul` |
+| Sec. VI, detailed balance and convergence | `sec6_ergodic` | `Equiv.Perm.card_isPairing_classPairCount_mul`, `External.Frechet1938.Convergence` |
+| Eq. (79) | `equation79_sum` | none |
+| Eq. (79) | `equation79_pos` | none |
+| Eq. (80) | `equation80_sum` | none |
+| Eq. (80) | `equation80_pos` | none |
+| Eq. (80) | `equation80_zeroWeights` | none |
+| Eq. (80) | `equation80_noNeighbours` | none |
+| Sec. VI, sampling Eq. (80) | `sec6_steps` | none |
+| Sec. VI, inverse temperature | `sec6_beta_increase` | none |
+| Sec. VI, inverse temperature | `sec6_beta_decrease` | none |
+| Sec. VI, inverse temperature | `sec6_beta_detailedBalance` | none |
+| Sec. VI, inverse temperature | `sec6_beta_concentration` | none |
+| Eq. (81) | `equation81` | none |
+| Eq. (81) | `equation81_descriptionLength` | none |
+| Eq. (83) | `equation83` | none |
+| Eq. (84) | `equation84_hasSum` | none |
+| Eq. (84) | `equation84_tsum` | none |
+| Eq. (84) | `equation84` | none |
+| Sec. VII, one partition | `sec7_onePartition` | none |
+| Eq. (A1) | `equationA1_maxEntropy` | none |
+| Eq. (A1) | `equationA1_maxEntropy_unique` | none |
+| Eq. (A2) | `equationA2` | none |
+| Eq. (A3) | `equationA3` | none |
+| Eq. (A3) | `equationA3_lambda` | none |
+| Eq. (A4) | `equationA4` | none |
+| Eq. (A5) | `equationA5_mean` | none |
+| Eq. (A5) | `equationA5` | none |
+| Eq. (A5) | `equationA5_printed_false` | none |
+| Eq. (A6) | `equationA6` | none |
+| Eq. (A7) | `equationA7` | none |
+| Eq. (A8) | `equationA8_marginal` | none |
+| Eq. (A8) | `equationA8` | none |
+| Eq. (A9) | `appA_constraints_existsUnique` | none |
+| App. A, polylogarithm | `polylog_eq_integral` | none |
+| Eq. (A11) | `polylog_one` | none |
+| Eq. (A11) | `equationA11` | none |
+| Eq. (A11) | `appA_integral_count_false` | none |
+| Eq. (A12) | `equationA12` | none |
+| App. A, solving the constraints | `appA_solve` | none |
+| App. A, solving the constraints | `appA_solve_printed_false` | none |
+| App. A, solving the constraints | `appA_mu_sqrt_tendsto` | none |
+| App. A, solving the constraints | `appA_condensation` | none |
+| App. A, solving the constraints | `appA_lam_mul_tendsto` | none |
+| App. A, solving the constraints | `appA_integral_route_false` | none |
+| Eq. (A13) | `equationA13` | none |
+| Eq. (A14) | `equationA14` | none |
+| Eq. (A14) | `equationA14_printed_false` | none |
+| Eq. (A14) | `appA_secondMoment_isEquivalent` | none |
+| Eq. (A15) | `equationA15` | none |
+| Eq. (A15) | `equationA15_tendsto_atTop` | none |
+| Eq. (A15) | `equationA15_printed_false` | none |
+| Eq. (A16) | `equationA16_small` | none |
+| Eq. (A16) | `equationA16_large` | none |
+| Eq. (A16) | `equationA16_occupation_small` | none |
+| Eq. (A16) | `equationA16_occupation_large` | none |
+| Eq. (B1) | `equationB1` | none |
+| Eq. (B1) | `equationB1_hasSum` | none |
+| Eq. (B2) | `equationB2_hasSum` | `NetworkScience.Multigraph.Directed.card_blockEdges_eq` |
+| Eq. (B3) | `equationB3_hasSum` | none |
+| Eq. (B5) | `equationB5_hasSum` | `ProbabilityTheory.card_countVec_eq` |
+| Eq. (B5) | `equationB5_printed_sum` | none |
+| Eq. (B5) | `equationB5_jointCorrected_hasSum` | none |
+| Eq. (B6) | `equationB6_hasSum` | none |
+| Eq. (B7) | `equationB7` | none |
+
+The route check ([`scripts/route_check.py`](../../scripts/route_check.py), run in CI against [`paper_routes.tsv`](paper_routes.tsv)) finds that every
+proof uses the numbered results that the paper's derivation cites, except the differences recorded
+in [`route_differences.tsv`](route_differences.tsv), each with its reason: the departures of Section 7, the results that
+the paper leaves implicit and the proofs make explicit (the priors of the planted joint, the
+existence of the maximizers of Eq. (67), the solution of the constraints of Appendix A), and the
+statements that cover several claims at once.
+
+## 9. Not formalized
+
+What the paper says that is not a mathematical claim:
+
+- Sec. VIII, the results for empirical networks: Table I, Figs. 6-10, the fits of the networks of
+  political blogs and of network scientists, the comparisons of the model variants on data.
+- Sec. IX, the discussion, which restates the claims of the earlier sections.
+- Numerical observations: the accuracy of the approximations of `q(m, n)` in Fig. 2 (l.670-676),
+  and the degree distributions sampled in Fig. 3.
+- The approximations of the evidence in Sec. VII, Eqs. (90)-(96): the mean-field and Bethe forms
+  of the posterior are modelling assumptions with no precise claim attached.
+- Interpretations and heuristics: that more groups decrease `S` and increase `L` (l.365-369); that
+  uniform partitions have groups of about equal sizes (l.441-446); that the multigraphs of the upper
+  levels become denser, with parallel edges predominant (l.808-811); that no closed form of
+  `q(m, n)` is known (l.643-644); the scale of confidence of `Λ_1` (l.1423-1428); the frequentist
+  likelihood ratio coinciding asymptotically with the Bayesian criterion, cited to Yan (2016)
+  (l.1430-1443); the entropy of the posterior counting the partitions that contribute
+  (l.1499-1503); and that "most discrete distributions with a fixed average" have the form of
+  Eq. (A16) (l.2007-2013).
+- The costs of algorithms: the table of `q(m, n)` in time `O(M²)` (l.639-640), the `O(B)` and
+  `O(k_i)` terms updated by a move under Eqs. (51) and (55) (l.1074-1080), sweeps in time `O(E)`
+  (l.1284-1292), and the complexity of other algorithms (l.1380-1389). The structural content of
+  the locality of a move (Sec. III E, l.862-869) is formalized: the entries of the block counts
+  that a move changes (`sec3e_locality_edges`, `sec3e_locality_card`, `sec3e_locality_groups`).
+- The citations that give context only (Section 2).
+
+## 10. The paper in the literature
+
+The search was made on 2026-12-19 in arXiv (the abstract pages and version histories), Crossref,
+PubMed, the Semantic Scholar list of the works citing arXiv:1610.02703, general web search, the
+Isabelle Archive of Formal Proofs, Mathlib and GitHub, and each work kept below was checked on
+2026-12-20 against its text (its abstract where so marked). Kept are the works that prove or state
+something about the paper's results, about the E-items or about the results it cites; applications
+of the method to data, and works on neighbouring questions that bear on none of these, are left
+out. The citing works come from Semantic Scholar's list, which may be incomplete.
+
+The paper's arXiv versions are dated 9 October 2016 (v1), 23 January 2017 (v2), 19 January 2018
+(v3) and 22 August 2018 (v4), the last with the comment "Minor typos fixed in most recent
+version"; it was published as
+[Phys. Rev. E 95, 012317](https://doi.org/10.1103/PhysRevE.95.012317) on 17 January 2017, and the
+published article is marked "corrected 20 January 2017". The Publisher's Note
+[Phys. Rev. E 95, 019904](https://doi.org/10.1103/PhysRevE.95.019904) (26 January 2017) records that
+correction: the first line of the abstract was wrong in the article published online, and was
+corrected on 20 January 2017. No erratum by the author, later correction or counterexample was
+found.
+
+### Before the paper
+
+- **The model.** Holland, Laskey and Leinhardt introduced stochastic blockmodels
+  ([Social Networks 5, 109 (1983)](https://doi.org/10.1016/0378-8733(83)90021-7)), and Karrer and
+  Newman their degree-corrected Poisson form, the canonical model of Eq. (46)
+  ([Phys. Rev. E 83, 016107 (2011)](https://doi.org/10.1103/PhysRevE.83.016107)). The likelihood (3)
+  is the configuration model with pairings constrained by the block counts.
+- **Multiple edges.** For an `r`-regular degree sequence, a uniformly random configuration is simple
+  with probability tending to `e^{-(r² - 1)/4}` (Bender and Canfield 1978; Bollobás
+  [1980](https://doi.org/10.1016/S0195-6698(80)80030-8), the paper's reference for the
+  configuration model), so the probability of a multiple edge does not vanish (E1). Janson
+  ([Combin. Probab. Comput. 18, 205 (2009)](https://doi.org/10.1017/S0963548308009644)), not cited
+  by the paper, proved that this probability stays away from `0` if and only if
+  `∑_i d_i² = O(∑_i d_i)`, the condition of E2.
+- **Ensembles.** Peixoto ([Phys. Rev. E 85, 056122 (2012)](https://doi.org/10.1103/PhysRevE.85.056122))
+  counted the networks of SBM ensembles, among them the multigraphs with given block counts that
+  Eq. (42) uses (Section 2). The paper cites Bianconi (2009), Peixoto (2012), Squartini et al.
+  (2015) and Garlaschelli et al. (2016) for the nonequivalence of the microcanonical and canonical ensembles
+  in sparse networks; the equivalence of its Sec. IV is of another kind, an identity between the
+  microcanonical joint and a canonical marginal likelihood whose parameters are integrated against
+  particular priors.
+- **Bayesian SBMs with integrated parameters.** Newman and Reinert
+  ([Phys. Rev. Lett. 117, 078301 (2016)](https://doi.org/10.1103/PhysRevLett.117.078301), arXiv
+  May 2016) integrated the parameters of the SBM and of its degree-corrected form against
+  maximum-entropy priors, with `P(k) = 1/n` on the number of groups and groups allowed to be empty
+  ("it is crucial to allow for the possibility of empty groups for our calculations to be
+  correct"), and sampled with heat-bath moves of single nodes and moves of `k`. Eq. (51) is their integral; the paper's prior (22)
+  removes the empty groups and the moves of the number of groups.
+- **Resolution limits.**
+  - Peixoto ([Phys. Rev. Lett. 110, 148701 (2013)](https://doi.org/10.1103/PhysRevLett.110.148701))
+    found `B_max ≅ μ(⟨k⟩)√E` for the SBM with and without degree correction, from the description
+    length of its Eq. (8), `Σ'_b = E h(B(B + 1)/2E) - (E - N) ln B` with
+    `h(x) = (1 + x) ln(1 + x) - x ln x`. To leading order this is minus the right-hand side of the
+    paper's Eq. (68), so that the paper's `x(⟨k⟩)` is that of Peixoto (2013), as the paper's "the
+    same result" says. The arXiv version (v4) of Peixoto (2013) prints the equation for `μ` as
+    `μ ln(2/μ² + 1) - (1 - 1/⟨k⟩)/μ = 0`, where the derivative of its Eq. (8) gives `2/⟨k⟩` for
+    `1/⟨k⟩` (with `⟨k⟩ = 2E/N`, as there): as printed it gives `B_max/√N ≈ 1.77` at `⟨k⟩ = 10`,
+    and the minimum of Eq. (8) is at `B/√N → 1.572 = x(10)`.
+  - The same letter counts the matrices `e_rs` as the multigraphs on the `B` groups,
+    `((B(B + 1)/2  E))` of them, the count of Eq. (40) by stars and bars (checked in Lean as
+    `equation40_card_of_sym2`; `equation40_card` follows the paper's remark that Eq. (40) is the
+    case `L = 1` of Eq. (42)), and gives the leading form `(B(B + 1)/2) ln E` of its logarithm in
+    the limit `E ≫ B²` (E12).
+  - Peixoto ([Phys. Rev. X 4, 011047 (2014)](https://doi.org/10.1103/PhysRevX.4.011047)) introduced
+    the nested SBM and found `B* ∝ N/ln N` "for sufficiently large N", with no constant; the
+    constant of Eq. (73), which E15 corrects, appears first in the paper. The same article finds
+    that "both MDL and dense BMS fail to detect anything for `⟨k⟩ < 2`" in its benchmark, the
+    threshold `E = N` of E11.
+  - In statistics, Choi, Wolfe and Airoldi
+    ([Biometrika 99, 273 (2012)](https://doi.org/10.1093/biomet/asr053)), not cited, showed that
+    maximum-likelihood fitting misclassifies a vanishing fraction of the nodes when the number of
+    classes grows as the square root of the size and the average degree at least
+    polylogarithmically.
+- **Restricted partitions.** Hardy and Ramanujan
+  ([Proc. London Math. Soc. (2) 17, 75 (1918)](https://doi.org/10.1112/plms/s2-17.1.75)) proved
+  Eq. (38). Erdős and Lehner ([Duke Math. J. 8, 335 (1941)](https://doi.org/10.1215/S0012-7094-41-00826-8))
+  proved the asymptotics for few parts, their (1.5) with `k!` in the denominator (E23), and the
+  limit law of the number of parts at `k = C⁻¹√n log n + x√n` (E6). Szekeres
+  ([1951](https://doi.org/10.1093/qmath/2.1.85), [1953](https://doi.org/10.1093/qmath/4.1.96))
+  proved the formula (31)-(34), and Canfield
+  ([Electron. J. Combin. 4(2), R6](https://doi.org/10.37236/1321), published online in November
+  1996 in the volume of 1997) reproved it from the recurrence of `q(m, n)`. The formalization proves each (Section 2).
+- **Sampling.** The acceptance rule (77) is that of Metropolis et al.
+  ([1953](https://doi.org/10.1063/1.1699114)) and Hastings
+  ([1970](https://doi.org/10.1093/biomet/57.1.97)). The proposal (80) and the agglomerative
+  initialization are from Peixoto ([Phys. Rev. E 89, 012804 (2014)](https://doi.org/10.1103/PhysRevE.89.012804)),
+  whose agglomerative heuristic runs in time `O(N ln² N)` on sparse networks, independently of the
+  number of blocks.
+
+### Concurrent work
+
+These works estimate the number of groups by other methods and appeared within a year of the
+paper's first version; none cites the paper, nor the paper them:
+
+- Geng, Bhattacharya and Pati ([arXiv:1602.08062](https://arxiv.org/abs/1602.08062), February
+  2016; [J. Amer. Statist. Assoc. 114, 893 (2019)](https://doi.org/10.1080/01621459.2018.1458618))
+  estimate the number of communities and the partition together, with Bayesian nonparametric
+  priors and an MCMC that avoids reversible jumps on the number of clusters, and give
+  non-asymptotic bounds on the Bayes risk (from the abstract).
+- Hu, Qin, Yan and Zhao ([arXiv:1611.01238](https://arxiv.org/abs/1611.01238), November 2016;
+  [J. Amer. Statist. Assoc. 115, 1771 (2020)](https://doi.org/10.1080/01621459.2019.1637744))
+  propose a corrected Bayesian information criterion for the number of communities, consistent as
+  the size of the network and the number of communities grow (from the abstract).
+
+They address the question of Sec. V, how many groups can be inferred, for other models and
+criteria, and do not compare with the microcanonical model.
+
+### Since the paper
+
+- **The author's review chapter.** Peixoto, "Bayesian stochastic blockmodeling"
+  ([arXiv:1705.10225](https://arxiv.org/abs/1705.10225), 2017; chapter 11 of *Advances in Network
+  Clustering and Blockmodeling*, Wiley, 2019, [doi](https://doi.org/10.1002/9781119483298.ch11)),
+  restates the model with the levels numbered `0, …, L`, `B_L = 1` and `P(b_L) = 1`, so that `L = 1`
+  gives the uninformative prior exactly, the consistent indexing that E8 asks for. It states
+  `B_max ∝ √N` for uninformative priors and, in a footnote, that "this same problem occurs for slight
+  variations of the SBM and corresponding priors, provided they are uninformative", citing Newman
+  and Reinert's model among them; the `√(N/ln N)` of the paper's Sec. V is not repeated (E13). It
+  gives `B_max ∝ N/log N` for the nested model, without a constant (E15). Its prior of the edge
+  counts and its multigraph SBM of the upper levels write `e_rs` for `e_rr` in their diagonal
+  factors, the slip of Eq. (51) (E23).
+- **The number of groups.** Riolo, Cantwell, Reinert and Newman
+  ([Phys. Rev. E 96, 032310 (2017)](https://doi.org/10.1103/PhysRevE.96.032310), arXiv June 2017)
+  derive the paper's prior for nonempty groups, `P(g | k) = C(n - 1, k - 1)⁻¹ ∏_r n_r!/n!`, and cite
+  the paper for the point that uniform assignments are unlikely to give good results. They find that
+  the flat prior `P(k) = 1/n`, which the paper uses and they attribute to Côme and Latouche, gives
+  poor results, overestimating the number of groups in test cases, and replace it with a binomial
+  prior on `k`.
+- **Assortative structure.** Zhang and Peixoto
+  ([Phys. Rev. Research 2, 043271 (2020)](https://doi.org/10.1103/PhysRevResearch.2.043271)) find,
+  with their planted partition model, for a network of `B` equal groups with no edges between them
+  but a ring of `B` edges that connects the groups (after Fortunato and Barthélemy),
+  `B* = ((⟨k⟩ - 2)/2) N/ln N` for `⟨k⟩ > 2` and `B* = 1` for `⟨k⟩ < 2` (their Eq. (52)), and cite the paper for `O(√N)` and
+  `O(N/ln N)` in the SBM. Their condition is the counterpart of E11, and their constant is the limit
+  as `σ → ∞` of the corrected constant `(σ - 1)(⟨k⟩ - 2)/(2σ)` of E15, an observation of this report;
+  the two set-ups differ.
+- **Sampling.** Peixoto ([Phys. Rev. E 102, 012305 (2020)](https://doi.org/10.1103/PhysRevE.102.012305))
+  shows that chains of single-node moves, as in Sec. VI, "systematically fail at correctly sampling
+  from the posterior distribution even on small networks", and proposes merge-split moves. For the
+  nested SBM it samples, at a level chosen uniformly at random, from the conditional posterior of
+  that level, the joint posterior divided by its sum over the partitions of the level (its
+  Eq. (44)): the conditional that the formalization proves in place of Eq. (75)'s second equality
+  (E16), obtained from the joint as the first equality of Eq. (75) allows, without reference to
+  Eq. (75).
+- **Multigraphs and sparsity.** Peixoto ([Phys. Rev. E 102, 012309 (2020)](https://doi.org/10.1103/PhysRevE.102.012309))
+  notes that in networks with `E ∼ O(N)` multiple edges stop being rare when some expected degrees
+  approach or exceed the structural cutoff `√(2E)`, which bears on E2.
+- **Bipartite networks.** Yen and Larremore
+  ([Phys. Rev. E 102, 032309 (2020)](https://doi.org/10.1103/PhysRevE.102.032309)) build a
+  bipartite version of the model with its priors. They restate the recurrence of `q(m, n)` with the
+  paper's boundary conditions, "`q(m, 1) = 1` for `m > 0`, and `q(m, n) = 0` for `m ≤ 0` or
+  `n ≤ 0`" (E5). They find the same `√N` scaling of the resolution limit, with the transitions that
+  the SBM has at `N` occurring at `2N`, and regimes where a flat prior on the edge counts gives a
+  shorter description than a hierarchy.
+- **Reuse of the degree prior.** Peixoto and Kirkley
+  ([Phys. Rev. E 108, 024309 (2023)](https://doi.org/10.1103/PhysRevE.108.024309)) reuse the prior
+  conditioned on the degree counts, with `q(m, n)` "calculated exactly via a recursion, or
+  approximated accurately for large arguments", referring to the paper.
+- **Resolution limits of conjugate block models.** Papamichalis and Ruane
+  ([arXiv:2601.02828](https://arxiv.org/abs/2601.02828), preprint, January 2026) claim, for the
+  Bernoulli block model with Beta priors on the probabilities of the blocks integrated out, a
+  resolution limit of order `√(n/ln n)` (their Theorem 4.5 and Corollary 4.6), each block costing a
+  multiple of the logarithm of the size of the groups. Their model is not that of Eqs. (51) and
+  (55), where a block between two groups costs `O(1)` at `q ~ √N` (E13); in their experiments the
+  paper's microcanonical prior resolves more groups than that limit.
+- **The reference implementation.** graph-tool (version 2.98) computes `q(m, n)` with `q(0, 0) = 1`
+  (E5), divides by `n!` in the approximation for few parts (E23), and uses separate in- and
+  out-degree counts for directed networks (E22).
+
+### Formalizations
+
+No formalization of the paper, of the microcanonical SBM or of the resolution limits of Bayesian
+SBMs was found outside the collection that this formalization belongs to. In that collection,
+Peixoto (2012), Karrer and Newman (2011) and Peixoto (2014, the nested SBM) are formalized in
+[lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012),
+[lean4-karrer2011](https://github.com/formal-network-science/lean4-karrer2011) and
+[lean4-peixoto2014-hierarchical](https://github.com/formal-network-science/lean4-peixoto2014-hierarchical),
+and Zhang and Peixoto (2020), which builds on the paper, is in progress in
+[lean4-zhang2020](https://github.com/formal-network-science/lean4-zhang2020). This formalization
+uses Peixoto (2012)'s counts through the root library `NetworkScience`, and none of the others.
+
+For the cited results on partitions:
+
+- Mathlib (`v4.37.0-rc1`) has integer partitions, their generating functions with the product
+  formula, Glaisher's theorem and the pentagonal number theorem; the identification of the
+  generating function of `p(n)` is a TODO of its file, and it has no asymptotics of partitions.
+  The package IntegerPartitions, which this formalization requires, proves Euler's recurrence from
+  the pentagonal number theorem, and the theorems of Section 2.
+- The Isabelle Archive of Formal Proofs has Eberl's
+  [The Partition Function and the Pentagonal Number Theorem](https://www.isa-afp.org/entries/Pentagonal_Number_Theorem.html)
+  (2025), with the recurrence of `p(n)` over the generalized pentagonal numbers, an upper bound on
+  `p(n)`, and a verified algorithm for `p(0), …, p(n)`, and Eberl and Paulson's
+  [Rademacher's Series for the Partition Function](https://www.isa-afp.org/entries/Rademacher_Series.html)
+  (2026), with Rademacher's convergent series for `p(n)` and, from it, the Hardy-Ramanujan formula
+  of Eq. (38). Neither was used.
+- A Lean 4 project on an OEIS sequence,
+  [shubhamphal/oeis-a403226](https://github.com/shubhamphal/oeis-a403226), states in its README a
+  theorem `hardy_ramanujan_partition_asymptotic`, with the asymptotic `p(n) ~ e^{π√(2n/3)}/(4√3 n)`
+  and the bound `p(n) ≤ e^{π√(2n/3)}`, and claims no `sorry` and no axiom beyond the standard
+  ones. It was not built, checked or used here.
+- No formalization of Szekeres's formula or of the theorems of Erdős and Lehner was found besides
+  IntegerPartitions.
+
+## 11. What's next
+
+The paper poses no open question. The directions below come from its remarks, from the audit and
+from the formalization.
+
+### Open directions
+
+- **The sweeps of Sec. VI.** The paper's algorithm samples one level at a time from its conditional
+  given the others (Eq. (76)) and attempts the moves in sweeps. Each such kernel keeps the posterior
+  stationary (`sec6_levelConditional`, `sec6_bottomConditional`, `sec6_detailedBalance`); the
+  composed kernel need not be reversible, and its convergence needs the composition to be primitive, a
+  statement about which states the composed moves join.
+- **The directed prior on joint degree counts.** The normalized form that keeps Eq. (B4) divides by
+  the number of joint (in, out)-degree count tables of each group
+  (`equationB5_jointCorrected_hasSum`). The analogue of Eq. (39) for it, that the hyperprior costs
+  `o(n_r)`, needs the asymptotics of that number, the partitions of the pair `(e⁺_r, e⁻_r)` into at
+  most `n_r` pairs, which neither the paper nor the formalization has.
+- **The constants of the variants, and resolution limits beyond the planted partition of Sec. V.**
+  The paper gives no constant for the canonical variants; the formalization finds and proves them,
+  `x₁(⟨k⟩)` for Eq. (51) and `x(⟨k⟩)` for Eq. (55), next to `x(⟨k⟩)` for the flat model and
+  `(σ - 1)(⟨k⟩ - 2)/(2σ)` for the uniform hierarchy, all for `B` equal groups with no edges between
+  them.
+  The paper's explanation, that the limit comes from the noninformative prior of the edge counts,
+  suggests the same `√N` law for planted structures with unequal groups or edges between groups;
+  the planted log-joint then depends on more than `N`, `E` and `q`. The same obstacle stands in the
+  way of the uniform hyperprior of the degrees for sequences that are not regular
+  (`sec5_variants_regular`).
+- **The nested model with an optimized hierarchy.** For the uniform hierarchy the constant
+  `(σ - 1)(⟨k⟩ - 2)/(2σ)` increases with `σ` towards `(⟨k⟩ - 2)/2`. Whether the maximizers reach
+  `((⟨k⟩ - 2)/2) N/ln N` when the hierarchy is optimized together with the number of groups, the
+  constant that Zhang and Peixoto (2020) find for their planted partition model, is open; it needs
+  the maximum of the hierarchical prior over hierarchies that are not uniform.
+- **The range of Eq. (36).** The ratio of `q(m, n)` to the right-hand side of Eq. (36) should tend
+  to `1` exactly when `√m D(n/√m) → 0` (E6), that is for `n` above about `(√(6m)/(4π)) ln m`.
+  Szekeres's formula, uniform for `n ≥ m^{1/6}`, is proved; what is missing is the expansion of
+  `D(u)` for large `u`, numerically `D(u) ≈ -c u² e^{-2πu/√6}` with `c` near `0.2`.
+- **The second-order term of Eq. (18).** For fixed `B` and group sizes proportional to `N`,
+  `ln P(b, n | B) = -N H(n) - ((B - 1)/2) ln N + O(1)`, from Stirling's formula with its
+  `√(2πn)` factor (`Stirling.tendsto_stirlingSeq_sqrt_pi`); stated in the docstring of
+  `equation18`, not proved.
+- **Appendix A and the number of parts.** At the exact constraints almost all the nodes have degree
+  `0` (E19), and the number of nodes of positive degree is
+  `∑_{k ≥ 1} ⟨n_k⟩ ≈ μ⁻¹ ln(1/μ) ≈ (√(6E)/(2π)) ln E`, the number of parts of a typical partition
+  of `E` in Erdős and Lehner's Theorem 1.1. A theorem relating the canonical ensemble of
+  Appendix A to the limit law would need the expansion of the sum to second order, which also gives
+  the constant `-1/4` of `(μ - √(ζ(2)/E)) E` observed numerically (docstring of `equationA13`).
+- **Multiple edges with several groups.** E3 shows that the model of Eq. (3) needs a condition on
+  the groups for multiple edges to be rare. The expected numbers of self-loops and of parallel
+  pairs are sums over the pairs of groups of terms of the kind of `sec2_multiedge_selfLoops` and
+  `sec2_multiedge_parallelPairs`; a condition relating the block counts `e_rs` to the sizes
+  `n_r n_s` that makes them `O(1/N)` per edge is to be found.
+
+### Simpler proofs
+
+- **Eq. (18) by the method of types.** The term of the multinomial expansion of
+  `N^N = (∑_r n_r)^N` at the sizes `n` is the largest of at most `(N + 1)^{B - 1}` terms, so
+  `e^{N H(n)}/((B N)) ≤ N!/∏_r n_r! ≤ e^{N H(n)}`, the bounds on the size of a type class of the
+  method of types (Csiszár, IEEE Trans. Inform. Theory 44, 2505 (1998), Lemma II.2). This is
+  shorter than Stirling's formula and gives the exact upper bound `-N H(n)`. Checked in Lean as the
+  alternative theorem `equation18_methodOfTypes`; `equation18` follows the paper's derivation by
+  Stirling's formula.
+- **The gain of a deeper hyperprior (Sec. III B).** It is at most `ln ((B N)) ≤ (B - 1) ln(N + 1)`,
+  the cost of the hyperprior, without Eq. (18). On paper; `sec3b_marginal` goes through Eq. (18)
+  at the partition into one group, as the paper's reasoning does.
+- **The cited asymptotics of partitions.** The paper's derivations use Eqs. (36) and (38) only
+  through `ln q(m, n) = O(√m)`, which follows from `q(m, n) ≤ p(m)` and
+  `p(m) x^m ≤ ∏_k (1 - x^k)⁻¹ ≤ e^{π²x/(6(1 - x))}` at `x = e^{-π/√(6m)}`, the classical bound
+  `p(m) ≤ e^{π√(2m/3)}` (Erdős, Ann. of Math. 43, 437 (1942), by another argument) in the form of
+  Flajolet and Sedgewick's saddle-point bound (*Analytic Combinatorics*, 2009, Section VIII.6);
+  Szekeres's formula and the theorem on few parts serve only for computation. Checked in Lean as
+  the alternative theorems `equation39_log_q`, `equation39` and `equation39_trueCounts`, with
+  explicit constants; `equation39_log_q_bigO` follows the paper's route through Eq. (38). The
+  formalization proves the full theorems because the paper states them.
+  The counterexample to the printed range of Eq. (36) needs Hardy and Ramanujan's formula, but in
+  place of Szekeres's formula only the bound `q(m, n) x^m ≤ ∏_{k ≤ n} (1 - x^k)⁻¹` at
+  `x = e^{-1/√m}` (checked in Lean, `equation36_printed`).
+- **The geometric law of Sec. III C.** The ratio of consecutive terms of the exact law of a degree
+  under Eq. (26), `(e - d)/(e - d + n - 2) → c/(1 + c)`, gives the limit without the canonical
+  ensemble of Appendix A. Checked in Lean (`sec3c_geometric`).
+
+### The formalization
+
+- **`Peixoto2017/Basic/`** holds the general mathematics, in Mathlib's namespaces and importing only
+  Mathlib: sums over fibres and pairs, weighted geometric sums, stars and bars for functions to `ℕ`
+  (`Algebra/`); inequalities for `e^x - 1` and the logarithm, Stirling's bounds on `ln m!` (Mathlib
+  has the lower bounds) and on multiset coefficients, and Stirling's formula at real arguments
+  through the log-convexity of `Γ` (`Analysis/SpecialFunctions/`); the bounds of the method of types
+  (`Data/Nat`); primitivity of an irreducible matrix with a positive diagonal (`LinearAlgebra/`);
+  integrals over `(0, ∞)` against series, interval by interval (`MeasureTheory/`); sums of
+  nonnegative families over products and sigma types, and the convergence of the maximizers of
+  functions that converge uniformly on compact sets (`Topology/`). Each part goes to
+  `NetworkScience/ForMathlib/` once a second repository of the collection uses it, and is a
+  candidate for Mathlib, the Stirling bounds, the bounds at real arguments, the primitivity lemma
+  and the maximizers first.
+- **The convergence of the chain without a hypothesis.** `sec6_ergodic` needs the convergence
+  theorem only for its Metropolis-Hastings matrix `P`, which is reversible with respect to the
+  positive posterior `π` and has a positive diagonal. The textbook argument for reversible chains
+  (Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., 2017, Lemmas 12.1 and 12.2)
+  applies: with `D = diag(π)`, `D^{1/2} P D^{-1/2}` is symmetric, so its eigenvalues are real;
+  irreducibility makes the eigenvalue `1` simple, and a diagonal bounded below by `δ > 0` keeps
+  the others above `-1 + 2δ`, so that `P^n → 1 πᵀ`. Formalized with Mathlib's spectral theorem for
+  Hermitian matrices, it discharges `External.Frechet1938.Convergence` for this chain; what Mathlib
+  lacks is the link between the spectrum of a stochastic matrix and the convergence of its powers.
+- **`Peixoto2017/External/`** holds Szekeres's formula, the theorems of Erdős and Lehner on few
+  parts and on the number of parts, and the Hardy-Ramanujan formula in their sources' terms, proved from IntegerPartitions, and Fréchet's
+  theorem as a proposition. Other formalizations that cite these sources can reuse the
+  restatements; a library of finite Markov chains that proves the convergence theorem turns the
+  hypothesis into a theorem.
+- **The model.** The microcanonical likelihood, the priors (23), (24)-(29), (40) and (42), the
+  hierarchical joint and graph-tool's description lengths are the definitions that later papers of
+  the hub can reuse; Zhang and Peixoto (2020), in progress in the collection, builds on this paper.
+  Once a second repository uses them they belong in the hub's library, `NetSciCommunityDetection`,
+  with `Peixoto2017/Defs.lean` bridged to them.
+- **Markov chains.** The stationary laws, detailed balance and the Metropolis-Hastings matrix of
+  `Peixoto2017/Asymptotics/Ergodicity.lean` are general; with the convergence theorem they form the
+  foundation of finite Markov chains that `NetworkScience` lacks.
+- **Eq. (72).** The expansion of `ln P(e)` of the uniform hierarchy at a real number of groups with
+  the multigraph factors kept, `-(σ/(σ - 1)) q ln q - ((m' - 1)/(σ - 1)) q ln(E/q) + O(q + ln E)`,
+  checked numerically but not proved, would give both `equation72_expansion` and `equation72_real`
+  from one sum, and the corrected joint at real `q` as a statement of its own, so that `equation73`
+  maximizes Eq. (72) as the paper does.
+- **graph-tool.** The theorems cover the nested states whose top level has one group; a state with
+  `B_top > 1` groups differs by `ln B_top` from the hierarchy with one more level. The directed
+  models and the other options of `entropy()` are not covered.
+- **The canonical model.** `canonicalLikelihood` is Eq. (46) as the paper prints it; a bridge to the
+  canonical DC-SBM of the collection's formalization of Karrer and Newman (2011) would connect the
+  two.
