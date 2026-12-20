@@ -166,13 +166,11 @@ entropy is `H_l = -∑_i ∑_r q_i(r) ln q_i(r)`.
 
 Proof: the paper states it; the standard argument. Where the product is positive, its logarithm is
 `∑_i ln q_i(y_i)`, and the average of `ln q_i(y_i)` under the product is its average under `q_i`,
-the other factors summing to `1`. The nonnegativity of the `q_i` is not used. -/
+the other factors summing to `1`; the identity needs only that each `q_i` sums to `1`. -/
 theorem equation96 {V X : Type*} [Fintype V] [DecidableEq V] [Fintype X] (q : V → X → ℝ)
-    (hq : ∀ i r, 0 ≤ q i r) (hq₁ : ∀ i, ∑ r, q i r = 1) :
-    ∑ y : V → X, Real.negMulLog (∏ i, q i (y i)) = levelEntropy q := by
-  -- the identity holds without the nonnegativity of the `q_i`
-  have _hq := hq
-  exact sum_negMulLog_prod q hq₁
+    (hq₁ : ∀ i, ∑ r, q i r = 1) :
+    ∑ y : V → X, Real.negMulLog (∏ i, q i (y i)) = levelEntropy q :=
+  sum_negMulLog_prod q hq₁
 
 /-- **Eq. (90)** (`peixoto2017:eq:mf`). A distribution of the hierarchical partitions of one shape
 that factorizes over the levels and over the nodes of each upper level,
@@ -234,7 +232,7 @@ theorem equation90 {L : ℕ} {B : ℕ → ℕ} (q₁ : (Fin N → Fin (B 0)) →
       have h := sum_negMulLog_prod (κ := fun l : Fin L => Fin (B l) → Fin (B ((l : ℕ) + 1)))
         (fun l w => ∏ i, qu l i (w i)) hUl
       rw [h]
-      exact Finset.sum_congr rfl fun l _ => equation96 (qu l) (hqu l) (hqu' l)
+      exact Finset.sum_congr rfl fun l _ => equation96 (qu l) (hqu' l)
     simp only [q, Fintype.sum_prod_type, Real.negMulLog_mul, Finset.sum_add_distrib,
       ← Finset.sum_mul, ← Finset.mul_sum, hU, hUent, hq₁', one_mul]
 

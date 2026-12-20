@@ -1589,24 +1589,22 @@ its old group (`c'` extends `c` by `R`), changes at least as many factors of Eq.
 groups `S` of level 2 with `e_RS ≠ 0`, whatever the degree `k_i`: the edge counts of level 2 do not
 change, the size `n_R` grows by one, and each factor `((n_R n_S  e_RS))⁻¹` with `e_RS ≠ 0` changes.
 When the multigraph of level 2 is dense, as Sec. III D expects of the upper levels, these are all
-the `B_2 - 1` other groups of level 2. The partitions are onto and `i` is not alone in its group,
-so that the new group is a new nonempty group (`b'` and `c'` are onto). The claim holds for the
-moves that keep the number of groups (`sec3e_moveDelta_correct`, `sec3e_moveDelta_steps`).
+the `B_2 - 1` other groups of level 2. The count holds for every partition `b`; when `b` is onto
+and `i` is not alone in its group, as in `sec3e_locality_newGroup_unbounded`, the new group is a
+new nonempty group (`b'` and `c'` are onto). The claim holds for the moves that keep the number of
+groups (`sec3e_moveDelta_correct`, `sec3e_moveDelta_steps`).
 
 Proof: the edge counts of level 2 do not change, since `c' ∘ b' = c ∘ b`; the size `n_R` grows by
 one and the other sizes do not change; the multiset coefficient `((n_R n_S  e))` grows strictly with
 `n_R` when `e ≥ 1` and `n_S ≥ 1`, so the factor of `R` and `S` changes, and distinct groups `S` give
 distinct pairs `(min R S, max R S)`. -/
 theorem sec3e_locality_newGroup (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
-    (hb : Function.Surjective b) {m : ℕ} (c : Fin B → Fin m) (hc : Function.Surjective c)
-    (i : Fin N) (hi : 2 ≤ blockSize b (b i)) :
+    {m : ℕ} (c : Fin B → Fin m) (hc : Function.Surjective c) (i : Fin N) :
     let b' : Fin N → Fin (B + 1) := Function.update (fun x => Fin.castSucc (b x)) i (Fin.last B)
     let c' : Fin (B + 1) → Fin m := Fin.lastCases (c (b i)) c
     #{S | S ≠ c (b i) ∧ blockEdges (blockEdges A b) c (c (b i)) S ≠ 0} ≤
       #{x : Fin m × Fin m | x.1 ≤ x.2 ∧
         sbmFactor (blockEdges A b') c' x.1 x.2 ≠ sbmFactor (blockEdges A b) c x.1 x.2} := by
-  have _hb := hb
-  have _hi := hi
   intro b' c'
   set R := c (b i) with hR
   -- the edge counts of level 2 do not change: `c' ∘ b' = c ∘ b`
@@ -1733,7 +1731,7 @@ theorem sec3e_locality_newGroup_unbounded (M : ℕ) (hM : 1 ≤ M) :
       omega
     · simp
   refine ⟨2 * M + 1, A, b, c, i, hA, hb, hc, hi, hdeg, ?_⟩
-  have key := sec3e_locality_newGroup A hA b hb c hc i hi
+  have key := sec3e_locality_newGroup A hA b c hc i
   simp only at key
   refine le_trans ?_ key
   -- every group `S ≠ 0` of level 2 shares an edge with the group `0` of the hub
