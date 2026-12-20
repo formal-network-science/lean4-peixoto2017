@@ -54,66 +54,10 @@ private theorem blockEdges_eq_sum_ite {n m : ℕ} (A : Fin n → Fin n → ℕ) 
   refine sum_congr rfl fun i _ => ?_
   split_ifs <;> simp
 
-/-- The number `e_r` of half-edges of group `r` is the sum of the degrees of its nodes. -/
-private theorem edgeTotal_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m)
-    (r : Fin m) : edgeTotal (blockEdges A b) r = degreeTotal (degree A) b r := by
-  simp only [edgeTotal, blockEdges, degreeTotal, degree]
-  rw [sum_comm]
-  exact sum_congr rfl fun i _ => sum_fiberwise univ b (A i)
-
 /-- The degrees `k̂(A)` fit the edge counts `ê(A, b)`. -/
 private theorem degreesFit_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
     DegreesFit (degree A) b (blockEdges A b) :=
-  fun r => (edgeTotal_blockEdges A b r).symm
-
-/-- `∑_rs e_rs = ∑_ij A_ij`. -/
-private theorem sum_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
-    ∑ r, ∑ s, blockEdges A b r s = ∑ i, ∑ j, A i j := by
-  have h := fun r => edgeTotal_blockEdges A b r
-  simp only [edgeTotal] at h
-  simp only [h, degreeTotal, degree]
-  exact sum_fiberwise univ b _
-
-/-- The edge counts between the groups of a multigraph are the adjacency counts of a multigraph
-on the groups: symmetric, with an even diagonal. -/
-private theorem isAdj_blockEdges {n m : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
-    (b : Fin n → Fin m) : IsAdj (blockEdges A b) := by
-  refine ⟨fun r s => ?_, fun r => ?_⟩
-  · rw [blockEdges_eq_ofAdj hA, blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.blockEdges_comm _ _ _ _
-  · rw [blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.even_blockEdges_self _ _ _
-
-/-- The handshake lemma: `∑_ij A_ij = 2E`. -/
-private theorem sum_eq_two_mul_numEdges {n : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :
-    ∑ i, ∑ j, A i j = 2 * numEdges A := by
-  have h : ∑ i, ∑ j, A i j = 2 * (NetworkScience.Multigraph.ofAdj A).numEdges := by
-    rw [← NetworkScience.Multigraph.sum_adj_prod, adj_ofAdj hA, Fintype.sum_prod_type]
-  rw [numEdges, h]
-  omega
-
-private theorem xi_pos {n : ℕ} (A : Fin n → Fin n → ℕ) : 0 < xi A := by
-  unfold xi
-  positivity
-
-private theorem multichoose_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < Nat.multichoose n k := by
-  rw [Nat.multichoose_eq]
-  exact Nat.choose_pos (by omega)
-
-private theorem blockSize_pos {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)
-    (r : Fin m) : 0 < blockSize b r := by
-  obtain ⟨i, hi⟩ := hb r
-  exact card_pos.2 ⟨i, by simp [hi]⟩
-
-private theorem restrictedPartitionCount_pos (k : ℕ) {n : ℕ} (hn : 0 < n) :
-    0 < restrictedPartitionCount k n := by
-  refine card_pos.2 ⟨Nat.Partition.indiscrete k, ?_⟩
-  simp only [mem_filter, mem_univ, true_and]
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp
-  · rw [Nat.Partition.indiscrete_parts hk.ne']
-    simp only [Multiset.card_singleton]
-    omega
+  fun r => (edgeTotal_blockEdges_eq_degreeTotal A b r).symm
 
 private theorem likelihood_nonneg {n m : ℕ} (k : Fin n → ℕ) (e : Fin m → Fin m → ℕ)
     (b : Fin n → Fin m) (A : Fin n → Fin n → ℕ) : 0 ≤ likelihood k e b A := by
@@ -127,18 +71,20 @@ private theorem degreePrior_nonneg (kind : DegreePriorKind) (e : Fin B → Fin B
   · cases kind <;> dsimp only <;> positivity
   · exact le_rfl
 
-private theorem degreePrior_pos (kind : DegreePriorKind) {e : Fin B → Fin B → ℕ}
+/-- Each prior of the degrees is positive at a degree sequence that fits the edge counts, for a
+partition onto its groups. -/
+theorem degreePrior_pos_of_surjective (kind : DegreePriorKind) {e : Fin B → Fin B → ℕ}
     {b : Fin N → Fin B} {k : Fin N → ℕ} (hb : Function.Surjective b) (hk : DegreesFit k b e) :
     0 < degreePrior kind e b k := by
   unfold degreePrior
   rw [ite_eq_left hk]
-  have hn := fun r => blockSize_pos hb r
+  have hn := fun r => blockSize_pos_of_surjective hb r
   cases kind
   · exact prod_pos fun r _ => div_pos (by positivity)
       (mul_pos (pow_pos (by exact_mod_cast hn r) _) (by positivity))
-  · exact prod_pos fun r _ => inv_pos.2 (by exact_mod_cast multichoose_pos (hn r) _)
+  · exact prod_pos fun r _ => inv_pos.2 (by exact_mod_cast Nat.multichoose_pos (hn r) _)
   · exact prod_pos fun r _ => div_pos (by positivity)
-      (by exact_mod_cast restrictedPartitionCount_pos _ (hn r))
+      (by exact_mod_cast restrictedPartitionCount_pos_of_pos _ (hn r))
 
 private theorem edgePriorUniform_nonneg (E : ℕ) (e : Fin B → Fin B → ℕ) :
     0 ≤ edgePriorUniform E e := by
@@ -149,8 +95,9 @@ private theorem partitionPrior_nonneg {n m : ℕ} (b : Fin n → Fin m) : 0 ≤ 
   unfold partitionPrior
   split_ifs <;> positivity
 
-private theorem partitionPrior_pos {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)
-    (hn : 1 ≤ n) : 0 < partitionPrior b := by
+/-- The prior of Eq. (23) is positive at a partition of `n ≥ 1` objects onto its groups. -/
+theorem partitionPrior_pos_of_surjective {n m : ℕ} {b : Fin n → Fin m}
+    (hb : Function.Surjective b) (hn : 1 ≤ n) : 0 < partitionPrior b := by
   have hmn : m ≤ n := by simpa using Fintype.card_le_of_surjective b hb
   have hm : 0 < m := Fin.pos (b ⟨0, hn⟩)
   have hC : 0 < (n - 1).choose (m - 1) := Nat.choose_pos (by omega)
@@ -231,59 +178,6 @@ private theorem hasSum_sigma_nonneg {β : Type*} {γ : β → Type*} {f : (Σ x,
   hg.sigma_of_hasSum hf ((summable_sigma_of_nonneg h0).2
     ⟨fun x => (hf x).summable, by simpa only [fun x => (hf x).tsum_eq] using hg.summable⟩)
 
-/-! ## The uniform edge prior, Eq. (40) -/
-
-/-- **Eq. (40)** (`peixoto2017:eq:uniform_edge_prior`). `((B(B+1)/2 E))` counts the symmetric
-`B × B` matrices of edge counts with `∑_{rs} e_rs = 2E`; their diagonal entries, twice the number
-of edges inside a group, are even (implicit in the paper). -/
-theorem equation40_card (B E : ℕ) :
-    Nat.card {e : Fin B → Fin B → ℕ // IsAdj e ∧ ∑ r, ∑ s, e r s = 2 * E} =
-      Nat.multichoose (B * (B + 1) / 2) E := by
-  classical
-  -- the upper triangle of `e` (`e_rs` for `r ≠ s`, `e_rr / 2`) is a count on the unordered pairs
-  -- of groups, the multigraph whose adjacency counts are `e`
-  have hsum : ∀ G : NetworkScience.Multigraph (Fin B),
-      ∑ r, ∑ s, G.adj r s = 2 * ∑ z, G.mult z := by
-    intro G
-    rw [← Fintype.sum_prod_type', G.sum_adj_prod]
-    rfl
-  have hcard : Nat.card {e : Fin B → Fin B → ℕ // IsAdj e ∧ ∑ r, ∑ s, e r s = 2 * E} =
-      Nat.card {x : Sym2 (Fin B) → ℕ // ∑ z, x z = E} := by
-    refine Nat.card_congr
-      { toFun := fun e => ⟨(NetworkScience.Multigraph.ofAdj e.1).mult, ?_⟩
-        invFun := fun x => ⟨(⟨x.1⟩ : NetworkScience.Multigraph (Fin B)).adj, ?_⟩
-        left_inv := fun e => Subtype.ext (adj_ofAdj e.2.1)
-        right_inv := fun x => by
-          ext1
-          exact congrArg NetworkScience.Multigraph.mult
-            (NetworkScience.Multigraph.ofAdj_adj ⟨x.1⟩) }
-    · have h := hsum (NetworkScience.Multigraph.ofAdj e.1)
-      rw [adj_ofAdj e.2.1, e.2.2] at h
-      omega
-    · refine ⟨isAdj_adj _, ?_⟩
-      rw [hsum, x.2]
-  -- stars and bars over the `B(B+1)/2` unordered pairs of groups
-  have hpi : Nat.card {x : Sym2 (Fin B) → ℕ // ∑ z, x z = E} =
-      #(piAntidiag (univ : Finset (Sym2 (Fin B))) E) := by
-    rw [← Nat.card_eq_finsetCard]
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by simp [mem_piAntidiag])
-  rw [hcard, hpi, ← map_sym_eq_piAntidiag, card_map, sym_univ, card_univ,
-    Sym.card_sym_eq_multichoose, Sym2.card, Fintype.card_fin, Nat.choose_two_right,
-    Nat.add_sub_cancel, mul_comm]
-
-/-- **Eq. (40)** (`peixoto2017:eq:uniform_edge_prior`). The uniform prior of the edge counts is a
-probability distribution: `((B(B+1)/2 E))` counts the symmetric matrices with even diagonal and
-`∑_{rs} e_rs = 2E`. -/
-theorem equation40_hasSum (hB : 1 ≤ B) (E : ℕ) :
-    HasSum (fun e : Fin B → Fin B → ℕ => edgePriorUniform E e) 1 := by
-  classical
-  have hpos : Nat.card {e : Fin B → Fin B → ℕ // IsAdj e ∧ ∑ r, ∑ s, e r s = 2 * E} ≠ 0 := by
-    rw [equation40_card]
-    refine (multichoose_pos ?_ E).ne'
-    exact Nat.div_pos (Nat.mul_le_mul hB (by omega : 2 ≤ B + 1)) two_pos
-  convert hasSum_ite_inv_natCard _ hpos using 2 with e
-  rw [edgePriorUniform, equation40_card]
-
 /-! ## The uniform multigraph SBM, Eq. (42) -/
 
 /-- **Eq. (42)** (`peixoto2017:eq:multi_sbm`). Cited result of Peixoto 2012 (Phys. Rev. E 85,
@@ -323,7 +217,7 @@ theorem equation42_hasSum {n m : ℕ} (b : Fin n → Fin m) (e : Fin m → Fin m
     rcases Nat.eq_zero_or_pos N with hN | hN
     · rw [hNk hN, Nat.multichoose_zero_right]
       exact one_pos
-    · exact multichoose_pos hN k
+    · exact Nat.multichoose_pos hN k
   have hzero : ∀ r s, blockSize b r = 0 → e r s = 0 := by
     intro r s hr
     have := hemp r hr
@@ -355,6 +249,87 @@ theorem equation42_hasSum {n m : ℕ} (b : Fin n → Fin m) (e : Fin m → Fin m
     by_cases h2 : blockEdges G b = e
     · rw [ite_eq_left h2, multigraphSBM, ite_eq_right fun h1 => hG ⟨h1, h2⟩]
     · rw [ite_eq_right h2]
+
+/-! ## The uniform edge prior, Eq. (40), the case `L = 1` of Eq. (42) -/
+
+/-- Alternative proof of the count of Eq. (40) (`equation40_card`), which no proof of a result
+of the paper uses: the symmetric `B × B` matrices with even diagonal and `∑_{rs} e_rs = 2E` are
+the multigraphs on the `B` groups, that is the counts on the `B(B+1)/2` unordered pairs of groups
+(`Sym2 (Fin B)`) with sum `E`, which stars and bars counts. -/
+theorem equation40_card_of_sym2 (B E : ℕ) :
+    Nat.card {e : Fin B → Fin B → ℕ // IsAdj e ∧ ∑ r, ∑ s, e r s = 2 * E} =
+      Nat.multichoose (B * (B + 1) / 2) E := by
+  classical
+  -- the upper triangle of `e` (`e_rs` for `r ≠ s`, `e_rr / 2`) is a count on the unordered pairs
+  -- of groups, the multigraph whose adjacency counts are `e`
+  have hsum : ∀ G : NetworkScience.Multigraph (Fin B),
+      ∑ r, ∑ s, G.adj r s = 2 * ∑ z, G.mult z := by
+    intro G
+    rw [← Fintype.sum_prod_type', G.sum_adj_prod]
+    rfl
+  have hcard : Nat.card {e : Fin B → Fin B → ℕ // IsAdj e ∧ ∑ r, ∑ s, e r s = 2 * E} =
+      Nat.card {x : Sym2 (Fin B) → ℕ // ∑ z, x z = E} := by
+    refine Nat.card_congr
+      { toFun := fun e => ⟨(NetworkScience.Multigraph.ofAdj e.1).mult, ?_⟩
+        invFun := fun x => ⟨(⟨x.1⟩ : NetworkScience.Multigraph (Fin B)).adj, ?_⟩
+        left_inv := fun e => Subtype.ext (adj_ofAdj e.2.1)
+        right_inv := fun x => by
+          ext1
+          exact congrArg NetworkScience.Multigraph.mult
+            (NetworkScience.Multigraph.ofAdj_adj ⟨x.1⟩) }
+    · have h := hsum (NetworkScience.Multigraph.ofAdj e.1)
+      rw [adj_ofAdj e.2.1, e.2.2] at h
+      omega
+    · refine ⟨isAdj_adj _, ?_⟩
+      rw [hsum, x.2]
+  -- stars and bars over the `B(B+1)/2` unordered pairs of groups
+  have hpi : Nat.card {x : Sym2 (Fin B) → ℕ // ∑ z, x z = E} =
+      #(piAntidiag (univ : Finset (Sym2 (Fin B))) E) := by
+    rw [← Nat.card_eq_finsetCard]
+    exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by simp [mem_piAntidiag])
+  rw [hcard, hpi, ← map_sym_eq_piAntidiag, card_map, sym_univ, card_univ,
+    Sym.card_sym_eq_multichoose, Sym2.card, Fintype.card_fin, Nat.choose_two_right,
+    Nat.add_sub_cancel, mul_comm]
+
+/-- **Eq. (40)** (`peixoto2017:eq:uniform_edge_prior`). `((B(B+1)/2 E))` counts the symmetric
+`B × B` matrices of edge counts with `∑_{rs} e_rs = 2E`; their diagonal entries, twice the number
+of edges inside a group, are even (implicit in the paper). Proof: the paper's remark after
+Eq. (42), that Eq. (40) is its case `L = 1`. These matrices are the multigraphs on the `B` groups
+whose edge count, for the partition of all of them into one group, is `2E`, and Eq. (42)
+(`equation42_card`) counts them as `((B(B+1)/2  E))`. -/
+theorem equation40_card (B E : ℕ) :
+    Nat.card {e : Fin B → Fin B → ℕ // IsAdj e ∧ ∑ r, ∑ s, e r s = 2 * E} =
+      Nat.multichoose (B * (B + 1) / 2) E := by
+  -- one group above the `B` groups, with the edge count `2E`
+  have htop : IsAdj (fun _ _ : Fin 1 => 2 * E) := ⟨fun _ _ => rfl, fun _ => even_two_mul E⟩
+  have h42 := equation42_card (fun _ : Fin B => (0 : Fin 1)) (fun _ _ => 2 * E) htop
+  have hIoi : Ioi (0 : Fin 1) = ∅ := by decide
+  have hsize : blockSize (fun _ : Fin B => (0 : Fin 1)) 0 = B := by simp [blockSize]
+  simp only [Fin.prod_univ_one, hIoi, prod_empty, one_mul, hsize,
+    Nat.mul_div_cancel_left E two_pos] at h42
+  rw [← h42]
+  -- the edge count of the group is `∑_rs e_rs`
+  have hedges : ∀ e : Fin B → Fin B → ℕ,
+      blockEdges e (fun _ : Fin B => (0 : Fin 1)) 0 0 = ∑ r, ∑ s, e r s := fun e => by
+    simp [blockEdges]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun e => ⟨fun ⟨he, hs⟩ => ⟨he, ?_⟩,
+    fun ⟨he, hs⟩ => ⟨he, ?_⟩⟩)
+  · funext r s
+    rw [Subsingleton.elim r 0, Subsingleton.elim s 0, hedges, hs]
+  · rw [← hedges, hs]
+
+/-- **Eq. (40)** (`peixoto2017:eq:uniform_edge_prior`). The uniform prior of the edge counts is a
+probability distribution: `((B(B+1)/2 E))` counts the symmetric matrices with even diagonal and
+`∑_{rs} e_rs = 2E`. -/
+theorem equation40_hasSum (hB : 1 ≤ B) (E : ℕ) :
+    HasSum (fun e : Fin B → Fin B → ℕ => edgePriorUniform E e) 1 := by
+  classical
+  have hpos : Nat.card {e : Fin B → Fin B → ℕ // IsAdj e ∧ ∑ r, ∑ s, e r s = 2 * E} ≠ 0 := by
+    rw [equation40_card]
+    refine (Nat.multichoose_pos ?_ E).ne'
+    exact Nat.div_pos (Nat.mul_le_mul hB (by omega : 2 ≤ B + 1)) two_pos
+  convert hasSum_ite_inv_natCard _ hpos using 2 with e
+  rw [edgePriorUniform, equation40_card]
 
 /-! ## The generative process (Fig. 1)
 
@@ -391,7 +366,7 @@ private theorem hasSum_bottom (kind : DegreePriorKind) {b : Fin N → Fin B}
       · simp only [G, hadj e he, mul_zero]
         exact hasSum_zero
     · simpa only [one_mul] using (degreePrior_hasSum kind e b fun r hr =>
-        absurd hr (blockSize_pos hb r).ne').mul_right (w e)
+        absurd hr (blockSize_pos_of_surjective hb r).ne').mul_right (w e)
   have hinj : Function.Injective fun A : Fin N → Fin N → ℕ => (blockEdges A b, degree A, A) :=
     fun A A' h => (Prod.ext_iff.1 (Prod.ext_iff.1 h).2).2
   have hzero : ∀ p ∉ Set.range fun A : Fin N → Fin N → ℕ => (blockEdges A b, degree A, A),
@@ -450,8 +425,8 @@ private theorem hasSum_hierarchyPrior (E : ℕ) :
         by_cases hb : Function.Surjective b
         · by_cases he' : IsAdj e'
           · convert (equation42_hasSum b e' he' fun r hr => absurd hr
-              (blockSize_pos hb r).ne').mul_right (partitionPrior b * hierarchyPrior E e' h)
-              using 1
+              (blockSize_pos_of_surjective hb r).ne').mul_right
+              (partitionPrior b * hierarchyPrior E e' h) using 1
             rw [one_mul]
           · simp only [G, hierarchyPrior_eq_zero E he' h, mul_zero]
             exact hasSum_zero
@@ -638,8 +613,9 @@ private theorem tsum_levelsWeight_eq_one (n : ℕ) (hn : 1 ≤ n) :
       rw [sum_congr rfl fun m hm => by rw [ih m (by simp at hm; omega) (mem_Icc.1 hm).1, mul_one]]
         at hstep
       have hp1 : p 1 ≠ 0 := by
-        have hpp := partitionPrior_pos (fun r : Fin 1 => ⟨⟨0, by omega⟩, Subsingleton.elim _ _⟩ :
-          Function.Surjective (fun _ : Fin (n' + 1) => (0 : Fin 1))) hn
+        have hpp := partitionPrior_pos_of_surjective
+          (fun r : Fin 1 => ⟨⟨0, by omega⟩, Subsingleton.elim _ _⟩ :
+            Function.Surjective (fun _ : Fin (n' + 1) => (0 : Fin 1))) hn
         refine (ENNReal.ofReal_pos.2 ?_).ne'
         exact lt_of_lt_of_le hpp (single_le_sum (fun b _ => partitionPrior_nonneg b) (mem_univ _))
       have ha : ∑ m ∈ Icc 1 n', p m ≠ 0 := fun h0 =>
@@ -670,8 +646,8 @@ private theorem configChain_mul {n : ℕ} (h : Hierarchy n) :
     simp [configChain, xi, degree]
   | step hn b h ih =>
     intro e
-    rw [configChain, mul_assoc, ← sum_blockEdges e b, ih, omega_eq_xi,
-      div_mul_cancel₀ _ (xi_pos _).ne']
+    rw [configChain, mul_assoc, ← sum_sum_blockEdges e b, ih, omega_eq_xi,
+      div_mul_cancel₀ _ (zero_lt_xi _).ne']
 
 /-- The one-level hierarchy, all the `B` groups in one group: the uniform multigraph SBM of the
 `B` groups given their total `2E` is the uniform prior of Eq. (40), and the partition into one
@@ -700,10 +676,10 @@ private theorem hierarchyPrior_oneLevel (E : ℕ) (hB : 2 ≤ B) (e : Fin B → 
 edge counts of the network. -/
 private theorem edgePriorUniform_pos {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (b : Fin N → Fin B)
     (hB : 1 ≤ B) : 0 < edgePriorUniform (numEdges A) (blockEdges A b) := by
-  rw [edgePriorUniform, ite_eq_left ⟨isAdj_blockEdges hA b, by
-    rw [sum_blockEdges, sum_eq_two_mul_numEdges hA]⟩]
+  rw [edgePriorUniform, ite_eq_left ⟨isAdj_blockEdges_of_isAdj hA b, by
+    rw [sum_sum_blockEdges, sum_sum_eq_two_mul_numEdges hA]⟩]
   have h2 : 0 < B * (B + 1) / 2 := Nat.div_pos (Nat.mul_le_mul hB (by omega : 2 ≤ B + 1)) two_pos
-  exact inv_pos.2 (by exact_mod_cast (multichoose_pos h2 _))
+  exact inv_pos.2 (by exact_mod_cast (Nat.multichoose_pos h2 _))
 
 /-- The flat joint is positive at a network, a partition into nonempty groups, and the number of
 edges of the network. -/
@@ -713,9 +689,9 @@ private theorem flatJoint_pos (kind : DegreePriorKind) {A : Fin N → Fin N → 
   have hL : likelihood (degree A) (blockEdges A b) b A = xi A / omega (blockEdges A b) := by
     rw [equation3, ite_eq_left ⟨hA, rfl, rfl⟩]
   rw [flatJoint, hL]
-  exact mul_pos (mul_pos (mul_pos (div_pos (xi_pos A) (by rw [omega_eq_xi]; exact xi_pos _))
-    (degreePrior_pos kind hb (degreesFit_blockEdges A b)))
-    (edgePriorUniform_pos hA b (Fin.pos (b ⟨0, hN⟩)))) (partitionPrior_pos hb hN)
+  exact mul_pos (mul_pos (mul_pos (div_pos (zero_lt_xi A) (by rw [omega_eq_xi]; exact zero_lt_xi _))
+    (degreePrior_pos_of_surjective kind hb (degreesFit_blockEdges A b)))
+    (edgePriorUniform_pos hA b (Fin.pos (b ⟨0, hN⟩)))) (partitionPrior_pos_of_surjective hb hN)
 
 /-! ## The flat and the hierarchical models -/
 
@@ -754,7 +730,10 @@ theorem equation4_hasSum (hN : 1 ≤ N) (kind : DegreePriorKind) (E : ℕ) :
 
 /-- **Eq. (44)** (`peixoto2017:eq:full_joint`). The hierarchical model is a probability
 distribution: summed over the bottom partition, the hierarchies above it and the multigraphs, its
-joint is 1. -/
+joint is 1. The sum runs over the hierarchies of every depth, with no prior on the depth: above
+`B ≥ 1` groups, the products of the partition priors of the levels sum to `1` over all the
+hierarchies, whatever their depth. The prior `P(L) = 1/L_max` of Sec. III D contributes only a
+constant factor to the posterior (`sec3d_depthPrior`). -/
 theorem equation44_hasSum (hN : 1 ≤ N) (kind : DegreePriorKind) (E : ℕ) :
     HasSum (fun x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B × (Fin N → Fin N → ℕ) =>
       nestedJoint kind E x.2.2.2 x.2.1 x.2.2.1) 1 := by
@@ -794,12 +773,14 @@ likelihood of Eq. (3) gives `Ξ(A)/Ω(e_L)` with `e_L = 2E` at the top: all the 
 cancel, and the result does not depend on the partitions. -/
 theorem sec3d_telescope (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (h : Hierarchy N) :
     configChain A h * ((2 * numEdges A)! : ℝ) = xi A * ((2 * numEdges A)‼ : ℝ) := by
-  rw [← sum_eq_two_mul_numEdges hA, ← configChain_mul h A, mul_assoc,
+  rw [← sum_sum_eq_two_mul_numEdges hA, ← configChain_mul h A, mul_assoc,
     div_mul_cancel₀ _ (by positivity)]
 
 /-- **Sec. III D** (`peixoto2017:sec3d:L1`). A hierarchy with one level above the `B ≥ 2` groups
 (all of them in one group) gives the flat model with the uniform edge prior of Eq. (40), times the
-prior `1/B` of that top partition. -/
+prior `1/B` of that top partition. The paper's indices of the levels are inconsistent (module
+docstring); with `B_L = 1` enforced, its `L = 1` is read as this hierarchy, which has depth `L = 2`
+in the convention of `Hierarchy.numLevels` (`L = numLevels + 1`). -/
 theorem sec3d_oneLevel (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) (hB : 2 ≤ B) :
     nestedJoint kind E A b (.step hB (fun _ => 0) .top) = flatJoint kind E A b / B := by
@@ -807,7 +788,7 @@ theorem sec3d_oneLevel (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N �
   ring
 
 /-- **Sec. III D** (`peixoto2017:sec3d:L1`). With one group, the hierarchical and flat models
-coincide. -/
+coincide: the hierarchy above the bottom partition is empty, depth `L = 1` with `B_1 = 1`. -/
 theorem sec3d_oneGroup (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin 1) : nestedJoint kind E A b .top = flatJoint kind E A b := by
   rw [nestedJoint, hierarchyPrior_top_eq, flatJoint]
@@ -818,8 +799,10 @@ recovered by a hierarchy with one level, `L = 1` (Sec. III E). In the reading of
 this library takes (each upper partition carries its own prior, Eq. (43), up to the top partition
 into one group), the edge prior of Eq. (40) is recovered (`sec3d_oneLevel`) but the top partition
 contributes the factor `1/B`, so the hierarchical joint is not the flat joint: for two nodes joined
-by one edge, each in its own group, with any prior of the degrees, the flat joint is `1/12` and the
-hierarchical one `1/24`. -/
+by one edge, each in its own group, with any prior of the degrees, the flat joint is positive and
+the hierarchical one is half of it. The flat joint is positive by Eq. (3), as `Ξ(A)/Ω(e)` with
+`Ω(e) = Ξ(e) > 0`, and by the positivity of the priors; the factor `1/2` is that of
+`sec3d_oneLevel` with `B = 2`. -/
 theorem sec3d_oneLevel_ne (kind : DegreePriorKind) :
     flatJoint kind 1 (![![0, 1], ![1, 0]] : Fin 2 → Fin 2 → ℕ) (id : Fin 2 → Fin 2) ≠ 0 ∧
       nestedJoint kind 1 (![![0, 1], ![1, 0]] : Fin 2 → Fin 2 → ℕ) (id : Fin 2 → Fin 2)
@@ -913,8 +896,9 @@ private theorem hierarchyPrior_eq_eq45Levels (E : ℕ) :
       rw [ite_eq_left]
       simpa using hs
   | _, .step _ b h, e, he, hs => by
-      rw [hierarchyPrior, eq45Levels, hierarchyPrior_eq_eq45Levels E h _ (isAdj_blockEdges he b)
-        (by rw [sum_blockEdges]; exact hs)]
+      rw [hierarchyPrior, eq45Levels,
+        hierarchyPrior_eq_eq45Levels E h _ (isAdj_blockEdges_of_isAdj he b)
+          (by rw [sum_sum_blockEdges]; exact hs)]
       congr 1
       simp only [multigraphSBM, ite_eq_left he, partitionPrior, eq45LevelFactor]
       split_ifs
@@ -947,8 +931,8 @@ theorem equation45 (E : ℕ) (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (hE : 
   have hL : likelihood (degree A) (blockEdges A b) b A = xi A / omega (blockEdges A b) := by
     rw [equation3, ite_eq_left ⟨hA, rfl, rfl⟩]
   rw [nestedJoint, hL, degreePrior, ite_eq_left (degreesFit_blockEdges A b), partitionPrior,
-    ite_eq_left hb, hierarchyPrior_eq_eq45Levels E h _ (isAdj_blockEdges hA b)
-      (by rw [sum_blockEdges, sum_eq_two_mul_numEdges hA, hE])]
+    ite_eq_left hb, hierarchyPrior_eq_eq45Levels E h _ (isAdj_blockEdges_of_isAdj hA b)
+      (by rw [sum_sum_blockEdges, sum_sum_eq_two_mul_numEdges hA, hE])]
   have h1 : xi A / omega (blockEdges A b) =
       (∏ i, ((degree A i)! : ℝ)) * (∏ r, ∏ s ∈ Ioi r, ((blockEdges A b r s)! : ℝ)) *
         (∏ r, ((blockEdges A b r r)‼ : ℝ)) /
@@ -963,7 +947,9 @@ theorem equation45 (E : ℕ) (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (hE : 
 
 /-- **Sec. III E** (`peixoto2017:sec3e:locality`). Moving node `i` from group `r` to group `s`
 changes only the entries `ê_tu` with `t ∈ {r, s}` and `u` the group of a neighbour of `i` (or `r`,
-`s`), or symmetrically: the rows and columns of `r` and `s`, at the groups of `i`'s neighbours. -/
+`s`), or symmetrically: the rows and columns of `r` and `s`, at the groups of `i`'s neighbours.
+The statement is about the edge counts `ê` of the bottom level; the factors of the upper levels
+are not covered. -/
 theorem sec3e_locality_edges (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
     (i : Fin N) (r s : Fin B) (hr : b i = r) (t u : Fin B)
     (htu : blockEdges A (Function.update b i s) t u ≠ blockEdges A b t u) :
@@ -1020,8 +1006,8 @@ theorem sec3e_locality_edges (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : F
     simp
 
 /-- **Sec. III E** (`peixoto2017:sec3e:locality`). Moving one node `i` changes at most
-`4 (k_i + 2)` entries of the matrix `ê` of edge counts between groups, whatever the number `B` of
-groups: the number of terms to update is `O(k_i)`. -/
+`4 (k_i + 2)` entries of the matrix `ê` of edge counts between the groups of the bottom level,
+whatever the number `B` of groups: the number of these terms to update is `O(k_i)`. -/
 theorem sec3e_locality_card (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
     (i : Fin N) (s : Fin B) :
     #{p : Fin B × Fin B |
@@ -1066,7 +1052,7 @@ theorem sec3e_locality_card (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fi
 
 /-- **Sec. III E** (`peixoto2017:sec3e:locality`). Moving node `i` from group `r` to group `s`
 leaves the size `n_t`, the number `e_t` of half-edges and the degree counts `η^t` of every other
-group `t` unchanged. -/
+group `t` of the bottom level unchanged. -/
 theorem sec3e_locality_groups (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (i : Fin N)
     (r s : Fin B) (hr : b i = r) (t : Fin B) (htr : t ≠ r) (hts : t ≠ s) :
     blockSize (Function.update b i s) t = blockSize b t ∧
@@ -1082,7 +1068,7 @@ theorem sec3e_locality_groups (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B
     · rw [Function.update_of_ne hx]
   refine ⟨?_, ?_, fun k d => ?_⟩
   · simp only [blockSize, hupd]
-  · rw [edgeTotal_blockEdges, edgeTotal_blockEdges]
+  · rw [edgeTotal_blockEdges_eq_degreeTotal, edgeTotal_blockEdges_eq_degreeTotal]
     simp only [degreeTotal, hupd]
   · simp only [degreeCount, hupd]
 

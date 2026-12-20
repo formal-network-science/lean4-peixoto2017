@@ -9,7 +9,10 @@ The numbers of pairings `Ω(e)` and `Ξ(A)` of the half-edges (Eqs. (1)-(2)), th
 `P(A | k, e, b) = Ξ(A)/Ω(e)` of the multigraph of a uniformly random pairing (Eq. (3)) and its
 normalization, with the facts about pairings that their proofs use: the multigraph of a pairing is
 a multigraph with the degrees `k`, `Ω(e)` is `Ξ(e)` for the matrix `e` seen as a multigraph on the
-groups, and `2m` half-edges are paired in `(2m - 1)!!` ways.
+groups, and `2m` half-edges are paired in `(2m - 1)!!` ways. Also the facts about the counts that
+the later sections use: the edge counts between the groups of a multigraph form a multigraph, with
+the same total, which is twice the number of edges; and `Ξ(A)`, `((n k))` for `n > 0`, the group
+sizes of a partition onto its groups and `q(k, n)` for `n > 0` are positive.
 
 Also the remark of Sec. III D that the likelihood of Eq. (3) does not give the same probability to
 all the multigraphs that meet the constraints. -/
@@ -96,15 +99,67 @@ private theorem degree_pairingAdj_aux (k : Fin N → ℕ) (σ : Equiv.Perm (Stub
   funext i
   rw [degree, pairingAdj_eq, Equiv.Perm.sum_classPairCount, card_stub_fst]
 
-/-- The edge counts between groups of a multigraph are symmetric with an even diagonal, as the
-block counts of `Multigraph.ofAdj A` are. -/
-private theorem isAdj_blockEdges {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (b : Fin N → Fin B) :
-    IsAdj (blockEdges A b) := by
+/-- The edge counts between groups of a multigraph are the adjacency counts of a multigraph on the
+groups: symmetric with an even diagonal, as the block counts of `Multigraph.ofAdj A` are. -/
+theorem isAdj_blockEdges_of_isAdj {n m : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
+    (b : Fin n → Fin m) : IsAdj (blockEdges A b) := by
   refine ⟨fun r s => ?_, fun r => ?_⟩
   · rw [blockEdges_eq_ofAdj hA, blockEdges_eq_ofAdj hA]
     exact NetworkScience.Multigraph.blockEdges_comm _ _ _ _
   · rw [blockEdges_eq_ofAdj hA]
     exact NetworkScience.Multigraph.even_blockEdges_self _ _ _
+
+/-- The number `e_r` of half-edges of group `r` is the sum of the degrees of its nodes. -/
+theorem edgeTotal_blockEdges_eq_degreeTotal {n m : ℕ} (A : Fin n → Fin n → ℕ)
+    (b : Fin n → Fin m) (r : Fin m) :
+    edgeTotal (blockEdges A b) r = degreeTotal (degree A) b r := by
+  simp only [edgeTotal, blockEdges, degreeTotal, degree]
+  rw [sum_comm]
+  exact sum_congr rfl fun i _ => sum_fiberwise univ b (A i)
+
+/-- Merging nodes into groups keeps the total of the counts: `∑_rs ê_rs(A, b) = ∑_ij A_ij`. -/
+theorem sum_sum_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
+    ∑ r, ∑ s, blockEdges A b r s = ∑ i, ∑ j, A i j := by
+  have h := fun r => edgeTotal_blockEdges_eq_degreeTotal A b r
+  simp only [edgeTotal] at h
+  simp only [h, degreeTotal, degree]
+  exact sum_fiberwise univ b _
+
+/-- The handshake lemma: `∑_ij A_ij = 2E` for a multigraph with `E` edges. -/
+theorem sum_sum_eq_two_mul_numEdges {n : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :
+    ∑ i, ∑ j, A i j = 2 * numEdges A := by
+  have h : ∑ i, ∑ j, A i j = 2 * (NetworkScience.Multigraph.ofAdj A).numEdges := by
+    rw [← NetworkScience.Multigraph.sum_adj_prod, adj_ofAdj hA, Fintype.sum_prod_type]
+  rw [numEdges, h]
+  omega
+
+/-- `Ξ(A) > 0`. -/
+theorem zero_lt_xi {n : ℕ} (A : Fin n → Fin n → ℕ) : 0 < xi A := by
+  unfold xi
+  positivity
+
+/-- `((n k)) > 0` for `n > 0`. -/
+theorem _root_.Nat.multichoose_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < Nat.multichoose n k := by
+  rw [Nat.multichoose_eq]
+  exact Nat.choose_pos (by omega)
+
+/-- A partition onto its groups has no empty group. -/
+theorem blockSize_pos_of_surjective {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)
+    (r : Fin m) : 0 < blockSize b r := by
+  obtain ⟨i, hi⟩ := hb r
+  exact card_pos.2 ⟨i, by simp [hi]⟩
+
+/-- `q(k, n) > 0` for `n > 0`: the partition of `k` into one part (the empty partition for
+`k = 0`). -/
+theorem restrictedPartitionCount_pos_of_pos (k : ℕ) {n : ℕ} (hn : 0 < n) :
+    0 < restrictedPartitionCount k n := by
+  refine card_pos.2 ⟨Nat.Partition.indiscrete k, ?_⟩
+  simp only [mem_filter, mem_univ, true_and]
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp
+  · rw [Nat.Partition.indiscrete_parts hk.ne']
+    simp only [Multiset.card_singleton]
+    omega
 
 /-- The degrees of a matrix fit its edge counts between groups: `∑_{i ∈ r} k̂_i(A) = ê_r(A, b)`. -/
 private theorem degreesFit_blockEdges (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) :
@@ -142,7 +197,8 @@ theorem equation3 (k : Fin N → ℕ) (e : Fin B → Fin B → ℕ) (b : Fin N �
       · rintro ⟨h1, h3⟩
         exact ⟨h1, by rw [h3], h3⟩
     rw [hnum, equation2 A hA,
-      equation1 (degree A) b (blockEdges A b) (isAdj_blockEdges hA b) (degreesFit_blockEdges A b)]
+      equation1 (degree A) b (blockEdges A b) (isAdj_blockEdges_of_isAdj hA b)
+        (degreesFit_blockEdges A b)]
   · rw [div_eq_zero_iff]
     left
     norm_cast
@@ -202,7 +258,9 @@ theorem omega_eq_xi (e : Fin B → Fin B → ℕ) : omega e = xi e :=
 
 open scoped Classical in
 /-- **Eq. (1)** (`peixoto2017:eq:omega`), with one group. The `2m` distinguishable half-edges of a
-set `S` are paired in `Ω = (2m)!/(2m)!! = (2m - 1)!!` ways. -/
+set `S` are paired in `Ω = (2m)!/(2m)!! = (2m - 1)!!` ways. This is the count of the pairings of a
+set of size `2m` of `NetworkScience` (`Equiv.Perm.card_isPairing`), which is Eq. (1) with one
+group; the proof uses that count directly, not `equation1`. -/
 theorem card_isPairing {S : Type*} [Fintype S] {m : ℕ} (hS : Fintype.card S = 2 * m) :
     #{σ : Equiv.Perm S | IsPairing σ} = (2 * m - 1)‼ := by
   classical

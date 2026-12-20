@@ -71,7 +71,8 @@ noncomputable def partitionGivenSizes (n : Fin B → ℕ) (b : Fin N → Fin B) 
 labelled groups of sizes `n` is the multinomial coefficient `N!/∏_r n_r!`, when `∑_r n_r = N`.
 
 A partition is a word of length `N` over the groups, and these are the words with `n_r` letters
-`r`, which the multinomial theorem counts. -/
+`r`, which number the multinomial coefficient `N!/∏_r n_r!` (`ProbabilityTheory.card_countVec_eq`,
+with `Nat.multinomial_spec`). -/
 theorem card_blockSize_eq (n : Fin B → ℕ) (hn : ∑ r, n r = N) :
     (#{b : Fin N → Fin B | blockSize b = n} : ℝ) = (N ! : ℝ) / ∏ r, ((n r)! : ℝ) := by
   have h : #{b : Fin N → Fin B | blockSize b = n} = Nat.multinomial univ n := by

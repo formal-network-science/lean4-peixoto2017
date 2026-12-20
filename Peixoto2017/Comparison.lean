@@ -110,19 +110,16 @@ theorem equation83 (prior : DegreePriorKind → ℝ) (E : ℕ) (A : Fin N → Fi
   rw [lambdaTwo, classPosterior, classPosterior, div_div_div_cancel_right₀ hA, mul_div_mul_comm,
     mul_comm]
 
-/-- **Eqs. (84)-(86)** (`peixoto2017:eq:free-energy`). With `q = P / ∑ P` the posterior, the
-log-evidence `ln ∑ P` is the average log-joint `∑ q ln P` plus the entropy `-∑ q ln q`, exactly.
-The joint `P` is nonnegative with a positive sum, the evidence `P(A) > 0` that defines the
-posterior; the states of joint zero contribute nothing (`Real.log 0 = 0` and `q = 0` there). For
-the hierarchical model the sum runs over the hierarchical partitions into nonempty groups of depth
-at most `L_max`, of which there are finitely many. -/
-theorem equation84 {ι : Type*} [Fintype ι] (P : ι → ℝ) (hP : ∀ i, 0 ≤ P i)
-    (hS : 0 < ∑ i, P i) :
-    Real.log (∑ i, P i) =
-      ∑ i, P i / (∑ j, P j) * Real.log (P i) -
-        ∑ i, P i / (∑ j, P j) * Real.log (P i / ∑ j, P j) := by
-  set S := ∑ j, P j
-  rw [← sum_sub_distrib]
+/-- **Eqs. (84)-(86)** (`peixoto2017:eq:free-energy`). For a nonnegative joint `P` on a set of
+states, finite or infinite, with a positive sum `S` (the evidence) and the posterior `q = P / S`,
+the log-evidence `ln S` is the posterior average of `ln P - ln q`, exactly: each term is
+`q ln P - q ln q = q ln S`, the identity that the paper says holds exactly, and the states of joint
+zero contribute nothing (`Real.log 0 = 0` and `q = 0` there). This form covers the hierarchical
+model, whose nested states are infinitely many (a level that relabels the groups can be inserted
+any number of times, as in `equation75_not_summable`). -/
+theorem equation84_hasSum {ι : Type*} (P : ι → ℝ) (hP : ∀ i, 0 ≤ P i) {S : ℝ} (hS : HasSum P S)
+    (hS0 : 0 < S) :
+    HasSum (fun i => P i / S * Real.log (P i) - P i / S * Real.log (P i / S)) (Real.log S) := by
   -- with `q_i = P_i / S`, each term is `q_i ln P_i - q_i (ln P_i - ln S) = q_i ln S`
   have hterm : ∀ i, P i / S * Real.log (P i) - P i / S * Real.log (P i / S) =
       P i / S * Real.log S := by
@@ -130,9 +127,45 @@ theorem equation84 {ι : Type*} [Fintype ι] (P : ι → ℝ) (hP : ∀ i, 0 ≤
     rcases (hP i).eq_or_lt with h | h
     · rw [← h]
       simp
-    · rw [Real.log_div h.ne' hS.ne']
+    · rw [Real.log_div h.ne' hS0.ne']
       ring
-  rw [sum_congr rfl fun i _ => hterm i, ← sum_mul, ← sum_div, div_self hS.ne', one_mul]
+  simp only [hterm]
+  simpa only [div_self hS0.ne', one_mul] using (hS.div_const S).mul_right (Real.log S)
+
+/-- **Eqs. (84)-(86)** (`peixoto2017:eq:free-energy`). The log-evidence `ln ∑' P` is the average
+log-joint `∑' q ln P` plus the entropy `-∑' q ln q` of the posterior `q = P / ∑' P`, for a
+nonnegative joint `P` on a set of states, finite or infinite, with a positive sum, and a posterior
+of finite entropy (the terms `q ln q` summable; the average log-joint is then summable too). This
+is the split of `equation84_hasSum` into the two sums of Eq. (84). -/
+theorem equation84_tsum {ι : Type*} (P : ι → ℝ) (hP : ∀ i, 0 ≤ P i) (hS : 0 < ∑' i, P i)
+    (hH : Summable fun i => P i / (∑' j, P j) * Real.log (P i / ∑' j, P j)) :
+    Real.log (∑' i, P i) =
+      ∑' i, P i / (∑' j, P j) * Real.log (P i) -
+        ∑' i, P i / (∑' j, P j) * Real.log (P i / ∑' j, P j) := by
+  have hsum : Summable P := by
+    by_contra h
+    rw [tsum_eq_zero_of_not_summable h] at hS
+    exact lt_irrefl 0 hS
+  have h84 := equation84_hasSum P hP hsum.hasSum hS
+  -- the average log-joint is the sum of the two summable families `q ln P - q ln q` and `q ln q`
+  have havg : Summable fun i => P i / (∑' j, P j) * Real.log (P i) := by
+    simpa only [sub_add_cancel] using h84.summable.add hH
+  rw [← h84.tsum_eq, havg.tsum_sub hH]
+
+/-- **Eqs. (84)-(86)** (`peixoto2017:eq:free-energy`), over a finite set of states. With
+`q = P / ∑ P` the posterior, the log-evidence `ln ∑ P` is the average log-joint `∑ q ln P` plus the
+entropy `-∑ q ln q`, exactly. The joint `P` is nonnegative with a positive sum, the evidence
+`P(A) > 0` that defines the posterior; the states of joint zero contribute nothing
+(`Real.log 0 = 0` and `q = 0` there). The case of a finite set of states of `equation84_hasSum`;
+the evidence of the hierarchical model is a sum over infinitely many nested states, which
+`equation84_tsum` covers. -/
+theorem equation84 {ι : Type*} [Fintype ι] (P : ι → ℝ) (hP : ∀ i, 0 ≤ P i)
+    (hS : 0 < ∑ i, P i) :
+    Real.log (∑ i, P i) =
+      ∑ i, P i / (∑ j, P j) * Real.log (P i) -
+        ∑ i, P i / (∑ j, P j) * Real.log (P i / ∑ j, P j) := by
+  rw [← sum_sub_distrib]
+  exact (equation84_hasSum P hP (hasSum_fintype P) hS).unique (hasSum_fintype _)
 
 /-- The posterior `q({b_l}) = P(A, {b_l} | H) / P(A | H)` of the nested partitions within the
 model class `H` (Peixoto 2017, Eq. (87)). -/
@@ -191,43 +224,78 @@ private theorem nestedJoint_nonneg {B : ℕ} (kind : DegreePriorKind) (E : ℕ)
   exact mul_nonneg (mul_nonneg (mul_nonneg (likelihood_nonneg _ _ _ _)
     (degreePrior_nonneg _ _ _ _)) (partitionPrior_nonneg _)) (hierarchyPrior_nonneg E _ h)
 
-/-- A posterior equal to one at the nested partition `x` puts all the evidence on `x`, and has
-entropy zero: the other nested partitions have joint zero, since the joint is nonnegative. -/
-private theorem concentrated (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
+private theorem modelEvidence_nonneg (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ) :
+    0 ≤ modelEvidence kind E A :=
+  tsum_nonneg fun y => nestedJoint_nonneg kind E A y.2.1 y.2.2
+
+/-- A posterior equal to one at the nested partition `x` is the point mass at `x`: the evidence is
+positive, and the posterior, nonnegative and summing to one over the nested partitions, vanishes
+at every other one. -/
+private theorem pointMass (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B) (hx : partitionPosterior kind E A x = 1) :
-    modelEvidence kind E A = nestedJoint kind E A x.2.1 x.2.2 ∧
-      posteriorEntropy kind E A = 0 := by
+    0 < modelEvidence kind E A ∧ ∀ y, y ≠ x → partitionPosterior kind E A y = 0 := by
   have hZ : modelEvidence kind E A ≠ 0 := fun h => by
     rw [partitionPosterior, h, div_zero] at hx
     exact zero_ne_one hx
-  have hJx : nestedJoint kind E A x.2.1 x.2.2 = modelEvidence kind E A :=
-    (div_eq_one_iff_eq hZ).1 hx
   have hsum : Summable fun y : (B : ℕ) × (Fin N → Fin B) × Hierarchy B =>
       nestedJoint kind E A y.2.1 y.2.2 := by
     by_contra hns
     exact hZ (tsum_eq_zero_of_not_summable hns)
-  -- `J x + J y ≤ ∑' J = J x`, so `J y = 0` for every `y ≠ x`
-  have hzero : ∀ y, y ≠ x → nestedJoint kind E A y.2.1 y.2.2 = 0 := by
-    classical
-    intro y hy
-    have hle := hsum.sum_le_tsum {x, y} fun z _ => nestedJoint_nonneg kind E A z.2.1 z.2.2
-    rw [sum_pair (Ne.symm hy)] at hle
-    change _ ≤ modelEvidence kind E A at hle
-    rw [← hJx] at hle
-    exact le_antisymm (by linarith) (nestedJoint_nonneg kind E A y.2.1 y.2.2)
-  refine ⟨hJx.symm, ?_⟩
-  rw [posteriorEntropy, neg_eq_zero]
-  refine (tsum_congr fun y => ?_).trans tsum_zero
-  by_cases hy : y = x
-  · rw [hy, hx, Real.log_one, mul_zero]
-  · rw [partitionPosterior, hzero y hy, zero_div, zero_mul]
+  have hq0 : ∀ y, 0 ≤ partitionPosterior kind E A y := fun y =>
+    div_nonneg (nestedJoint_nonneg kind E A y.2.1 y.2.2) (modelEvidence_nonneg kind E A)
+  -- the posterior sums to one
+  have hq : HasSum (partitionPosterior kind E A) 1 := by
+    have := hsum.hasSum.div_const (modelEvidence kind E A)
+    rwa [show (∑' y : (B : ℕ) × (Fin N → Fin B) × Hierarchy B,
+      nestedJoint kind E A y.2.1 y.2.2) = modelEvidence kind E A from rfl, div_self hZ] at this
+  refine ⟨lt_of_le_of_ne (modelEvidence_nonneg kind E A) (Ne.symm hZ), fun y hy => ?_⟩
+  -- `q x + q y ≤ ∑' q = 1 = q x`
+  classical
+  have hle := hq.summable.sum_le_tsum {x, y} fun z _ => hq0 z
+  rw [sum_pair (Ne.symm hy), hq.tsum_eq, hx] at hle
+  exact le_antisymm (by linarith) (hq0 y)
+
+/-- A posterior concentrated on the nested partition `x` (`q = 1` there) has entropy zero, and by
+Eq. (84) the log-evidence is then the average log-joint, which is the log-joint at `x`:
+`ln P(A | H) = ⟨ln P(A, {b_l})⟩ + H = ln P(A, {b_l})`, so the evidence is the joint at `x`. -/
+private theorem concentrated (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
+    (x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B) (hx : partitionPosterior kind E A x = 1) :
+    modelEvidence kind E A = nestedJoint kind E A x.2.1 x.2.2 ∧
+      posteriorEntropy kind E A = 0 := by
+  obtain ⟨hZ, hzero⟩ := pointMass kind E A x hx
+  -- the entropy `H = -∑ q ln q` is zero: `q ln q = 0` at `q = 0` and at `q = 1`
+  have hterm : ∀ y,
+      partitionPosterior kind E A y * Real.log (partitionPosterior kind E A y) = 0 := by
+    intro y
+    by_cases hy : y = x
+    · rw [hy, hx, Real.log_one, mul_zero]
+    · rw [hzero y hy, zero_mul]
+  have hH : posteriorEntropy kind E A = 0 := by
+    rw [posteriorEntropy, tsum_congr hterm, tsum_zero, neg_zero]
+  -- Eq. (84): `ln P(A | H) = ⟨ln P⟩ + H`
+  have h84 := equation84_tsum (fun y : (B : ℕ) × (Fin N → Fin B) × Hierarchy B =>
+    nestedJoint kind E A y.2.1 y.2.2) (fun y => nestedJoint_nonneg kind E A y.2.1 y.2.2) hZ
+    ((summable_congr fun y => hterm y).2 summable_zero)
+  change Real.log (modelEvidence kind E A) =
+    ∑' y, partitionPosterior kind E A y * Real.log (nestedJoint kind E A y.2.1 y.2.2) -
+      ∑' y, partitionPosterior kind E A y * Real.log (partitionPosterior kind E A y) at h84
+  -- the average log-joint under the point mass at `x` is the log-joint at `x`
+  have havg : ∑' y, partitionPosterior kind E A y * Real.log (nestedJoint kind E A y.2.1 y.2.2) =
+      Real.log (nestedJoint kind E A x.2.1 x.2.2) := by
+    rw [tsum_eq_single x fun y hy => by rw [hzero y hy, zero_mul], hx, one_mul]
+  rw [havg, tsum_congr hterm, tsum_zero, sub_zero] at h84
+  have hJ : 0 < nestedJoint kind E A x.2.1 x.2.2 :=
+    (div_pos_iff_of_pos_right hZ).1 (hx ▸ one_pos : (0 : ℝ) < partitionPosterior kind E A x)
+  exact ⟨Real.log_injOn_pos hZ hJ h84, hH⟩
 
 /-- **Sec. VII** (`peixoto2017:sec7:onepartition`). When, in each of two model classes, the
 posterior is concentrated on one nested partition (`q = 1` there), both posterior entropies are
 zero and the posterior odds of the two fits equal those of the two classes, `Λ_1 = Λ_2`.
 
-The joint is nonnegative, so `q = 1` at one nested partition leaves joint zero to the others, and
-the evidence `P(A | H)` is the joint `P(A, {b_l} | H)` at that partition. -/
+The paper's argument: with the entropy `H = 0`, Eq. (84) (`equation84_tsum`) makes the
+log-evidence `ln P(A | H)` the average log-joint, which under the point mass is the log-joint
+`ln P(A, {b_l} | H)` of that partition; the evidence is that joint, and the ratio of the evidences
+in Eq. (83) is the ratio of the joints in Eq. (81). -/
 theorem sec7_onePartition (prior : DegreePriorKind → ℝ) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (kind₁ : DegreePriorKind) (x₁ : (B : ℕ) × (Fin N → Fin B) × Hierarchy B)
     (kind₂ : DegreePriorKind) (x₂ : (B : ℕ) × (Fin N → Fin B) × Hierarchy B)

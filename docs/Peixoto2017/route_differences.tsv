@@ -1,27 +1,24 @@
 # label	±other	reason
 peixoto2017:sec3a:mdl	-peixoto2017:eq12	stated for a general joint: that maximizing the posterior is minimizing the description length needs only Eq. (11), not the split of Eq. (12)
-peixoto2017:eq:hyper_nonempty	+peixoto2017:eq:hyper_n	the paper states the count without derivation; the proof removes one item from each bin, which reduces it to the count of Eq. (17)
 peixoto2017:eq:k_dist_prior	+peixoto2017:eq24	one theorem states the normalization of the three degree priors; the prior without degree correction is normalized by Eq. (24)
 peixoto2017:eq:k_dist_prior	+peixoto2017:eq:k_uniform_prior	one theorem states the normalization of the three degree priors; the uniform prior is normalized by the count of Eq. (26)
 peixoto2017:sec3d:telescope	-peixoto2017:eq:model_dc	the model of every level is written with the value Xi/Omega of Eq. (3) (configChain), so the statement contains Eq. (3)
-peixoto2017:sec3e:flat	+peixoto2017:eq:model_dc	the counterexample evaluates the flat and hierarchical joints, whose likelihood is Eq. (3)
-peixoto2017:sec3e:flat	+peixoto2017:eq:omega	the counterexample evaluates Omega(e) in the likelihood of Eq. (3)
+peixoto2017:sec3e:flat	+peixoto2017:eq:model_dc	the counterexample needs the flat joint to be positive, which Eq. (3) gives as Xi(A)/Omega(e); the factor 1/B of sec3d_oneLevel with B = 2 then makes the hierarchical joint half of it
+peixoto2017:sec3e:flat	+peixoto2017:eq:omega	the flat joint is positive because Omega(e) = Xi(e) > 0 (Eqs. (1)-(2)), the denominator of the likelihood of Eq. (3)
 peixoto2017:eq:lambda_prior_2	+peixoto2017:eq:lambda_prior_1	the diagonal density of option 2 is the exponential density of option 1 with mean 2 lambda-bar
-peixoto2017:eq:l_posterior	-peixoto2017:eq75	the conditional of one level is computed from the factorization of the joint by levels that proves Eq. (75), not from Eq. (75), which divides by the evidence (zero for some networks where the conditional is defined)
-peixoto2017:sec7:onepartition	-peixoto2017:eq:free-energy	when the posterior is a point mass the evidence is the joint at that partition, so the identity of Eq. (84) is not needed
+peixoto2017:eq:l_posterior	-peixoto2017:eq75	departure from the paper: the paper reads the per-level posteriors of Eq. (76) off the second equality of Eq. (75), which is false (equation75_counterexample, equation75_not_summable); the conditional of one level is computed from the factorization of the joint by levels, the numerator of the first equality
 peixoto2017:eqA1	+peixoto2017:eqA2	departure from the paper: the maximality is proved by the Gibbs inequality (the saddle point of the Lagrangian does not prove it), which uses the normalization and the mean of the law
 peixoto2017:eqA2	-peixoto2017:eqA1	the law and its normalization are computed directly, the saddle point (A1) giving only its form
 peixoto2017:eqA2	+peixoto2017:eqA3	the mean is minus the derivative of ln Z, with Z of Eq. (A3), as the paper derives it
 peixoto2017:eqA5	-peixoto2017:eqA4	the mean is that of the geometric law at p = exp(-lambda), computed directly
 peixoto2017:eqA6	+peixoto2017:eqA7	the product of Eq. (A6) is taken with the factors Z_k of Eq. (A7)
 peixoto2017:eq56	-peixoto2017:eq58	Eq. (58) is stated after Eq. (56) in the file; the proof uses a private lemma with its content
-peixoto2017:eq75	+peixoto2017:eq:model_dc	the factorization also covers the networks off the support of the likelihood, where Eq. (3) gives zero
-peixoto2017:eq75	+peixoto2017:eq:omega	the value of the likelihood off its support uses Omega(e) of Eq. (1) through Eq. (3)
+peixoto2017:eq75	+peixoto2017:eq:model_dc	the counterexamples to the second equality of Eq. (75) (equation75_counterexample, equation75_not_summable, under the same label) evaluate the likelihood of the two-node network on its support by Eq. (3)
+peixoto2017:eq75	+peixoto2017:eq:omega	the counterexamples to the second equality of Eq. (75) (equation75_counterexample, equation75_not_summable, under the same label) evaluate the likelihood of the two-node network by Eq. (3), as Xi(A)/Omega(e) with Omega(e) = Xi(e)
 peixoto2017:eq:l_posterior	+peixoto2017:eq:model_dc	the conditional is computed on the networks where Eq. (3) gives a positive likelihood
+peixoto2017:sec6:beta	+peixoto2017:sec6:ergodic	the paper does not say what the tempered chain samples; it is the Metropolis-Hastings chain of the target P^beta, whose detailed balance with respect to P^beta is the Metropolis-Hastings property (sec6_detailedBalance) for that target
 peixoto2017:eq:k_dist_asym	-peixoto2017:eq36	departure from the paper: Eqs. (36) and (38) are limits, which bound q(m, n) at no given m, and the statement holds for every group size; the proof uses the inequalities they stand for, q(m, n) <= p(m) <= exp(pi sqrt(2m/3))
 peixoto2017:eq:k_dist_asym	-peixoto2017:eq:hardy-ramanujan	departure from the paper, as for Eq. (36): the bound p(m) <= exp(pi sqrt(2m/3)) for every m (the generating-function bound) in place of the limit of Eq. (38)
-peixoto2017:eq73	-peixoto2017:eq72	departure from the paper: the maximizer ranges over real q, and the leading form of Eq. (72) holds at q = sigma^L only; the proof uses the bound on the uniform hierarchy's prior at real q that Eq. (72)'s expansion comes from
-peixoto2017:eq73	-peixoto2017:eq:asymp_l	departure from the paper: the error O(q ln N) of Eq. (68) is of order N at q ~ N/ln N, the size of the terms that fix the maximizer; the proof uses the sharper error O(q ln((N + E)/q + 2) + ln(N + E)) of the same Stirling expansion
 peixoto2017:eq71	+peixoto2017:eq:pp_l	the nested log-joint at the planted partition keeps the likelihood of Eq. (63), which the paper leaves implicit
 peixoto2017:eq71	+peixoto2017:eq:pp_b	the nested log-joint at the planted partition keeps the partition prior of Eq. (64), which the paper leaves implicit
 peixoto2017:eq71	+peixoto2017:eq:pp_k	the nested log-joint at the planted partition keeps the degree prior of Eq. (66), which the paper leaves implicit
@@ -31,3 +28,6 @@ peixoto2017:sec5:variants	+peixoto2017:eq:pp_b	the variants change the edge and 
 peixoto2017:eq:lambda	+peixoto2017:eq:mu	the counterexample to the use of Eq. (A11)'s solution as the lambda of the constraints bounds 1/mu through the mean, Eq. (A12)
 peixoto2017:eqA14	+peixoto2017:appA:solve	the second moment is stated as an asymptotic equivalence in the thermodynamic limit, which takes lambda -> 0 and mu^2 E -> zeta(2) from the solution of the constraints
 peixoto2017:eqA15	+peixoto2017:appA:solve	"which leads to": Eq. (A15) substitutes the values of lambda and mu that the solution of the constraints gives, which the paper leaves implicit
+peixoto2017:sec3c:geometric	-peixoto2017:appA:approach	departure from the paper: Appendix A derives the geometric law in the canonical ensemble and asserts without proof that the microcanonical prior approaches it in the thermodynamic limit; that step is the whole claim, and the proof computes the limit of the microcanonical law directly, identifying it with the marginal of Eq. (A4)
+peixoto2017:sec3c:geometric	+peixoto2017:eq:k_uniform_prior	departure from the paper, as for appA:approach: the exact law of the degree under the uniform prior of Eq. (26) is computed from its count of degree sequences, and its limit is taken directly
+peixoto2017:sec5:variants	+peixoto2017:eq:asymp_l	the variant with the uniform hyperprior of the degrees (sec5_variants_regular) is the flat model with its degree prior exchanged; its expansion is the sharp form of Eq. (68) with the degree-prior term replaced, as the paper's "very similar to Eq. (68)" and "also has no effect" say

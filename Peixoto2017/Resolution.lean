@@ -442,7 +442,15 @@ private theorem eq70_rhs {N E y : ℝ} (hN : 0 < N) (hE : 0 < E) (hy : 0 < y) :
 /-- **Eqs. (69)-(70)** (`peixoto2017:eq70`). For `E > N > 0` (mean degree `⟨k⟩ = 2E/N > 2`), the
 right-hand side `F` of Eq. (68) has a unique maximizer `q*` on `(0, ∞)`, and `q* = x √N`
 (Eq. (69)), where `x` is the unique positive solution of `⟨k⟩ - 2 = 2x² f'(1 + x²/⟨k⟩)`
-(Eq. (70)). At `⟨k⟩ = 10`, `x ≈ 1.5719`. -/
+(Eq. (70)). The hypothesis `E > N` is not in the paper, which omits it: for `⟨k⟩ ≤ 2`, `F`
+decreases on `(0, ∞)` and Eq. (70) has no positive solution. At `⟨k⟩ = 10`, `x ≈ 1.5719`
+(a numerical value, not proved here).
+
+The proof is the paper's maximization made rigorous: `F'(q) = G(q)/q` with
+`G(q) = (E - N) - q² ln(1 + 2E/q²)`, strictly decreasing, with the limit `E - N > 0` at `0` and
+negative at `q = √(2E)`, so that `G` has a unique positive zero `q*` (intermediate value
+theorem), before which `F` increases and after which it decreases; and Eq. (70) at `x = q*/√N` is
+`G(q*) = 0`. -/
 theorem equation70 {N E : ℝ} (hN : 0 < N) (hNE : N < E) :
     ∃ q, 0 < q ∧ IsMaxOn (plantedLogJointApprox N E) (Set.Ioi 0) q ∧
       (∀ q', 0 < q' → IsMaxOn (plantedLogJointApprox N E) (Set.Ioi 0) q' → q' = q) ∧

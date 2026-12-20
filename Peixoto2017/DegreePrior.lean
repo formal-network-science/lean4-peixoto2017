@@ -490,7 +490,10 @@ theorem equation29 (m n : ℕ) :
 /-- **Eq. (30)** (`peixoto2017:eq:q-exact`). The recurrence `q(m, n) = q(m, n - 1) + q(m - n, n)`
 for `1 ≤ n ≤ m`: a partition of `m` into at most `n` parts has at most `n - 1` parts, or exactly
 `n` parts, and subtracting one from each of `n` parts gives the partitions of `m - n` into at most
-`n` parts. -/
+`n` parts. The hypothesis `n ≤ m` is needed in `ℕ`: for `n > m` the paper's recurrence holds with
+`q(m - n, n) = 0` at a negative argument, while `m - n` truncates to `0` and `q(0, n) = 1` (for
+instance `q(1, 2) = 1` and `q(1, 1) + q(0, 2) = 2`); that case is `q(m, n) = q(m, m)` of
+`equation30_boundary`. -/
 theorem equation30 (m n : ℕ) (hn : 1 ≤ n) (hnm : n ≤ m) :
     restrictedPartitionCount m n =
       restrictedPartitionCount m (n - 1) + restrictedPartitionCount (m - n) n := by
@@ -584,6 +587,17 @@ private theorem sum_groupFactor_uniform (e : Fin B → Fin B → ℕ) (b : Fin N
   · rw [h h0, Nat.choose_zero_right]
     exact one_ne_zero
   · exact (Nat.choose_pos (by omega)).ne'
+
+/-- **Eq. (26)** (`peixoto2017:eq:k_uniform_prior`). The uniform prior of the degrees is a
+probability distribution of the degree sequences, when every empty group has no half-edges. It is
+a product over the groups, and in each group the `((n_r e_r))` degree sequences with sum `e_r`
+(`equation26`) each have the probability `((n_r e_r))⁻¹`. -/
+theorem equation26_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
+    (h : ∀ r, blockSize b r = 0 → edgeTotal e r = 0) :
+    HasSum (fun k : Fin N → ℕ => degreePrior .uniform e b k) 1 := by
+  simp only [degreePrior_eq_prod]
+  exact hasSum_prod_groups b (fun r => edgeTotal e r) (groupFactor .uniform e b)
+    (fun _ _ hκ => le_of_groupFactor_ne_zero hκ) fun r => sum_groupFactor_uniform e b r (h r)
 
 /-- The number of nodes of the group, and the sum of their degrees, from the numbers of nodes of
 each degree `d ≤ m`. -/
@@ -703,17 +717,16 @@ private theorem sum_groupFactor_distributed (e : Fin B → Fin B → ℕ) (b : F
 a probability distribution of the degree sequences, when every empty group has no half-edges. Each
 prior is a product over the groups of factors that depend on the degrees of the group, and in each
 group the factors sum to `1`: by the multinomial theorem for the non-degree-corrected prior
-(Eq. (24)), by the count of Eq. (26) for the uniform prior, and for the prior conditioned on the
-degree counts by grouping the degree sequences by their degree counts `η`, `n_r!/∏_d η_d!` of them
-for each `η` (Eq. (28)), the degree counts numbering `q(e_r, n_r)` (Eq. (29)). -/
+(Eq. (24), `equation24_hasSum`), by the count of Eq. (26) for the uniform prior
+(`equation26_hasSum`), and for the prior conditioned on the degree counts by grouping the degree
+sequences by their degree counts `η`, `n_r!/∏_d η_d!` of them for each `η` (Eq. (28)), the degree
+counts numbering `q(e_r, n_r)` (Eq. (29)). -/
 theorem degreePrior_hasSum (kind : DegreePriorKind) (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (h : ∀ r, blockSize b r = 0 → edgeTotal e r = 0) :
     HasSum (fun k : Fin N → ℕ => degreePrior kind e b k) 1 := by
   cases kind
   · exact equation24_hasSum e b h
-  · simp only [degreePrior_eq_prod]
-    exact hasSum_prod_groups b (fun r => edgeTotal e r) (groupFactor .uniform e b)
-      (fun _ _ hκ => le_of_groupFactor_ne_zero hκ) fun r => sum_groupFactor_uniform e b r (h r)
+  · exact equation26_hasSum e b h
   · simp only [degreePrior_eq_prod]
     exact hasSum_prod_groups b (fun r => edgeTotal e r) (groupFactor .distributed e b)
       (fun _ _ hκ => le_of_groupFactor_ne_zero hκ)

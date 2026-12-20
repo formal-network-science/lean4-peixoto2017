@@ -1625,14 +1625,15 @@ uniformly in the degrees `1 ≤ k = o(E)`: along every sequence of degrees `k_i 
 case of a constant sequence. The degree `0` is excluded: there the profile is singular, and
 `⟨n_0⟩ ~ N` (`appA_condensation`).
 
-The range `k = o(E)` cannot be widened: `(μ - sqrt(ζ(2)/E)) E → -1/4`, so that along `k/E → t > 0`
-the ratio tends to `e^{t/4}`, and at `k = E` to `e^{1/4} ≈ 1.284`. Numbers, at `E = 10N`:
-`(μ - sqrt(ζ(2)/E)) E = -0.607, -0.352, -0.284, -0.262` and the ratio at `k = E` is
-`1.83, 1.42, 1.33, 1.30` at `N = 10³, 10⁴, 10⁵, 10⁶`; at `N = 10⁶` the ratio is
+Numerically, the range `k = o(E)` cannot be widened (not proved here): at `E = 10N`,
+`(μ - sqrt(ζ(2)/E)) E = -0.607, -0.352, -0.284, -0.262` at `N = 10³, 10⁴, 10⁵, 10⁶`, approaching
+`-1/4`, so that along `k/E → t > 0` the ratio would tend to `e^{t/4}`; at `k = E` the ratio is
+`1.83, 1.42, 1.33, 1.30` at the same `N`, against `e^{1/4} ≈ 1.284`. At `N = 10⁶` the ratio is
 `0.9976, 1.0000, 1.0001, 1.0047, 1.0164` at `k = 1, E^{1/4}, E^{1/2}, E^{3/4}, E/ln E`.
 
 Proof: the ratio is `(e^x - 1)/(e^y - 1)`, `x = k sqrt(ζ(2)/E)`, `y = λ + μk`, which lies between
-`1` and `(x/y) e^{x - y}`. Here `x/y → 1`, since `μ sqrt E → sqrt ζ(2)` and `λ sqrt E → 0`, and
+`1` and `(x/y) e^{x - y}`. Here `x/y → 1`, since `μ sqrt E → sqrt ζ(2)` and `λ sqrt E → 0` (from
+`λN → 1`, `appA_lam_mul_tendsto`, and `λE → c`), and
 `x - y → 0` by the second-order estimate `|μ - sqrt(ζ(2)/E)| E = O(1)`: the sums against the
 integrals of Eqs. (A11)-(A12) give `|μ²E - ζ(2)| ≤ μ + C sqrt λ`, and `sqrt(λE) = O(1)`. -/
 theorem equationA13 {ι : Type*} {l : Filter ι} {N E lam μ : ι → ℝ} {c : ℝ}
@@ -1977,10 +1978,10 @@ themselves. In the thermodynamic limit, along every sequence of degrees `k_i` wi
 degree counts decrease exponentially. It follows from Eq. (A13) (`equationA13`) and the limit
 form of its profile (`equationA16_large`).
 
-The condition `k/E → 0` is needed for the ratio: `(μ - sqrt(ζ(2)/E)) E → -1/4`, so that at `k = E`
-the ratio of the two sides tends to `e^{1/4} ≈ 1.284` (`1.83, 1.42, 1.33, 1.30` at
-`N = 10³, 10⁴, 10⁵, 10⁶`, `E = 10N`). Numbers, at `N = 10⁶`, `E = 10N`: the ratio is
-`1.0047, 1.0164` at `k = E^{3/4}, E/ln E`. -/
+Numerically, the condition `k/E → 0` is needed for the ratio (not proved here): at `k = E` the
+ratio of the two sides is `1.83, 1.42, 1.33, 1.30` at `N = 10³, 10⁴, 10⁵, 10⁶`, `E = 10N`,
+approaching `e^{1/4} ≈ 1.284`, as `(μ - sqrt(ζ(2)/E)) E` approaches `-1/4` (`equationA13`). Numbers,
+at `N = 10⁶`, `E = 10N`: the ratio is `1.0047, 1.0164` at `k = E^{3/4}, E/ln E`. -/
 theorem equationA16_occupation_large {ι : Type*} {l : Filter ι} {N E lam μ : ι → ℝ} {c : ℝ}
     (h : BoseLimit l N E lam μ c) {k : ι → ℕ}
     (hkE : Tendsto (fun i => (k i : ℝ) / Real.sqrt (E i)) l atTop)

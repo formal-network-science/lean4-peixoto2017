@@ -8,7 +8,6 @@ public import NetworkScience.Multigraph.Directed
 public import IntegerPartitions.Basic
 public import IntegerPartitions.Dilogarithm.Basic
 public import Peixoto2017.AppendixA
-public import Peixoto2017.AppendixB
 
 /-! # The definitions of the Challenge and those of `NetworkScience`
 
@@ -176,23 +175,6 @@ theorem polylog_two_eq_dilog {z : ℝ} (hz : |z| ≤ 1) : polylog 2 z = Real.dil
   funext n
   rw [Real.rpow_two]
   push_cast
-  rfl
-
-/-- The in-degree of Appendix B is that of the directed multigraph with adjacency `A`. -/
-theorem inDegree_eq_directed (A : Fin N → Fin N → ℕ) (i : Fin N) :
-    inDegree A i = (NetworkScience.Multigraph.Directed.mk A).inDegree i :=
-  rfl
-
-/-- The out-degree of Appendix B (`degree`) is that of the directed multigraph with adjacency
-`A`. -/
-theorem degree_eq_directed_outDegree (A : Fin N → Fin N → ℕ) (i : Fin N) :
-    degree A i = (NetworkScience.Multigraph.Directed.mk A).outDegree i :=
-  rfl
-
-/-- The directed edge counts between groups of Appendix B are those of the directed multigraph
-with adjacency `A`. -/
-theorem blockEdges_eq_directed (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (r s : Fin B) :
-    blockEdges A b r s = (NetworkScience.Multigraph.Directed.mk A).blockEdges b r s :=
   rfl
 
 end Peixoto2017

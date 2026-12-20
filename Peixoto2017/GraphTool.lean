@@ -8,31 +8,42 @@ import Peixoto2017.Bridges
 
 graph-tool (version 2.98) is the reference implementation of Peixoto 2017 (Sec. VI). This module
 restates, term by term, the description lengths that its `BlockState.entropy()` and
-`NestedBlockState.entropy()` compute with their default arguments for an undirected multigraph
-(`dense=False`, `multigraph=True`, `exact=True`, `partition_dl=True`, `degree_dl=True`,
-`edges_dl=True` at the flat level and at the top of the hierarchy), and states that each is minus
+`NestedBlockState.entropy()` compute for an undirected multigraph, and states that each is minus
 the natural logarithm of the joint probability of the paper (`flatJoint`, Eq. (4);
-`nestedJoint`, Eq. (44)).
+`nestedJoint`, Eq. (44)). The arguments are the defaults of `entropy()` (`dense=False`,
+`multigraph=True`, `exact=True`, `partition_dl=True`, `degree_dl=True`, `edges_dl=True` at the
+flat level and at the top of the hierarchy, no `Bfield` or `bfield`), except the two that the
+kind of degree prior sets: the constructor's `deg_corr` (`False` for the model without degree
+correction) and `degree_dl_kind` (`"uniform"`, or the default `"distributed"`), as `degreeDL`
+describes.
 
 The source files of graph-tool that each definition follows:
 
 * `eterm_exact`, `vterm_exact`: `src/graph/inference/blockmodel/graph_blockmodel_entropy.hh`;
   graph-tool counts the edges inside a group once, so its `m_rr` is `e_rr / 2`.
-* `degEntropy`, `parallelEntropy`, `sparseEntropy`: `graph_blockmodel.hh`
-  (`get_deg_entropy`, `get_parallel_entropy`, `sparse_entropy`).
-* `denseEntropy` (`eterm_dense` with `multigraph=True`), `edgesDL` (`get_edges_dl`):
-  `graph_blockmodel_entropy.hh`.
+* `degEntropy`, `parallelEntropy`, `sparseEntropy`, `denseEntropy`: `graph_blockmodel.hh`
+  (`get_deg_entropy`, `get_parallel_entropy`, `sparse_entropy`, `dense_entropy` with
+  `multigraph=True`). The summand of `dense_entropy`, `eterm_dense`, is in
+  `graph_blockmodel_entropy.hh`, as is `get_edges_dl` (`edgesDL`).
 * `partitionDL` (`get_partition_dl`), `degreeDLUniform` (`get_deg_dl_uniform`),
   `degreeDLDistributed` (`get_deg_dl_dist`): `graph_blockmodel_partition.hh`.
 * The levels of `NestedBlockState` (`level_entropy` in `nested_blockmodel.py`): the bottom level
   with `edges_dl=False`, the upper levels with `dense=True`, `multigraph=True`, `deg_corr=False`,
   and `edges_dl=True` only at the top.
 
-graph-tool computes `ln q(m, n)` exactly, from the recurrence of Eq. (30), on its table, which
-covers every `m ≤ min(10⁴, max(2 max(E, N), 100))`, and by the asymptotic formulas of
+The statements are identities of real numbers; graph-tool evaluates the same expressions in double
+precision (through `lgamma_fast` and floating-point logarithms), so they describe its output up to
+rounding. graph-tool computes `ln q(m, n)` exactly, from the recurrence of Eq. (30), on its table,
+which covers every `m ≤ min(10⁴, max(2 max(E, N), 100))`, and by the asymptotic formulas of
 Eqs. (31)-(35) above it; the statements below are about the exact values, so they describe
-graph-tool's output whenever every `e_r` is at most that bound. graph-tool's nested states may also
-carry extra levels with one group above the top; each adds zero. -/
+graph-tool's output whenever every `e_r` is at most that bound.
+
+The theorems cover the hierarchies whose top level has one group (`Hierarchy`, `B_L = 1`).
+graph-tool's nested states may carry extra levels with one group above the top; each adds zero. A
+nested state of graph-tool whose top level has `B_top > 1` groups is outside the theorems: its top
+level carries the uniform prior of Eq. (40), `edges_dl(B_top, E)`, and its description length
+differs by `ln B_top` from that of the hierarchy with one more level, all the `B_top` groups in
+one, whose dense term is `edges_dl(B_top, E)` and whose partition term is `ln B_top`. -/
 
 @[expose] public section
 
@@ -131,8 +142,9 @@ noncomputable def denseEntropy {n m : ℕ} (G : Fin n → Fin n → ℕ) (b : Fi
     ∑ r, if e r r = 0 then 0 else
       lbinom (blockSize b r * (blockSize b r + 1) / 2 + e r r / 2 - 1) (e r r / 2)
 
-/-- `BlockState.entropy()` with its default arguments: the sparse adjacency term, the partition,
-degree and edge description lengths. -/
+/-- `BlockState.entropy()` with the arguments of the module docstring (the defaults, with
+`deg_corr` and `degree_dl_kind` set by the kind of degree prior): the sparse adjacency term, the
+partition, degree and edge description lengths. -/
 noncomputable def flatEntropy (kind : DegreePriorKind) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) : ℝ :=
   sparseEntropy kind.degCorr A b + partitionDL b + degreeDL kind (blockEdges A b) b (degree A) +
@@ -145,8 +157,9 @@ noncomputable def upperEntropy (E : ℕ) : {n : ℕ} → (Fin n → Fin n → �
   | _, _, .top => edgesDL 1 E
   | _, e, .step _ b h => denseEntropy e b + partitionDL b + upperEntropy E (blockEdges e b) h
 
-/-- `NestedBlockState.entropy()` with its default arguments: the bottom level without the edge
-description length, and the upper levels. -/
+/-- `NestedBlockState.entropy()` with the arguments of the module docstring (the defaults, with
+`deg_corr` and `degree_dl_kind` of the bottom level set by the kind of degree prior): the bottom
+level without the edge description length, and the upper levels. -/
 noncomputable def nestedEntropy (kind : DegreePriorKind) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) (h : Hierarchy B) : ℝ :=
   sparseEntropy kind.degCorr A b + partitionDL b + degreeDL kind (blockEdges A b) b (degree A) +
@@ -167,60 +180,8 @@ def Hierarchy.AllSurjective : {n : ℕ} → Hierarchy n → Prop
 open Finset
 open scoped Nat
 
-/-- The number `e_r` of half-edges of group `r` is the sum of the degrees of its nodes. -/
-private theorem edgeTotal_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m)
-    (r : Fin m) : edgeTotal (blockEdges A b) r = degreeTotal (degree A) b r := by
-  simp only [edgeTotal, blockEdges, degreeTotal, degree]
-  rw [sum_comm]
-  exact sum_congr rfl fun i _ => sum_fiberwise univ b (A i)
-
-/-- `∑_rs e_rs = ∑_ij A_ij`. -/
-private theorem sum_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
-    ∑ r, ∑ s, blockEdges A b r s = ∑ i, ∑ j, A i j := by
-  have h := fun r => edgeTotal_blockEdges A b r
-  simp only [edgeTotal] at h
-  simp only [h, degreeTotal, degree]
-  exact sum_fiberwise univ b _
-
-/-- The edge counts between the groups of a multigraph are the adjacency counts of a multigraph
-on the groups. -/
-private theorem isAdj_blockEdges {n m : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
-    (b : Fin n → Fin m) : IsAdj (blockEdges A b) := by
-  refine ⟨fun r s => ?_, fun r => ?_⟩
-  · rw [blockEdges_eq_ofAdj hA, blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.blockEdges_comm _ _ _ _
-  · rw [blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.even_blockEdges_self _ _ _
-
-/-- The handshake lemma: `∑_ij A_ij = 2E`. -/
-private theorem sum_eq_two_mul_numEdges {n : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :
-    ∑ i, ∑ j, A i j = 2 * numEdges A := by
-  have h : ∑ i, ∑ j, A i j = 2 * (NetworkScience.Multigraph.ofAdj A).numEdges := by
-    rw [← NetworkScience.Multigraph.sum_adj_prod, adj_ofAdj hA, Fintype.sum_prod_type]
-  rw [numEdges, h]
-  omega
-
-private theorem multichoose_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < Nat.multichoose n k := by
-  rw [Nat.multichoose_eq]
-  exact Nat.choose_pos (by omega)
-
 private theorem half_succ_pos {n : ℕ} (hn : 0 < n) : 0 < n * (n + 1) / 2 :=
   Nat.div_pos (Nat.mul_le_mul hn (by omega : 2 ≤ n + 1)) two_pos
-
-private theorem blockSize_pos {n m : ℕ} {b : Fin n → Fin m} (hb : Function.Surjective b)
-    (r : Fin m) : 0 < blockSize b r := by
-  obtain ⟨i, hi⟩ := hb r
-  exact card_pos.2 ⟨i, by simp [hi]⟩
-
-private theorem restrictedPartitionCount_pos (k : ℕ) {n : ℕ} (hn : 0 < n) :
-    0 < restrictedPartitionCount k n := by
-  refine card_pos.2 ⟨Nat.Partition.indiscrete k, ?_⟩
-  simp only [mem_filter, mem_univ, true_and]
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp
-  · rw [Nat.Partition.indiscrete_parts hk.ne']
-    simp only [Multiset.card_singleton]
-    omega
 
 /-- `ln (2m)!! = ln m! + m ln 2`. -/
 private theorem log_doubleFactorial {x : ℕ} (hx : Even x) :
@@ -248,10 +209,6 @@ private theorem likelihood_eq {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (b : 
     likelihood (degree A) (blockEdges A b) b A = xi A / omega (blockEdges A b) := by
   rw [equation3, ite_eq_left ⟨hA, rfl, rfl⟩]
 
-private theorem xi_pos {n : ℕ} (A : Fin n → Fin n → ℕ) : 0 < xi A := by
-  unfold xi
-  positivity
-
 /-- `-ln P(A | k, e, b) = ln Ω(e) - ln Ξ(A)`. -/
 private theorem neg_log_likelihood {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (b : Fin N → Fin B) :
     -Real.log (likelihood (degree A) (blockEdges A b) b A) =
@@ -260,7 +217,8 @@ private theorem neg_log_likelihood {A : Fin N → Fin N → ℕ} (hA : IsAdj A) 
           ∑ r, Real.log ((blockEdges A b r r)‼ : ℝ))) -
       (∑ i, Real.log ((degree A i)! : ℝ) -
         ((∑ i, ∑ j ∈ Ioi i, Real.log ((A i j)! : ℝ)) + ∑ i, Real.log ((A i i)‼ : ℝ))) := by
-  rw [likelihood_eq hA, Real.log_div (xi_pos A).ne' (by rw [omega_eq_xi]; exact (xi_pos _).ne'),
+  rw [likelihood_eq hA,
+    Real.log_div (zero_lt_xi A).ne' (by rw [omega_eq_xi]; exact (zero_lt_xi _).ne'),
     omega_eq_xi, log_xi A, log_xi (blockEdges A b)]
   simp only [degree, edgeTotal]
   ring
@@ -302,7 +260,7 @@ private theorem sparseEntropy_eq (degCorr : Bool) {A : Fin N → Fin N → ℕ} 
       · rw [log_doubleFactorial (hA.2 i)]
       · obtain h0 | h0 : A i i = 0 ∨ A i i = 1 := by omega
         all_goals simp [h0]
-  have hE := isAdj_blockEdges hA b
+  have hE := isAdj_blockEdges_of_isAdj hA b
   have hdeg : (if degCorr = true then ∑ i, GraphTool.degEntropy (degree A i) else 0) =
       (if degCorr = true then -∑ i, Real.log ((degree A i)! : ℝ) else 0) := by
     simp only [GraphTool.degEntropy, sum_neg_distrib]
@@ -319,7 +277,7 @@ private theorem partitionDL_eq {n m : ℕ} {b : Fin n → Fin m} (hb : Function.
   have hm : 0 < m := Fin.pos (b ⟨0, hn⟩)
   have hC : (0 : ℝ) < (n - 1).choose (m - 1) := by exact_mod_cast Nat.choose_pos (by omega)
   have hcount : #({r | 0 < blockSize b r} : Finset (Fin m)) = m := by
-    rw [filter_true_of_mem fun r _ => blockSize_pos hb r, card_univ, Fintype.card_fin]
+    rw [filter_true_of_mem fun r _ => blockSize_pos_of_surjective hb r, card_univ, Fintype.card_fin]
   rw [GraphTool.partitionDL, hcount, partitionPrior, ite_eq_left hb, GraphTool.lbinom,
     Real.log_div (by positivity) (by positivity), Real.log_div (by positivity) hC.ne',
     Real.log_div (by positivity) (by positivity), Real.log_prod fun r _ => by positivity]
@@ -355,10 +313,12 @@ private theorem denseEntropy_eq {n m : ℕ} {e : Fin n → Fin n → ℕ} (he : 
     0 < multigraphSBM e b ∧ GraphTool.denseEntropy e b = -Real.log (multigraphSBM e b) := by
   have h1 : ∀ r s, (0 : ℝ) <
       Nat.multichoose (blockSize b r * blockSize b s) (blockEdges e b r s) := fun r s => by
-    exact_mod_cast multichoose_pos (Nat.mul_pos (blockSize_pos hb r) (blockSize_pos hb s)) _
+    exact_mod_cast Nat.multichoose_pos
+      (Nat.mul_pos (blockSize_pos_of_surjective hb r) (blockSize_pos_of_surjective hb s)) _
   have h2 : ∀ r, (0 : ℝ) <
       Nat.multichoose (blockSize b r * (blockSize b r + 1) / 2) (blockEdges e b r r / 2) :=
-    fun r => by exact_mod_cast multichoose_pos (half_succ_pos (blockSize_pos hb r)) _
+    fun r => by
+      exact_mod_cast Nat.multichoose_pos (half_succ_pos (blockSize_pos_of_surjective hb r)) _
   have hX : (0 : ℝ) < ∏ r, ∏ s ∈ Ioi r,
       (Nat.multichoose (blockSize b r * blockSize b s) (blockEdges e b r s) : ℝ) :=
     prod_pos fun r _ => prod_pos fun s _ => h1 r s
@@ -406,8 +366,8 @@ private theorem upperEntropy_eq (E : ℕ) :
       norm_num [Nat.choose_self]
   | _, .step hn b h, e, he, hs, hh => by
       obtain ⟨hb, hh⟩ := hh
-      obtain ⟨hpos, heq⟩ := upperEntropy_eq E h (blockEdges e b) (isAdj_blockEdges he b)
-        (by rw [sum_blockEdges]; exact hs) hh
+      obtain ⟨hpos, heq⟩ := upperEntropy_eq E h (blockEdges e b) (isAdj_blockEdges_of_isAdj he b)
+        (by rw [sum_sum_blockEdges]; exact hs) hh
       obtain ⟨h1, hd⟩ := denseEntropy_eq he hb
       have h2 : 0 < partitionPrior b := partitionPrior_pos hb (by omega)
       rw [hierarchyPrior, GraphTool.upperEntropy]
@@ -427,8 +387,9 @@ private theorem degreeDL_eq (kind : DegreePriorKind) {A : Fin N → Fin N → �
           GraphTool.degreeDL kind (blockEdges A b) b (degree A) =
         ∑ r, Real.log ((edgeTotal (blockEdges A b) r)! : ℝ) - ∑ i, Real.log ((degree A i)! : ℝ) -
           Real.log (degreePrior kind (blockEdges A b) b (degree A)) := by
-  have hk : DegreesFit (degree A) b (blockEdges A b) := fun r => (edgeTotal_blockEdges A b r).symm
-  have hn := fun r => blockSize_pos hb r
+  have hk : DegreesFit (degree A) b (blockEdges A b) := fun r =>
+    (edgeTotal_blockEdges_eq_degreeTotal A b r).symm
+  have hn := fun r => blockSize_pos_of_surjective hb r
   have hfib : ∑ r, ∑ i with b i = r, Real.log ((degree A i)! : ℝ) =
       ∑ i, Real.log ((degree A i)! : ℝ) := sum_fiberwise univ b _
   cases kind
@@ -461,7 +422,7 @@ private theorem degreeDL_eq (kind : DegreePriorKind) {A : Fin N → Fin N → �
   · -- the uniform prior: `P(k | e, b) = ∏_r ((n_r e_r))⁻¹`
     have hterm : ∀ r, (0 : ℝ) <
         Nat.multichoose (blockSize b r) (edgeTotal (blockEdges A b) r) := fun r => by
-      exact_mod_cast multichoose_pos (hn r) _
+      exact_mod_cast Nat.multichoose_pos (hn r) _
     have hD : degreePrior .uniform (blockEdges A b) b (degree A) =
         ∏ r, ((Nat.multichoose (blockSize b r) (edgeTotal (blockEdges A b) r) : ℕ) : ℝ)⁻¹ := by
       rw [degreePrior, ite_eq_left hk]
@@ -475,7 +436,7 @@ private theorem degreeDL_eq (kind : DegreePriorKind) {A : Fin N → Fin N → �
   · -- the prior given the degree distribution: `P(k | e, b) = ∏_r ∏_d η_d^r! / n_r! q(e_r, n_r)⁻¹`
     have hq : ∀ r, (0 : ℝ) <
         restrictedPartitionCount (edgeTotal (blockEdges A b) r) (blockSize b r) := fun r => by
-      exact_mod_cast restrictedPartitionCount_pos _ (hn r)
+      exact_mod_cast restrictedPartitionCount_pos_of_pos _ (hn r)
     have hterm : ∀ r, (0 : ℝ) <
         (∏ d ∈ range (edgeTotal (blockEdges A b) r + 1),
           ((degreeCount (degree A) b r d)! : ℝ)) / ((blockSize b r)! : ℝ) /
@@ -512,18 +473,18 @@ theorem flatEntropy_eq_neg_log_flatJoint (kind : DegreePriorKind) (A : Fin N →
   have hB : 0 < B := Fin.pos (b ⟨0, hN⟩)
   have hL : 0 < likelihood (degree A) (blockEdges A b) b A := by
     rw [likelihood_eq hA]
-    exact div_pos (xi_pos A) (by rw [omega_eq_xi]; exact xi_pos _)
+    exact div_pos (zero_lt_xi A) (by rw [omega_eq_xi]; exact zero_lt_xi _)
   obtain ⟨hD, hdeg⟩ := degreeDL_eq kind (A := A) hb
   have hs : ∑ r, ∑ s, blockEdges A b r s = 2 * numEdges A := by
-    rw [sum_blockEdges, sum_eq_two_mul_numEdges hA]
+    rw [sum_sum_blockEdges, sum_sum_eq_two_mul_numEdges hA]
   have hPe : 0 < edgePriorUniform (numEdges A) (blockEdges A b) := by
-    rw [edgePriorUniform, ite_eq_left ⟨isAdj_blockEdges hA b, hs⟩]
-    exact inv_pos.2 (by exact_mod_cast (multichoose_pos (half_succ_pos hB) _))
+    rw [edgePriorUniform, ite_eq_left ⟨isAdj_blockEdges_of_isAdj hA b, hs⟩]
+    exact inv_pos.2 (by exact_mod_cast (Nat.multichoose_pos (half_succ_pos hB) _))
   have hPb := partitionPrior_pos hb hN
   have hlik := neg_log_likelihood hA b
   rw [flatJoint, Real.log_mul (by positivity) hPb.ne', Real.log_mul (by positivity) hPe.ne',
     Real.log_mul hL.ne' hD.ne', flatEntropy, sparseEntropy_eq _ hA b, partitionDL_eq hb hN,
-    edgesDL_eq _ (isAdj_blockEdges hA b) hs]
+    edgesDL_eq _ (isAdj_blockEdges_of_isAdj hA b) hs]
   linarith
 
 open GraphTool in
@@ -537,12 +498,12 @@ theorem nestedEntropy_eq_neg_log_nestedJoint (kind : DegreePriorKind) (A : Fin N
     nestedEntropy kind A b h = -Real.log (nestedJoint kind (numEdges A) A b h) := by
   have hL : 0 < likelihood (degree A) (blockEdges A b) b A := by
     rw [likelihood_eq hA]
-    exact div_pos (xi_pos A) (by rw [omega_eq_xi]; exact xi_pos _)
+    exact div_pos (zero_lt_xi A) (by rw [omega_eq_xi]; exact zero_lt_xi _)
   obtain ⟨hD, hdeg⟩ := degreeDL_eq kind (A := A) hb
   have hs : ∑ r, ∑ s, blockEdges A b r s = 2 * numEdges A := by
-    rw [sum_blockEdges, sum_eq_two_mul_numEdges hA]
-  obtain ⟨hP, hup⟩ := upperEntropy_eq (numEdges A) h (blockEdges A b) (isAdj_blockEdges hA b) hs
-    hh
+    rw [sum_sum_blockEdges, sum_sum_eq_two_mul_numEdges hA]
+  obtain ⟨hP, hup⟩ := upperEntropy_eq (numEdges A) h (blockEdges A b)
+    (isAdj_blockEdges_of_isAdj hA b) hs hh
   have hPb := partitionPrior_pos hb hN
   have hlik := neg_log_likelihood hA b
   rw [nestedJoint, Real.log_mul (by positivity) hP.ne', Real.log_mul (by positivity) hPb.ne',

@@ -82,15 +82,6 @@ private theorem nestedJoint_eq_bottomFactor (kind : DegreePriorKind) (E : ℕ)
     nestedJoint kind E A b h = bottomFactor kind A b * hierarchyPrior E (blockEdges A b) h :=
   rfl
 
-/-- Merging groups keeps the total of the edge counts: `∑_{rs} ê_rs(e, b) = ∑_{ij} e_ij`. -/
-private theorem sum_sum_blockEdges {n m : ℕ} (e : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
-    ∑ r, ∑ s, blockEdges e b r s = ∑ i, ∑ j, e i j := by
-  simp only [blockEdges]
-  rw [← sum_fiberwise univ b (fun i => ∑ j, e i j)]
-  refine sum_congr rfl fun r _ => ?_
-  rw [sum_comm]
-  exact sum_congr rfl fun i _ => sum_fiberwise univ b (e i)
-
 /-- The prior of a hierarchy factorizes over its upper levels (Eqs. (41)-(43)): the product of
 the factors `P(e_{l-1}, b_l | e_l)`, times the indicator that the edge count at the top is `2E`
 (the total of the edge counts, which every level keeps). -/
@@ -179,16 +170,6 @@ private theorem xi_A₂ : xi A₂ = 1 := by
   have h1 : Ioi (1 : Fin 2) = ∅ := by decide
   simp [xi, degree, Fin.prod_univ_two, Fin.sum_univ_two, h0, h1]
 
-/-- `q(m, n) > 0` for `n ≥ 1`: the partition of `m` into one part (none for `m = 0`). -/
-private theorem restrictedPartitionCount_pos (m : ℕ) {n : ℕ} (hn : 1 ≤ n) :
-    0 < restrictedPartitionCount m n := by
-  refine card_pos.2 ⟨Nat.Partition.indiscrete m, ?_⟩
-  simp only [mem_filter, mem_univ, true_and]
-  rcases eq_or_ne m 0 with rfl | hm
-  · simp [Nat.Partition.indiscrete, Nat.Partition.ofSums]
-  · rw [Nat.Partition.indiscrete_parts hm]
-    simpa using hn
-
 /-- The two partitions of the two nodes into two groups, `01` and `10`: each keeps the edge counts
 `A`, has groups of size `1`, and fits the degrees. -/
 private theorem split_facts {c : Fin 2 → Fin 2} (hc : c = ![0, 1] ∨ c = ![1, 0]) :
@@ -240,7 +221,7 @@ private theorem bottomFactor_oneGroup_ne_zero (kind : DegreePriorKind) :
     rw [hbe, degree_A₂]
     unfold degreePrior
     rw [ite_eq_left hfit]
-    have hq := restrictedPartitionCount_pos 2 (n := 2) (by norm_num)
+    have hq := restrictedPartitionCount_pos_of_pos 2 (n := 2) (by norm_num)
     cases kind <;> simp [edgeTotal, hsize, prod_range_succ, Nat.factorial, hq.ne',
       Nat.factorial_ne_zero]
   exact mul_ne_zero (mul_ne_zero hlik hdp) hpp
@@ -522,15 +503,6 @@ private theorem keepsNextLevel_refl {n m : ℕ} (e : Fin n → Fin n → ℕ) (c
   | top => trivial
   | step => rfl
 
-/-- The edge counts between the groups of a multigraph form a multigraph on the groups. -/
-private theorem isAdj_blockEdges_of_isAdj {n m : ℕ} {e : Fin n → Fin n → ℕ} (he : IsAdj e)
-    (b : Fin n → Fin m) : IsAdj (blockEdges e b) := by
-  refine ⟨fun r s => ?_, fun r => ?_⟩
-  · rw [blockEdges_eq_ofAdj he, blockEdges_eq_ofAdj he]
-    exact NetworkScience.Multigraph.blockEdges_comm _ _ _ _
-  · rw [blockEdges_eq_ofAdj he]
-    exact NetworkScience.Multigraph.even_blockEdges_self _ _ _
-
 /-- The factor `P(e_{l-1} | e_l, b_l)` of Eq. (42) depends on the multigraph `e_{l-1}` only
 through its edge counts `e_l` between the groups of `b_l`. -/
 private theorem multigraphSBM_congr {n m : ℕ} {G G' : Fin n → Fin n → ℕ} (hG : IsAdj G)
@@ -586,7 +558,13 @@ Given the network, the bottom partition, the levels below (`pre`) and the hierar
 (`rest`), the conditional distribution of the partition `b_l` of the level with edge counts
 `e_{l-1}` below it, over the partitions that keep the edge counts `e_{l+1}` of the level above, is
 proportional to `P(e_{l-1} | e_l, b_l) P(b_l)`. The hypothesis is that the conditioning event has
-positive probability. -/
+positive probability.
+
+Departure from the paper: the paper reads the per-level posteriors of Eq. (76) off the second
+equality of Eq. (75), which is false (`equation75_counterexample`, `equation75_not_summable`). The
+proof computes the conditional from the factorization of the joint by levels, the numerator of the
+first equality of Eq. (75): the factors of the levels below and above do not depend on the
+partition of this level among those that keep `e_{l+1}`, and cancel in the ratio. -/
 theorem sec6_levelConditional (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) {n m : ℕ} (pre : HierarchyPrefix B n) (hn : 2 ≤ n) (c : Fin n → Fin m)
     (rest : Hierarchy m)
@@ -626,7 +604,13 @@ open scoped Classical in
 level (`e_0 = A`). Given the network and the hierarchy `h` above, the conditional distribution of
 the bottom partition, over the partitions that keep the edge counts `e_2` of the level above, is
 proportional to `P(A | k, e_1, b_1) P(k | e_1, b_1) P(b_1)`. The hypothesis is that the
-conditioning event has positive probability. -/
+conditioning event has positive probability.
+
+Departure from the paper: the paper reads the per-level posteriors of Eq. (76) off the second
+equality of Eq. (75), which is false (`equation75_counterexample`, `equation75_not_summable`). The
+proof computes the conditional from the factorization of the joint by levels, the numerator of the
+first equality of Eq. (75): the prior of the hierarchy above does not depend on the bottom
+partition among those that keep `e_2`, and cancels in the ratio. -/
 theorem sec6_bottomConditional (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) (h : Hierarchy B)
     (hpos : ∑ c : Fin N → Fin B with KeepsNextLevel A b c h, nestedJoint kind E A c h ≠ 0) :
@@ -808,11 +792,32 @@ theorem sec6_beta_decrease {Δ : ℝ} (ρ : ℝ) (hΔ : Δ < 0) :
   have h2 := (tendsto_const_nhds (x := (1 : ℝ))).min (h.mul_const ρ)
   simpa [temperedAcceptance] using h2
 
+/-- **Sec. VI** (`peixoto2017:sec6:beta`). The replacement `Δ ln P → β Δ ln P` in the acceptance
+of Eq. (77) gives the Metropolis-Hastings step of the target `π^β`: for a positive `π`, the step of
+`mhStep` with the target `π^β` proposes with `Q` and accepts with `temperedAcceptance β Δ ρ`, where
+`Δ = ln π y - ln π x` and `ρ = Q y x / Q x y`, since `e^{β Δ} = π y^β / π x^β`; and it satisfies
+detailed balance with respect to `π^β` (`sec6_detailedBalance` with the target `π^β`). -/
+theorem sec6_beta_detailedBalance {α : Type*} (π : α → ℝ) (Q : α → α → ℝ) (hπ : ∀ x, 0 < π x)
+    (hQ : ∀ x y, 0 ≤ Q x y) (β : ℝ) (x y : α) :
+    mhStep (fun z => π z ^ β) Q x y =
+        Q x y * temperedAcceptance β (Real.log (π y) - Real.log (π x)) (Q y x / Q x y) ∧
+      π x ^ β * mhStep (fun z => π z ^ β) Q x y = π y ^ β * mhStep (fun z => π z ^ β) Q y x := by
+  refine ⟨?_, sec6_detailedBalance (fun z => π z ^ β) Q (fun z => Real.rpow_pos_of_pos (hπ z) β)
+    hQ x y⟩
+  -- `e^{β (ln π y - ln π x)} = π y^β / π x^β`
+  have hexp : Real.exp (β * (Real.log (π y) - Real.log (π x))) = π y ^ β / π x ^ β := by
+    rw [Real.rpow_def_of_pos (hπ y), Real.rpow_def_of_pos (hπ x), ← Real.exp_sub]
+    congr 1
+    ring
+  simp only [mhStep, temperedAcceptance]
+  rw [hexp, div_mul_div_comm]
+
 open scoped Classical in
 /-- **Sec. VI** (`peixoto2017:sec6:beta`). On a nonempty finite set of states with `π > 0`, as
-`β → ∞` the law `π^β / ∑ π^β` gives the set of the maximizers of `π` a mass tending to `1`. It is
-the law that the Metropolis-Hastings chain samples after the replacement `Δ ln P → β Δ ln P`
-(`temperedAcceptance`), so that at large `β` the chain yields the maximum. -/
+`β → ∞` the law `π^β / ∑ π^β` gives the set of the maximizers of `π` a mass tending to `1`. The
+chain with the acceptance `temperedAcceptance` (the replacement `Δ ln P → β Δ ln P`) is the
+Metropolis-Hastings chain of the target `π^β`, which satisfies detailed balance with respect to
+this law (`sec6_beta_detailedBalance`); at large `β` the law is concentrated on the maximum. -/
 theorem sec6_beta_concentration {α : Type*} [Fintype α] [Nonempty α] (π : α → ℝ)
     (hπ : ∀ x, 0 < π x) :
     Filter.Tendsto (fun β : ℝ => ∑ x with ∀ y, π y ≤ π x, π x ^ β / ∑ y, π y ^ β)

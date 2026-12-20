@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Logic.Relation
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Peixoto2017.External.Frechet1938.Basic
 import Peixoto2017.Bridges
 import Peixoto2017.Model
 import Peixoto2017.Sampling
@@ -47,9 +48,7 @@ acceptance `0`. The moves that such a chain accepts are those whose reverse is a
 irreducibility that the chain needs is that of these moves (`sec6_constraint`). The rule for the
 labels matters on the hierarchies of depth exactly `L` (every level below the top with two groups
 or more): there, if an emptied group took the label of the last group instead, the two labelled
-partitions of `N = 2` nodes into two groups would not be joined at depth `2`, while with the rule
-above the moves join any two states for `N ≤ 4, L ≤ 4`, for `N = 5, L ≤ 3` and for `N = 6, L = 2`
-(by enumeration).
+partitions of `N = 2` nodes into two groups would not be joined at depth `2`.
 
 ## The chain
 
@@ -58,8 +57,8 @@ move is row-stochastic, irreducible (from `sec6_constraint`), has a positive dia
 proposal of the current group, `s = r`, is a move that stays), hence is primitive, and has the
 posterior as its stationary law (detailed balance, `sec6_detailedBalance`). Its powers converge to
 the posterior by Fréchet 1938's convergence theorem for regular finite chains, taken here as the
-hypothesis `Frechet1938Convergence`. Here the chain picks a level, an object and a target at
-random at each step; a sweep that visits the levels and the objects in a fixed order composes
+hypothesis `External.Frechet1938.Convergence`. Here the chain picks a level, an object and a target
+at random at each step; a sweep that visits the levels and the objects in a fixed order composes
 kernels that each keep the posterior stationary, and is not covered.
 
 Each acceptance of Eq. (77) needs only the ratio `π(y)/π(x)`; a move at level `l` changes only
@@ -860,8 +859,7 @@ theorem sum_hierarchyPosterior (kind : DegreePriorKind) {E : ℕ} {A : Fin N →
 /-! ## Finite Markov chains
 
 Stationary laws and detailed balance for a transition matrix on a finite set of states, and the
-statement of Fréchet 1938's convergence theorem for regular finite chains
-(`Frechet1938Convergence`). -/
+primitivity of an irreducible matrix with a positive diagonal. -/
 
 section FiniteChains
 
@@ -888,16 +886,6 @@ theorem IsReversible.isStationary [DecidableEq S] {P : Matrix S S ℝ} {π : S �
     _ = π y := by rw [Matrix.sum_row_of_mem_rowStochastic hP y, mul_one]
 
 end FiniteChains
-
-/-- **Fréchet's convergence theorem for regular finite chains** (Fréchet 1938), the result that
-the convergence of the chain of Sec. VI rests on: for a row-stochastic matrix `P` on a finite
-nonempty set of states that is regular (primitive: some power has all entries positive;
-equivalently, irreducible with circuits of lengths of greatest common divisor one) and a
-stationary law `π` of `P`, the `N`-step transition probabilities `(P ^ N) i j` tend to `π j`. -/
-def Frechet1938Convergence : Prop :=
-  ∀ (S : Type) [Fintype S] [DecidableEq S] [Nonempty S] (P : Matrix S S ℝ),
-    P ∈ Matrix.rowStochastic ℝ S → P.IsPrimitive → ∀ {π : S → ℝ}, IsStationary P π →
-      ∀ i j, Tendsto (fun N : ℕ ↦ (P ^ N) i j) atTop (𝓝 (π j))
 
 /-- For a nonnegative matrix, a positive entry `(P ^ k) i j` and a positive entry `P j l` give a
 positive entry `(P ^ (k + 1)) i l`. -/
@@ -993,8 +981,8 @@ theorem mhMatrix_isReversible {π : S → ℝ} (hπ : ∀ x, 0 < π x) {Q : Matr
 
 /-- The diagonal of the Metropolis-Hastings matrix is at least that of the proposal: a proposal
 to stay is always accepted. -/
-theorem le_mhMatrix_self {π : S → ℝ} (hπ : ∀ x, 0 < π x) {Q : Matrix S S ℝ}
-    (hQ : Q ∈ Matrix.rowStochastic ℝ S) (x : S) : Q x x ≤ mhMatrix π Q x x := by
+theorem le_mhMatrix_self {π : S → ℝ} {Q : Matrix S S ℝ} (hQ : Q ∈ Matrix.rowStochastic ℝ S)
+    (x : S) : Q x x ≤ mhMatrix π Q x x := by
   have := sum_mhStep_le (π := π) hQ x
   rw [mhMatrix_self]
   linarith
@@ -1011,11 +999,11 @@ variable {N L : ℕ} {π : LabelledHierarchy N L → ℝ}
 /-- The diagonal of the Metropolis-Hastings matrix is positive: at depth `L ≥ 2` the proposal to
 stay is a move, always accepted; at depth `L ≤ 1` there is one state at most, which stays with
 probability `1`. -/
-private theorem mhMatrix_self_pos (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowStochastic ℝ _)
+private theorem mhMatrix_self_pos (hQ : Q ∈ Matrix.rowStochastic ℝ _)
     (hmove : ∀ x y, x.Move y → 0 < Q x y) (x : LabelledHierarchy N L) :
     0 < mhMatrix π Q x x := by
   by_cases hL : 2 ≤ L
-  · exact (hmove x x (x.move_self hL)).trans_le (le_mhMatrix_self hπ hQ x)
+  · exact (hmove x x (x.move_self hL)).trans_le (le_mhMatrix_self hQ x)
   have hsub : ∀ y : LabelledHierarchy N L, y = x := fun y =>
     LabelledHierarchy.eq_of_label _ _ fun k i => by
       rcases Nat.eq_zero_or_pos k with rfl | hk
@@ -1040,7 +1028,7 @@ theorem sec6_ergodic_irreducible (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowS
     rintro a b ⟨hab, hba⟩
     by_cases h : a = b
     · subst h
-      exact mhMatrix_self_pos hπ hQ hmove a
+      exact mhMatrix_self_pos hQ hmove a
     · rw [mhMatrix_of_ne h]
       have h1 := hmove a b hab
       exact mul_pos h1 (lt_min one_pos
@@ -1057,23 +1045,23 @@ theorem sec6_ergodic_irreducible (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowS
       obtain ⟨k, hk⟩ := ih
       exact ⟨k + 1, pow_succ_apply_pos hP.1 hk (hR _ _ hbc)⟩
   obtain ⟨k, hk⟩ := hpath y (sec6_constraint x y)
-  exact ⟨k + 1, Nat.succ_pos _, pow_succ_apply_pos hP.1 hk (mhMatrix_self_pos hπ hQ hmove y)⟩
+  exact ⟨k + 1, Nat.succ_pos _, pow_succ_apply_pos hP.1 hk (mhMatrix_self_pos hQ hmove y)⟩
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), aperiodicity, which the convergence needs beyond
 the paper's "ergodicity": every state has a positive probability of staying, since the proposal of
 the current group (`s = r`) is a move that stays (`LabelledHierarchy.move_self`), always
 accepted; at depth `L ≤ 1` there is at most one state. -/
-theorem sec6_ergodic_stay (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowStochastic ℝ _)
+theorem sec6_ergodic_stay (hQ : Q ∈ Matrix.rowStochastic ℝ _)
     (hmove : ∀ x y, x.Move y → 0 < Q x y) (x : LabelledHierarchy N L) :
     0 < mhMatrix π Q x x :=
-  mhMatrix_self_pos hπ hQ hmove x
+  mhMatrix_self_pos hQ hmove x
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), primitivity: irreducible with a positive diagonal,
 the Metropolis-Hastings matrix is primitive. -/
 theorem sec6_ergodic_primitive (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowStochastic ℝ _)
     (hmove : ∀ x y, x.Move y → 0 < Q x y) : (mhMatrix π Q).IsPrimitive :=
   isPrimitive_of_isIrreducible_of_diag_pos (sec6_ergodic_irreducible hπ hQ hmove)
-    (sec6_ergodic_stay hπ hQ hmove)
+    (sec6_ergodic_stay hQ hmove)
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), stationarity: for a multigraph `A` with `E` edges,
 the posterior on the labelled hierarchies is a stationary law of the Metropolis-Hastings matrix,
@@ -1092,8 +1080,19 @@ hierarchies of depth `L` of a multigraph `A` with `E` edges, with a row-stochast
 gives every move a positive probability and the posterior as its target, samples the posterior
 eventually: from every state `x`, the probability of being at `y` after `n` steps tends to the
 posterior of `y`. Fréchet 1938's convergence theorem for regular finite chains is the
-hypothesis `Frechet1938Convergence`. -/
-theorem sec6_ergodic (hconv : Frechet1938Convergence) (kind : DegreePriorKind) {E : ℕ}
+hypothesis `hconv`, `External.Frechet1938.Convergence`.
+
+The statement covers one Metropolis-Hastings kernel whose proposal `Q` ranges over all the levels,
+all the objects and all the target groups at once: each step proposes a move of one object at one
+level, chosen at random. The paper's algorithm samples each level separately, from its posterior
+conditioned on the other levels, and in sweeps that attempt one move for each node in turn; the
+composition of these kernels is not covered.
+
+Proof: the matrix is row-stochastic (`mhMatrix_mem_rowStochastic`) and primitive
+(`sec6_ergodic_primitive`: irreducible by `sec6_constraint`, with a positive diagonal), and the
+posterior is its stationary law (`sec6_ergodic_stationary`, by detailed balance); Fréchet's theorem
+gives the convergence. -/
+theorem sec6_ergodic (hconv : External.Frechet1938.Convergence) (kind : DegreePriorKind) {E : ℕ}
     {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (hE : numEdges A = E)
     (hQ : Q ∈ Matrix.rowStochastic ℝ _) (hmove : ∀ x y, x.Move y → 0 < Q x y)
     (x y : LabelledHierarchy N L) :

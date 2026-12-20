@@ -2,11 +2,11 @@ module
 
 public import Peixoto2017.Defs
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import NetworkScience.Multigraph.Directed
 import Mathlib.GroupTheory.Perm.DomMulAct
 import NetworkScience.Count.Directed
-import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
-import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Peixoto2017.DegreePrior
 
 /-! # Peixoto 2017, Appendix B: directed networks (exact parts)
 
@@ -19,14 +19,16 @@ once in `A i i`; nothing is required of `A`. As in the paper, `k⁺_i = ∑_j A_
 
 The directed likelihood is the law of the multigraph of a uniformly random bijection from the
 out-half-edges to the in-half-edges, among those with `e_rs` edges from `r` to `s`, and its
-formula is Eq. (B1); the directed multigraph SBM of the hierarchy (Eq. (B2)), the uniform degree
-prior (Eq. (B3)) and the non-degree-corrected degree probability (Eq. (B6)) are probability
-distributions, and Eq. (B7) is the resulting likelihood. The prior conditioned on the joint
-(in, out)-degree counts of Eqs. (B4)-(B5) is not a probability distribution, because the number of
-joint count tables is not `q(e⁺_r, n_r) q(e⁻_r, n_r)`; it is one with the uniform hyperprior over
-the joint count tables in place of Eq. (B5) (`dirDegreePriorJointCorrected`). graph-tool
-conditions on the separate in- and out-degree counts instead, which also gives a probability
-distribution (`dirDegreePrior .distributed`). -/
+formula is Eq. (B1); the directed multigraph SBM of the hierarchy (Eq. (B2)) is a probability
+distribution. The directed degree priors are products of two undirected priors of Sec. III C, one
+for the in-degree sequence and one for the out-degree sequence (`dirDegreePrior_eq_mul`), so that
+the uniform degree prior (Eq. (B3)) and the non-degree-corrected degree probability (Eq. (B6)) are
+probability distributions, and Eq. (B7) is the resulting likelihood. The prior conditioned on the
+joint (in, out)-degree counts of Eqs. (B4)-(B5) is not a probability distribution, because the
+number of joint count tables is not `q(e⁺_r, n_r) q(e⁻_r, n_r)`; it is one with the uniform
+hyperprior over the joint count tables in place of Eq. (B5) (`dirDegreePriorJointCorrected`).
+graph-tool conditions on the separate in- and out-degree counts instead, which also gives a
+probability distribution (`dirDegreePrior .distributed`). -/
 
 @[expose] public section
 
@@ -204,8 +206,6 @@ theorem appendixB_card_stub_block (k : Fin N → ℕ) (b : Fin N → Fin B) (r :
 
 /-! ## Degrees and edge counts -/
 
-/-! ## Degrees and edge counts -/
-
 /-- The in-degree `k⁺_i = ∑_j A_ji` of a directed multigraph (Peixoto 2017, Appendix B); the
 out-degree `k⁻_i = ∑_j A_ij` is `degree A i`. -/
 def inDegree (A : Fin N → Fin N → ℕ) (i : Fin N) : ℕ :=
@@ -220,6 +220,23 @@ def edgeInTotal (e : Fin B → Fin B → ℕ) (r : Fin B) : ℕ :=
 `∑_{i ∈ r} k⁺_i = e⁺_r` and `∑_{i ∈ r} k⁻_i = e⁻_r`. -/
 def DirDegreesFit (kin kout : Fin N → ℕ) (b : Fin N → Fin B) (e : Fin B → Fin B → ℕ) : Prop :=
   ∀ r, degreeTotal kin b r = edgeInTotal e r ∧ degreeTotal kout b r = edgeTotal e r
+
+/-- The in-degree of Appendix B is that of the directed multigraph with adjacency `A`. -/
+theorem inDegree_eq_directed (A : Fin N → Fin N → ℕ) (i : Fin N) :
+    inDegree A i = (NetworkScience.Multigraph.Directed.mk A).inDegree i :=
+  rfl
+
+/-- The out-degree of Appendix B (`degree`) is that of the directed multigraph with adjacency
+`A`. -/
+theorem degree_eq_directed_outDegree (A : Fin N → Fin N → ℕ) (i : Fin N) :
+    degree A i = (NetworkScience.Multigraph.Directed.mk A).outDegree i :=
+  rfl
+
+/-- The directed edge counts between groups of Appendix B are those of the directed multigraph
+with adjacency `A`. -/
+theorem blockEdges_eq_directed (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (r s : Fin B) :
+    blockEdges A b r s = (NetworkScience.Multigraph.Directed.mk A).blockEdges b r s :=
+  rfl
 
 /-! ## Eq. (B1): the directed likelihood -/
 
@@ -581,62 +598,6 @@ theorem appendixB_sum_comp_eq {V D : Type*} [Fintype V] [Fintype D] [DecidableEq
   rw [Finset.sum_congr rfl fun v hv => by rw [(Finset.mem_filter.1 hv).2], Finset.sum_const,
     smul_eq_mul, mul_comm]
 
-/-- The degree sequences of `n` nodes with sum `m`, `((n  m))` of them (stars and bars). -/
-theorem appendixB_card_piAntidiag (V : Type*) [Fintype V] [DecidableEq V] (m : ℕ) :
-    #(Finset.piAntidiag (Finset.univ : Finset V) m) = Nat.multichoose (Fintype.card V) m := by
-  rw [← Finset.card_univ, ← Finset.card_finsuppAntidiag_nat_eq_multichoose, Finset.finsuppAntidiag,
-    Finset.card_map, Finset.card_attach]
-
-/-- **Eq. (B3)**, one group: the uniform law `((n  m))⁻¹` of the degree sequences of `n` nodes
-with sum `m`, by stars and bars (`n = 0` only with `m = 0`). -/
-theorem appendixB_hasSum_uniform (V : Type*) [Fintype V] [DecidableEq V] (m : ℕ)
-    (hV : Fintype.card V = 0 → m = 0) :
-    HasSum (fun κ : V → ℕ =>
-      if ∑ v, κ v = m then ((Nat.multichoose (Fintype.card V) m : ℕ) : ℝ)⁻¹ else 0) 1 := by
-  have hzero : ∀ κ ∉ Finset.piAntidiag (Finset.univ : Finset V) m,
-      (if ∑ v, κ v = m then ((Nat.multichoose (Fintype.card V) m : ℕ) : ℝ)⁻¹ else 0) = 0 :=
-    fun κ hκ => ite_eq_right fun h => hκ (Finset.mem_piAntidiag.2 ⟨h, fun _ _ => Finset.mem_univ _⟩)
-  have hS : HasSum _ _ := hasSum_sum_of_ne_finset_zero hzero
-  convert hS using 1
-  rw [Finset.sum_congr rfl fun κ hκ => ite_eq_left (Finset.mem_piAntidiag.1 hκ).1,
-    Finset.sum_const, appendixB_card_piAntidiag, nsmul_eq_mul, mul_inv_cancel₀]
-  exact_mod_cast appendixB_multichoose_ne_zero hV
-
-/-- **Eq. (B6)**, one group: the law `m!/(n^m ∏_v κ_v!)` of the degree sequences `κ` of `n` nodes
-with sum `m`, the degrees of `m` half-edges placed independently and uniformly on the nodes; it
-sums to one by the multinomial theorem `(∑_v 1)^m = ∑_κ m!/∏_v κ_v!`. -/
-theorem appendixB_hasSum_ndc (V : Type*) [Fintype V] [DecidableEq V] (m : ℕ)
-    (hV : Fintype.card V = 0 → m = 0) :
-    HasSum (fun κ : V → ℕ => if ∑ v, κ v = m then
-      (m ! : ℝ) / ((Fintype.card V : ℝ) ^ m * ∏ v, ((κ v)! : ℝ)) else 0) 1 := by
-  have hzero : ∀ κ ∉ Finset.piAntidiag (Finset.univ : Finset V) m,
-      (if ∑ v, κ v = m then
-        (m ! : ℝ) / ((Fintype.card V : ℝ) ^ m * ∏ v, ((κ v)! : ℝ)) else 0) = 0 :=
-    fun κ hκ => ite_eq_right fun h => hκ (Finset.mem_piAntidiag.2 ⟨h, fun _ _ => Finset.mem_univ _⟩)
-  have hS : HasSum _ _ := hasSum_sum_of_ne_finset_zero hzero
-  convert hS using 1
-  have hpow : (Fintype.card V : ℝ) ^ m ≠ 0 := by
-    rcases Nat.eq_zero_or_pos (Fintype.card V) with h | h
-    · rw [hV h, pow_zero]; exact one_ne_zero
-    · exact pow_ne_zero _ (by exact_mod_cast h.ne')
-  have hmult : ∀ κ ∈ Finset.piAntidiag (Finset.univ : Finset V) m,
-      (if ∑ v, κ v = m then
-        (m ! : ℝ) / ((Fintype.card V : ℝ) ^ m * ∏ v, ((κ v)! : ℝ)) else 0) =
-        (Nat.multinomial Finset.univ κ : ℝ) / (Fintype.card V : ℝ) ^ m := by
-    intro κ hκ
-    have hsum := (Finset.mem_piAntidiag.1 hκ).1
-    rw [ite_eq_left hsum]
-    have hspec := Nat.multinomial_spec Finset.univ κ
-    rw [hsum] at hspec
-    have hprod : ∏ v, ((κ v)! : ℝ) ≠ 0 := Finset.prod_ne_zero_iff.2 fun v _ => by positivity
-    rw [← hspec]
-    push_cast
-    field_simp
-  have htotal := Finset.sum_pow_eq_sum_piAntidiag (Finset.univ : Finset V) (fun _ => (1 : ℝ)) m
-  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, one_pow,
-    Finset.prod_const_one] at htotal
-  rw [Finset.sum_congr rfl hmult, ← Finset.sum_div, ← htotal, div_self hpow]
-
 /-- The numbers of nodes with each label `d` (`#{v | τ_v = d}`), for the labellings `τ` of `n`
 nodes, grouped: `∑_τ ∏_d #{v | τ_v = d}! = n! T`, `T` the number of count vectors `η` with
 `∑_d η_d = n` (and a property `P` that depends only on `η`), since each count vector comes from
@@ -679,178 +640,6 @@ theorem appendixB_sum_prod_factorial {V D : Type*} [Fintype V] [DecidableEq V] [
     have h' : (fun d => #{v | τ v = d}) = η := funext h
     exact ⟨h' ▸ hη.2.2, h'⟩
 
-/-- The partition of `m` with `η_d` parts equal to `d`, for `d = 1, …, m`. -/
-private def appendixB_toPartition {m : ℕ} (η : Fin (m + 1) → ℕ)
-    (h : ∑ d : Fin (m + 1), (d : ℕ) * η d = m) : Nat.Partition m where
-  parts := ∑ d ∈ Finset.univ.erase 0, Multiset.replicate (η d) (d : ℕ)
-  parts_pos := by
-    intro i hi
-    obtain ⟨d, hd, hi⟩ := Multiset.mem_sum.1 hi
-    rw [(Multiset.mem_replicate.1 hi).2]
-    exact Nat.pos_of_ne_zero fun h0 => Finset.ne_of_mem_erase hd (Fin.ext h0)
-  parts_sum := by
-    rw [Multiset.sum_sum]
-    simp only [Multiset.sum_replicate, smul_eq_mul]
-    rw [Finset.sum_erase _ (by simp)]
-    exact (Finset.sum_congr rfl fun d _ => mul_comm _ _).trans h
-
-/-- **Eq. (29)**: `q(m, n)`, the number of partitions of `m` into at most `n` parts, counts the
-degree counts `η_0, …, η_m` of `n` nodes with degree sum `m` (`∑_d η_d = n`, `∑_d d η_d = m`):
-the partition has `η_d` parts equal to `d ≥ 1`, and `η_0 = n` minus its number of parts. -/
-theorem appendixB_card_degreeCounts (m n : ℕ) :
-    #{η ∈ Fintype.piFinset (fun _ : Fin (m + 1) => range (n + 1)) |
-        ∑ d, η d = n ∧ ∑ d : Fin (m + 1), (d : ℕ) * η d = m} = restrictedPartitionCount m n := by
-  rw [restrictedPartitionCount]
-  refine Finset.card_bij' (fun η hη => appendixB_toPartition η (Finset.mem_filter.1 hη).2.2)
-    (fun p _ d => if d = 0 then n - p.parts.card else p.parts.count (d : ℕ)) ?_ ?_ ?_ ?_
-  · intro η hη
-    have hsum := (Finset.mem_filter.1 hη).2.1
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    show (∑ d ∈ Finset.univ.erase 0, Multiset.replicate (η d) (d : ℕ)).card ≤ n
-    rw [Multiset.card_sum]
-    simp only [Multiset.card_replicate]
-    rw [← hsum]
-    exact Finset.sum_le_sum_of_subset (Finset.erase_subset _ _)
-  · intro p hp
-    have hcard : p.parts.card ≤ n := by simpa using hp
-    have hle : ∀ x ∈ p.parts, x ≤ m := fun x hx => p.parts_sum ▸ Multiset.le_sum_of_mem hx
-    have h0 : p.parts.count 0 = 0 :=
-      Multiset.count_eq_zero.2 fun h => (lt_irrefl 0) (p.parts_pos h)
-    have hsub : ∀ x ∈ p.parts, x ∈ range (m + 1) := fun x hx =>
-      Finset.mem_range.2 (Nat.lt_succ_of_le (hle x hx))
-    have hconv : ∀ g : ℕ → ℕ, ∑ d : Fin (m + 1),
-        g d * (if d = 0 then n - p.parts.card else p.parts.count (d : ℕ)) =
-        g 0 * (n - p.parts.card) + ∑ x ∈ range m, g (x + 1) * p.parts.count (x + 1) := by
-      intro g
-      rw [Fin.sum_univ_succ, ← Fin.sum_univ_eq_sum_range
-        (fun x => g (x + 1) * p.parts.count (x + 1))]
-      simp [Fin.succ_ne_zero]
-    have hcount : ∑ x ∈ range m, p.parts.count (x + 1) = p.parts.card := by
-      rw [← Multiset.sum_count_eq_card hsub, Finset.sum_range_succ', h0, add_zero]
-    have hsumx : ∑ x ∈ range m, (x + 1) * p.parts.count (x + 1) = m := by
-      have := Finset.sum_multiset_count_of_subset p.parts (range (m + 1))
-        (fun x hx => hsub x (Multiset.mem_toFinset.1 hx))
-      rw [p.parts_sum, Finset.sum_range_succ', h0, zero_smul, add_zero] at this
-      refine Eq.trans ?_ this.symm
-      exact Finset.sum_congr rfl fun x _ => by rw [smul_eq_mul, mul_comm]
-    simp only [Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
-    refine ⟨fun d => ?_, ?_, ?_⟩
-    · split_ifs
-      · omega
-      · have := Multiset.count_le_card (d : ℕ) p.parts
-        omega
-    · have := hconv (fun _ => 1)
-      simp only [one_mul] at this
-      rw [this, hcount]
-      omega
-    · have := hconv (fun x => x)
-      simp only [zero_mul, zero_add] at this
-      rw [this, hsumx]
-  · intro η hη
-    obtain ⟨-, hsum, -⟩ := Finset.mem_filter.1 hη
-    funext d
-    show (if d = 0 then n - (∑ d ∈ Finset.univ.erase 0, Multiset.replicate (η d) (d : ℕ)).card
-      else (∑ d ∈ Finset.univ.erase 0, Multiset.replicate (η d) (d : ℕ)).count (d : ℕ)) = η d
-    split_ifs with hd
-    · subst hd
-      rw [Multiset.card_sum]
-      simp only [Multiset.card_replicate]
-      have := Finset.add_sum_erase Finset.univ η (Finset.mem_univ 0)
-      omega
-    · rw [Multiset.count_sum']
-      simp only [Multiset.count_replicate, Fin.val_inj]
-      rw [Finset.sum_ite_eq']
-      simp [hd]
-  · intro p hp
-    have hle : ∀ x ∈ p.parts, x ≤ m := fun x hx => p.parts_sum ▸ Multiset.le_sum_of_mem hx
-    ext x
-    show (∑ d ∈ Finset.univ.erase (0 : Fin (m + 1)), Multiset.replicate
-      (if d = 0 then n - p.parts.card else p.parts.count (d : ℕ)) (d : ℕ)).count x = _
-    rw [Multiset.count_sum']
-    simp only [Multiset.count_replicate]
-    by_cases hx : 1 ≤ x ∧ x ≤ m
-    · rw [Finset.sum_eq_single (⟨x, by omega⟩ : Fin (m + 1))]
-      · have hne : (⟨x, by omega⟩ : Fin (m + 1)) ≠ 0 := fun h => by
-          have := congrArg Fin.val h; simp at this; omega
-        simp [hne]
-      · intro d hd hdx
-        rw [ite_eq_right]
-        intro h
-        exact hdx (Fin.ext h)
-      · intro h
-        exact absurd (Finset.mem_erase.2 ⟨fun h0 => by
-          have := congrArg Fin.val h0; simp at this; omega, Finset.mem_univ _⟩) h
-    · rw [Finset.sum_eq_zero]
-      · symm
-        refine Multiset.count_eq_zero.2 fun hmem => hx ⟨p.parts_pos hmem, hle x hmem⟩
-      · intro d hd
-        rw [ite_eq_right]
-        intro h
-        have hd0 : (d : ℕ) ≠ 0 := fun h0 => Finset.ne_of_mem_erase hd (Fin.ext h0)
-        exact absurd ⟨by omega, by have := d.2; omega⟩ hx
-
-/-- A labelling of the nodes by `0, …, m` with sum `m` (all of `m` on one node), when the set of
-nodes is empty only for `m = 0`. -/
-private theorem appendixB_exists_label (V : Type*) [Fintype V] [DecidableEq V] (m : ℕ)
-    (hV : Fintype.card V = 0 → m = 0) : ∃ τ : V → Fin (m + 1), ∑ v, (τ v : ℕ) = m := by
-  rcases isEmpty_or_nonempty V with hE | ⟨⟨v₀⟩⟩
-  · refine ⟨fun v => (hE.false v).elim, ?_⟩
-    rw [Finset.univ_eq_empty, Finset.sum_empty, hV Fintype.card_eq_zero]
-  · refine ⟨fun v => if v = v₀ then Fin.last m else 0, ?_⟩
-    rw [Finset.sum_eq_single v₀ (fun v _ hv => by simp [hv])
-      (fun h => absurd (Finset.mem_univ _) h)]
-    simp
-
-/-- **Eqs. (27)-(29)**, one group: the law `∏_d η_d! / n! ⋅ q(m, n)⁻¹` of the degree sequences
-`κ` of `n` nodes with sum `m`, `η_d` the number of nodes of degree `d`: grouped by their degree
-counts (`appendixB_sum_prod_factorial`), the sequences of each count vector carry
-`n!/∏_d η_d! ⋅ ∏_d η_d!/n! = 1`, and the count vectors are `q(m, n)` in number
-(`appendixB_card_degreeCounts`). -/
-theorem appendixB_hasSum_distributed (V : Type*) [Fintype V] [DecidableEq V] (m : ℕ)
-    (hV : Fintype.card V = 0 → m = 0) :
-    HasSum (fun κ : V → ℕ => if ∑ v, κ v = m then
-      (∏ d ∈ range (m + 1), ((#{v | κ v = d})! : ℝ)) / ((Fintype.card V)! : ℝ) /
-        (restrictedPartitionCount m (Fintype.card V) : ℝ) else 0) 1 := by
-  have hι : Function.Injective (fun (τ : V → Fin (m + 1)) (v : V) => (τ v : ℕ)) :=
-    fun τ τ' h => funext fun v => Fin.ext (congrFun h v)
-  rw [← hι.hasSum_iff fun κ hκ => ite_eq_right fun hs => hκ ⟨fun v => ⟨κ v, by
-    have := Finset.single_le_sum (fun v _ => Nat.zero_le (κ v)) (Finset.mem_univ v)
-    omega⟩, rfl⟩]
-  suffices h : ∑ τ : V → Fin (m + 1), (if ∑ v, (τ v : ℕ) = m then
-      (∏ d ∈ range (m + 1), ((#{v | (τ v : ℕ) = d})! : ℝ)) / ((Fintype.card V)! : ℝ) /
-        (restrictedPartitionCount m (Fintype.card V) : ℝ) else 0) = 1 by
-    rw [← h]
-    exact hasSum_fintype _
-  have hterm : ∀ τ : V → Fin (m + 1),
-      (if ∑ v, (τ v : ℕ) = m then
-        (∏ d ∈ range (m + 1), ((#{v | (τ v : ℕ) = d})! : ℝ)) / ((Fintype.card V)! : ℝ) /
-          (restrictedPartitionCount m (Fintype.card V) : ℝ) else 0) =
-      if ∑ d : Fin (m + 1), (d : ℕ) * #{v | τ v = d} = m then
-        ((∏ d, (#{v | τ v = d})! : ℕ) : ℝ) / ((Fintype.card V)! : ℝ) /
-          (restrictedPartitionCount m (Fintype.card V) : ℝ) else 0 := by
-    intro τ
-    rw [appendixB_sum_comp_eq τ (fun d => (d : ℕ)), ← Fin.prod_univ_eq_prod_range
-      (fun d => ((#{v | (τ v : ℕ) = d})! : ℝ)), Nat.cast_prod]
-    congr 3
-  have hgroup := appendixB_sum_prod_factorial (V := V)
-    (fun η : Fin (m + 1) → ℕ => ∑ d : Fin (m + 1), (d : ℕ) * η d = m)
-  simp only at hgroup
-  have hq : restrictedPartitionCount m (Fintype.card V) ≠ 0 := by
-    obtain ⟨τ₀, hτ₀⟩ := appendixB_exists_label V m hV
-    have hpos : 0 < ∑ τ : V → Fin (m + 1) with
-        ∑ d : Fin (m + 1), (d : ℕ) * #{v | τ v = d} = m, ∏ d, (#{v | τ v = d})! :=
-      Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨τ₀, Finset.mem_filter.2 ⟨Finset.mem_univ _,
-        by rw [← appendixB_sum_comp_eq τ₀ (fun d => (d : ℕ))]; exact hτ₀⟩,
-        Finset.prod_pos fun _ _ => Nat.factorial_pos _⟩
-    rw [hgroup, appendixB_card_degreeCounts] at hpos
-    exact (Nat.pos_of_mul_pos_left hpos).ne'
-  rw [Finset.sum_congr rfl fun τ _ => hterm τ, ← Finset.sum_filter, ← Finset.sum_div,
-    ← Finset.sum_div, ← Nat.cast_sum, hgroup, appendixB_card_degreeCounts]
-  push_cast
-  have : ((Fintype.card V)! : ℝ) ≠ 0 := by positivity
-  have : (restrictedPartitionCount m (Fintype.card V) : ℝ) ≠ 0 := by exact_mod_cast hq
-  field_simp
-
 /-! ## Eqs. (B3)-(B7): the directed degree priors -/
 
 /-- The directed prior `P(k⁺, k⁻ | e, b)` of the in- and out-degree sequences, of each kind:
@@ -887,88 +676,82 @@ theorem appendixB_sum_group {M : Type*} [AddCommMonoid M] (g : Fin N → M) (b :
     (r : Fin B) : ∑ v : {i // b i = r}, g v.1 = ∑ i with b i = r, g i :=
   (Finset.sum_subtype _ (fun i => by simp) g).symm
 
-/-- A product over the nodes of group `r`, as a type. -/
-theorem appendixB_prod_group {M : Type*} [CommMonoid M] (g : Fin N → M) (b : Fin N → Fin B)
-    (r : Fin B) : ∏ v : {i // b i = r}, g v.1 = ∏ i with b i = r, g i :=
-  (Finset.prod_subtype _ (fun i => by simp) g).symm
-
 /-- The size of group `r`, as a type. -/
 theorem appendixB_card_group (b : Fin N → Fin B) (r : Fin B) :
     Fintype.card {i // b i = r} = blockSize b r :=
   Fintype.card_subtype _
 
-/-- The number `η_d^r` of nodes of degree `d` in group `r`, over the nodes of `r` as a type. -/
-theorem appendixB_card_group_filter (k : Fin N → ℕ) (b : Fin N → Fin B) (r : Fin B) (d : ℕ) :
-    #{v : {i // b i = r} | k v.1 = d} = degreeCount k b r d :=
-  appendixB_card_subtype_filter (fun i => b i = r) (fun i => k i = d)
+/-- The directed prior of each kind is the product of two undirected priors (Eqs. (24), (26),
+(27)-(29)): that of the in-degree sequence, with the transposed edge counts `e_sr` (whose row sums
+`∑_s e_sr` are the `e⁺_r`), and that of the out-degree sequence, with the edge counts `e_rs`. This
+is the paper's "product of two priors, for the in- and out-degree sequences" (Eq. (B3)); it holds
+for every kind: for Eq. (B6), and for the conditioned prior in graph-tool's form, with the separate
+in- and out-degree counts. -/
+theorem dirDegreePrior_eq_mul (kind : DegreePriorKind) (e : Fin B → Fin B → ℕ)
+    (b : Fin N → Fin B) (kin kout : Fin N → ℕ) :
+    dirDegreePrior kind e b kin kout =
+      degreePrior kind (fun r s => e s r) b kin * degreePrior kind e b kout := by
+  have hT : ∀ r, edgeTotal (fun r s => e s r) r = edgeInTotal e r := fun r => rfl
+  have hfit : DirDegreesFit kin kout b e ↔
+      DegreesFit kin b (fun r s => e s r) ∧ DegreesFit kout b e := by
+    simp only [DirDegreesFit, DegreesFit, hT, forall_and]
+  by_cases h1 : DegreesFit kin b (fun r s => e s r)
+  · by_cases h2 : DegreesFit kout b e
+    · rw [dirDegreePrior.eq_def, degreePrior.eq_def, degreePrior.eq_def,
+        ite_eq_left (hfit.2 ⟨h1, h2⟩), ite_eq_left h1, ite_eq_left h2]
+      simp only [hT]
+      cases kind
+      · rfl
+      · exact Finset.prod_mul_distrib
+      · dsimp only
+        rw [← Finset.prod_mul_distrib]
+        refine Finset.prod_congr rfl fun r _ => ?_
+        ring
+    · rw [dirDegreePrior.eq_def, degreePrior.eq_def kind e,
+        ite_eq_right fun h => h2 (hfit.1 h).2, ite_eq_right h2, mul_zero]
+  · rw [dirDegreePrior.eq_def, degreePrior.eq_def kind (fun r s => e s r),
+      ite_eq_right fun h => h1 (hfit.1 h).1, ite_eq_right h1, zero_mul]
 
-/-- The directed degrees match the edge counts, group by group. -/
-theorem appendixB_dirFit_iff (kin kout : Fin N → ℕ) (b : Fin N → Fin B) (e : Fin B → Fin B → ℕ) :
-    DirDegreesFit kin kout b e ↔ (∀ r, ∑ v : {i // b i = r}, kin v.1 = edgeInTotal e r) ∧
-      ∀ r, ∑ v : {i // b i = r}, kout v.1 = edgeTotal e r := by
-  simp only [DirDegreesFit, degreeTotal, appendixB_sum_group, forall_and]
+/-- A prior of the in- and out-degree sequences that is the product of two probability
+distributions, one of each sequence, is a probability distribution. -/
+private theorem appendixB_hasSum_mul {f g : (Fin N → ℕ) → ℝ} (hf0 : ∀ k, 0 ≤ f k)
+    (hg0 : ∀ k, 0 ≤ g k) (hf : HasSum f 1) (hg : HasSum g 1) :
+    HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => f k.1 * g k.2) 1 := by
+  simpa only [one_mul] using hf.mul hg (hf.summable.mul_of_nonneg hg.summable hf0 hg0)
 
-/-- A prior of the in- and out-degree sequences that is the product of a prior of each, each a
-product over the groups of laws `F_r` of the degree sequences of the group with given sums, is a
-probability distribution. -/
-theorem appendixB_hasSum_dir (b : Fin N → Fin B) (F : ∀ r, ℕ → ({i // b i = r} → ℕ) → ℝ)
-    (h0 : ∀ r m κ, 0 ≤ F r m κ)
-    (hF : ∀ r m, (Fintype.card {i // b i = r} = 0 → m = 0) → HasSum (F r m) 1)
-    (tin tout : Fin B → ℕ) (h : ∀ r, blockSize b r = 0 → tin r = 0 ∧ tout r = 0) :
-    HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) =>
-      (∏ r, F r (tin r) (fun v => k.1 v.1)) * ∏ r, F r (tout r) (fun v => k.2 v.1)) 1 := by
-  have hg : ∀ t : Fin B → ℕ, (∀ r, blockSize b r = 0 → t r = 0) →
-      HasSum (fun k : Fin N → ℕ => ∏ r, F r (t r) (fun v => k v.1)) 1 := by
-    intro t ht
-    have := appendixB_hasSum_groups b (fun r => F r (t r)) (fun _ => 1) (fun r κ => h0 r (t r) κ)
-      (fun r => hF r (t r) fun h1 => ht r (by rw [← appendixB_card_group]; exact h1))
-    rwa [Finset.prod_const_one] at this
-  have hin := hg tin fun r h1 => (h r h1).1
-  have hout := hg tout fun r h1 => (h r h1).2
-  have hmul := hin.mul hout (hin.summable.mul_of_nonneg hout.summable
-    (fun k => Finset.prod_nonneg fun r _ => h0 _ _ _)
-    (fun k => Finset.prod_nonneg fun r _ => h0 _ _ _))
-  rwa [one_mul] at hmul
+private theorem appendixB_degreePrior_nonneg (kind : DegreePriorKind) (e : Fin B → Fin B → ℕ)
+    (b : Fin N → Fin B) (k : Fin N → ℕ) : 0 ≤ degreePrior kind e b k := by
+  unfold degreePrior
+  split_ifs
+  · cases kind <;> dsimp only <;> positivity
+  · exact le_rfl
 
 /-- **Eq. (B3)** (`peixoto2017:eqB3`). The uniform prior of the in- and out-degree sequences is a
-probability distribution, when every empty group has no half-edges: in each group, the degree
-sequences with sum `m` are `((n_r  m))` in number (stars and bars). -/
+probability distribution, when every empty group has no half-edges. As the paper says, it is the
+product of two priors (`dirDegreePrior_eq_mul`): the uniform prior of Eq. (26) of the in-degree
+sequence, with the transposed edge counts, and that of the out-degree sequence, each a probability
+distribution (`equation26_hasSum`). -/
 theorem equationB3_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (h : ∀ r, blockSize b r = 0 → edgeInTotal e r = 0 ∧ edgeTotal e r = 0) :
     HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => dirDegreePrior .uniform e b k.1 k.2) 1 := by
-  -- the product over the groups of the uniform laws of Eq. (26), for the in- and the out-degrees
-  convert appendixB_hasSum_dir b (fun r m κ => if ∑ v, κ v = m then
-      ((Nat.multichoose (Fintype.card {i // b i = r}) m : ℕ) : ℝ)⁻¹ else 0)
-    (fun r m κ => by split_ifs <;> positivity)
-    (fun r m hm => appendixB_hasSum_uniform _ m hm) (edgeInTotal e) (edgeTotal e) h using 1
-  funext k
-  rw [Fintype.prod_ite_zero, Fintype.prod_ite_zero, ite_zero_mul_ite_zero, dirDegreePrior]
-  by_cases hfit : DirDegreesFit k.1 k.2 b e
-  · rw [ite_eq_left hfit, ite_eq_left ((appendixB_dirFit_iff _ _ _ _).1 hfit)]
-    simp only [appendixB_card_group]
-    exact Finset.prod_mul_distrib
-  · rw [ite_eq_right hfit, ite_eq_right (mt (appendixB_dirFit_iff _ _ _ _).2 hfit)]
+  simp only [dirDegreePrior_eq_mul]
+  exact appendixB_hasSum_mul (appendixB_degreePrior_nonneg _ _ b)
+    (appendixB_degreePrior_nonneg _ e b) (equation26_hasSum _ b fun r hr => (h r hr).1)
+    (equation26_hasSum e b fun r hr => (h r hr).2)
 
 /-- **Eq. (B6)** (`peixoto2017:eqB6`). The non-degree-corrected degree probability of the
 directed model is a probability distribution of the in- and out-degree sequences, when every
-empty group has no half-edges: in each group, `∑_κ m!/∏_{i ∈ r} κ_i! = n_r^m` by the multinomial
-theorem. -/
+empty group has no half-edges. The model is "entirely analogous" to the undirected one: the
+probability is the product (`dirDegreePrior_eq_mul`) of the probability of Eq. (24) of the
+in-degree sequence, with the transposed edge counts, and that of the out-degree sequence, each a
+probability distribution (`equation24_hasSum`). -/
 theorem equationB6_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (h : ∀ r, blockSize b r = 0 → edgeInTotal e r = 0 ∧ edgeTotal e r = 0) :
     HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => dirDegreePrior .ndc e b k.1 k.2) 1 := by
-  -- the product over the groups of the multinomial laws of Eq. (24), for the in- and the
-  -- out-degrees
-  convert appendixB_hasSum_dir b (fun r m κ => if ∑ v, κ v = m then
-      (m ! : ℝ) / ((Fintype.card {i // b i = r} : ℝ) ^ m * ∏ v, ((κ v)! : ℝ)) else 0)
-    (fun r m κ => by split_ifs <;> positivity)
-    (fun r m hm => appendixB_hasSum_ndc _ m hm) (edgeInTotal e) (edgeTotal e) h using 1
-  funext k
-  rw [Fintype.prod_ite_zero, Fintype.prod_ite_zero, ite_zero_mul_ite_zero, dirDegreePrior]
-  by_cases hfit : DirDegreesFit k.1 k.2 b e
-  · rw [ite_eq_left hfit, ite_eq_left ((appendixB_dirFit_iff _ _ _ _).1 hfit)]
-    simp only [appendixB_card_group, appendixB_prod_group (fun i => ((k.1 i)! : ℝ)),
-      appendixB_prod_group (fun i => ((k.2 i)! : ℝ))]
-  · rw [ite_eq_right hfit, ite_eq_right (mt (appendixB_dirFit_iff _ _ _ _).2 hfit)]
+  simp only [dirDegreePrior_eq_mul]
+  exact appendixB_hasSum_mul (appendixB_degreePrior_nonneg _ _ b)
+    (appendixB_degreePrior_nonneg _ e b) (equation24_hasSum _ b fun r hr => (h r hr).1)
+    (equation24_hasSum e b fun r hr => (h r hr).2)
 
 /-- **Eq. (B7)** (`peixoto2017:eqB7`). The directed non-degree-corrected likelihood: the directed
 likelihood of Eq. (B1) times the degree probability of Eq. (B6) is
@@ -1013,28 +796,19 @@ theorem equationB7 (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) :
 /-- **Eqs. (B4)-(B5)** (`peixoto2017:eqB5`). graph-tool's form of the conditioned prior: the
 prior of the in- and out-degree sequences conditioned on the separate in- and out-degree counts,
 with the uniform hyperprior `∏_r q(e⁺_r, n_r)⁻¹ q(e⁻_r, n_r)⁻¹`, is a probability distribution,
-when every empty group has no half-edges: in each group, the degree sequences grouped by their
-degree counts each carry `1`, and the degree counts are `q(m, n_r)` in number
-(`appendixB_hasSum_distributed`). The paper conditions on the joint (in, out)-degree counts
-instead (`equationB5_printed_sum`, `equationB5_jointCorrected_hasSum`). -/
+when every empty group has no half-edges. It is, "analogously", the product
+(`dirDegreePrior_eq_mul`) of the prior of Eqs. (27)-(29) of the in-degree sequence, with the
+transposed edge counts, and that of the out-degree sequence, each a probability distribution
+(`degreePrior_hasSum`). The paper conditions on the joint (in, out)-degree counts instead
+(`equationB5_printed_sum`, `equationB5_jointCorrected_hasSum`). -/
 theorem equationB5_hasSum (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (h : ∀ r, blockSize b r = 0 → edgeInTotal e r = 0 ∧ edgeTotal e r = 0) :
     HasSum (fun k : (Fin N → ℕ) × (Fin N → ℕ) => dirDegreePrior .distributed e b k.1 k.2) 1 := by
-  -- the product over the groups of the laws of Eqs. (27)-(29), for the in- and the out-degrees
-  convert appendixB_hasSum_dir b (fun r m κ => if ∑ v, κ v = m then
-      (∏ d ∈ range (m + 1), ((#{v | κ v = d})! : ℝ)) / ((Fintype.card {i // b i = r})! : ℝ) /
-        (restrictedPartitionCount m (Fintype.card {i // b i = r}) : ℝ) else 0)
-    (fun r m κ => by split_ifs <;> positivity)
-    (fun r m hm => appendixB_hasSum_distributed _ m hm) (edgeInTotal e) (edgeTotal e) h using 1
-  funext k
-  rw [Fintype.prod_ite_zero, Fintype.prod_ite_zero, ite_zero_mul_ite_zero, dirDegreePrior]
-  by_cases hfit : DirDegreesFit k.1 k.2 b e
-  · rw [ite_eq_left hfit, ite_eq_left ((appendixB_dirFit_iff _ _ _ _).1 hfit)]
-    simp only [appendixB_card_group, appendixB_card_group_filter]
-    rw [← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun r _ => ?_
-    ring
-  · rw [ite_eq_right hfit, ite_eq_right (mt (appendixB_dirFit_iff _ _ _ _).2 hfit)]
+  simp only [dirDegreePrior_eq_mul]
+  exact appendixB_hasSum_mul (appendixB_degreePrior_nonneg _ _ b)
+    (appendixB_degreePrior_nonneg _ e b)
+    (degreePrior_hasSum .distributed _ b fun r hr => (h r hr).1)
+    (degreePrior_hasSum .distributed e b fun r hr => (h r hr).2)
 
 /-- The number `η^r_{d⁺, d⁻}` of nodes of group `r` with in-degree `d⁺` and out-degree `d⁻`. -/
 def jointDegreeCount (kin kout : Fin N → ℕ) (b : Fin N → Fin B) (r : Fin B) (din dout : ℕ) :

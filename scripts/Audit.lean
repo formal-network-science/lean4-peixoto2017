@@ -77,6 +77,7 @@ import all Peixoto2017.Defs
 import all Peixoto2017.DegreePrior
 import all Peixoto2017.Equivalence
 import all Peixoto2017.External.ErdosLehner1941.Basic
+import all Peixoto2017.External.Frechet1938.Basic
 import all Peixoto2017.External.HardyRamanujan1918.Basic
 import all Peixoto2017.External.Szekeres1951.Basic
 import all Peixoto2017.GraphTool
@@ -139,7 +140,7 @@ meta def externalResults : List (String × Name) :=
    ("Erdős and Lehner 1941, partitions into few parts", ``External.ErdosLehner1941.fewParts),
    ("Erdős and Lehner 1941, limit law of the largest part", ``External.ErdosLehner1941.limitLaw),
    ("Hardy and Ramanujan 1918, asymptotic formula for p(m)", ``External.HardyRamanujan1918.partitionNumber_isEquivalent),
-   ("Fréchet 1938, convergence of regular finite chains (hypothesis)", ``Peixoto2017.Frechet1938Convergence)]
+   ("Fréchet 1938, convergence of regular finite chains (hypothesis)", ``External.Frechet1938.Convergence)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
@@ -176,6 +177,8 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:eq:lambda1", ``Peixoto2017.equation81),
    ("peixoto2017:eq:lambda1", ``Peixoto2017.equation81_descriptionLength),
    ("peixoto2017:eq:lambda2", ``Peixoto2017.equation83),
+   ("peixoto2017:eq:free-energy", ``Peixoto2017.equation84_hasSum),
+   ("peixoto2017:eq:free-energy", ``Peixoto2017.equation84_tsum),
    ("peixoto2017:eq:free-energy", ``Peixoto2017.equation84),
    ("peixoto2017:sec7:onepartition", ``Peixoto2017.sec7_onePartition),
    ("peixoto2017:eq24", ``Peixoto2017.card_placements),
@@ -184,6 +187,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:eq24", ``Peixoto2017.equation24_hasSum),
    ("peixoto2017:eq25", ``Peixoto2017.equation25),
    ("peixoto2017:eq:k_uniform_prior", ``Peixoto2017.equation26),
+   ("peixoto2017:eq:k_uniform_prior", ``Peixoto2017.equation26_hasSum),
    ("peixoto2017:eq28", ``Peixoto2017.equation28),
    ("peixoto2017:eq:k_dist_prior", ``Peixoto2017.equation29),
    ("peixoto2017:eq:q-exact", ``Peixoto2017.equation30),
@@ -210,7 +214,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec4:same", ``Peixoto2017.sec4_same_conditional),
    ("peixoto2017:sec4:same", ``Peixoto2017.sec4_same),
    ("peixoto2017:sec4:P1noneq", ``Peixoto2017.sec4_P1noneq),
-   ("peixoto2017:eq59", ``Peixoto2017.equation60_exact),
+   ("peixoto2017:eq60", ``Peixoto2017.equation60_exact),
    ("peixoto2017:eq62", ``Peixoto2017.equation62),
    ("peixoto2017:sec4:threshold", ``Peixoto2017.sec4_threshold),
    ("peixoto2017:sec4:orderB2", ``Peixoto2017.sec4_orderB2),
@@ -286,6 +290,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:eq80", ``Peixoto2017.equation80_noNeighbours),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_increase),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_decrease),
+   ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_detailedBalance),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_concentration),
    ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_selfLoops),
    ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_parallelPairs),
@@ -296,6 +301,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_twoSingletons),
    ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_pairedSingletons),
    ("peixoto2017:eq18", ``Peixoto2017.equation18),
+   ("peixoto2017:eq18", ``Peixoto2017.equation18_methodOfTypes),
    ("peixoto2017:sec3b:marginal", ``Peixoto2017.sec3b_marginal),
    ("peixoto2017:sec3c:poisson", ``Peixoto2017.sec3c_poisson_exact),
    ("peixoto2017:sec3c:poisson", ``Peixoto2017.sec3c_poisson),
@@ -304,6 +310,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric),
    ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric_moments),
    ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric_sd),
+   ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric_canonical),
    ("peixoto2017:eq:k_dist_asym", ``Peixoto2017.equation39_log_q),
    ("peixoto2017:eq:k_dist_asym", ``Peixoto2017.equation39),
    ("peixoto2017:eq:k_dist_asym", ``Peixoto2017.equation39_trueCounts),
@@ -337,6 +344,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:eq67", ``Peixoto2017.plantedCanonical1LogJoint_exists_isMaxOn),
    ("peixoto2017:eq67", ``Peixoto2017.plantedCanonical2LogJoint_exists_isMaxOn),
    ("peixoto2017:eq:asymp_l", ``Peixoto2017.equation68),
+   ("peixoto2017:eq:asymp_l", ``Peixoto2017.equation68_sharp),
    ("peixoto2017:sec5:sqrtN", ``Peixoto2017.sec5_sqrtN),
    ("peixoto2017:sec5:sqrtN", ``Peixoto2017.sec5_sqrtN_atTop),
    ("peixoto2017:sec5:sqrtN", ``Peixoto2017.sec5_sqrtN_small),
@@ -351,6 +359,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_regular),
    ("peixoto2017:eq72", ``Peixoto2017.equation72_expansion),
    ("peixoto2017:eq72", ``Peixoto2017.equation72),
+   ("peixoto2017:eq72", ``Peixoto2017.equation72_real),
    ("peixoto2017:eq72", ``Peixoto2017.equation72_printed),
    ("peixoto2017:eq73", ``Peixoto2017.equation73),
    ("peixoto2017:eq73", ``Peixoto2017.equation73_printed),

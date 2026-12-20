@@ -36,9 +36,10 @@ the source), `Peixoto2017.equation32` and `Peixoto2017.equation33` (`f` and `g`)
 
 ## Proof
 
-From the package IntegerPartitions: `Nat.existsUnique_szekeresV` and
-`Nat.partitionNumberAtMost_szekeres`, the latter by Canfield's argument, with the departures that
-the package records: Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the
+From the package IntegerPartitions: `Nat.existsUnique_szekeresV`, by Canfield's Comment 19, and
+`Nat.partitionNumberAtMost_szekeres`, by Canfield's argument (from the recurrence of `q(m, n)`, an
+induction on `m` that controls the error of the formula), with the departures that the package
+records: Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the
 error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^{-v}/m)`; part (iii)
 of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants
 circular; and Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀`. The package's `v`

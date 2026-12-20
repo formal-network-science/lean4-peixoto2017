@@ -35,14 +35,15 @@ as functions of real `N`, `E` and `q`, each with the partition prior (64):
 At integer `q` dividing `N` and `E` (and `q = σ^L` for the hierarchy), each is the logarithm of the
 library's joint minus `ln Ξ(A)`, a term that does not depend on the partition.
 
-The claims: the expansion of Eq. (68) with an explicit error; the law `B* = min(B, x(⟨k⟩) √N)` of
-Eqs. (69)-(70) for every maximizer, in each regime of `B/√N`; for the canonical variants, the same
-`√N` law with the constant `x₁(⟨k⟩)` of their own leading-order equation for Eq. (51) and
-`x(⟨k⟩)` for Eq. (55), where the paper states `√(N/ln N)`; for the prior conditioned on the degree
-counts, the law `x(⟨k⟩) √N` of the uniform prior, for regular degree sequences; for the uniform
-hierarchy, the `N/ln N` law with the constant
-`(σ - 1)(⟨k⟩ - 2)/(2σ)` where Eq. (73) prints `(σ - 1)(⟨k⟩ - 2)/(σ(σ + 1))`, and the leading form
-of `ln P(e)` that replaces the one stated before Eq. (72).
+The claims: the expansion of Eq. (68) with an explicit error, in a coarse and in a sharp form; the
+law `B* = min(B, x(⟨k⟩) √N)` of Eqs. (69)-(70) for every maximizer, in each regime of `B/√N`; for
+the canonical variants, the same `√N` law with the constant `x₁(⟨k⟩)` of their own leading-order
+equation for Eq. (51) and `x(⟨k⟩)` for Eq. (55), where the paper states `√(N/ln N)`; for the prior
+conditioned on the degree counts, the law `x(⟨k⟩) √N` of the uniform prior, for regular degree
+sequences; for the uniform hierarchy, the `N/ln N` law with the constant `(σ - 1)(⟨k⟩ - 2)/(2σ)`
+where Eq. (73) prints `(σ - 1)(⟨k⟩ - 2)/(σ(σ + 1))`, and the expansions of `ln P(e)` that replace
+the one stated before Eq. (72): at `q = σ^L` in every regime, and at a real number of groups `q`
+with the partition priors of the upper levels as the leading term.
 
 Conventions are those of `Peixoto2017.Defs`; `Real.log 0 = 0`, so that `0 ln 0 = 0`. -/
 
@@ -1290,16 +1291,13 @@ private theorem logUniformHierarchyPrior_eq_sum_of_le {σ : ℕ} (hσ : 2 ≤ σ
 
 /-! ## Eq. (67): the maximizers exist -/
 
-/-- **Eq. (67)** (`peixoto2017:eq67`). For `N ≥ 2`, `E ≥ 0` and `1 ≤ b ≤ N/2`, the log-joint of
-the flat model attains its maximum over `q ∈ [1, b]`: it is continuous there, the arguments of
-`Γ` being at least `1`. -/
-theorem plantedFlatLogJoint_exists_isMaxOn {N E b : ℝ} (hN : 2 ≤ N) (hE : 0 ≤ E) (hb : 1 ≤ b)
+/-- **Eq. (67)** (`peixoto2017:eq67`). For `E ≥ 0` and `1 ≤ b ≤ N/2`, the log-joint of the flat
+model attains its maximum over `q ∈ [1, b]`: it is continuous there, the arguments of `Γ` being at
+least `1`. -/
+theorem plantedFlatLogJoint_exists_isMaxOn {N E b : ℝ} (hE : 0 ≤ E) (hb : 1 ≤ b)
     (hbN : b ≤ N / 2) :
-    ∃ q ∈ Set.Icc 1 b, IsMaxOn (plantedFlatLogJoint N E) (Set.Icc 1 b) q := by
-  -- the hypothesis `2 ≤ N` follows from `1 ≤ b ≤ N/2`
-  have _ := hN
-  exact isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.2 hb)
-    (continuousOn_plantedFlatLogJoint hE hbN)
+    ∃ q ∈ Set.Icc 1 b, IsMaxOn (plantedFlatLogJoint N E) (Set.Icc 1 b) q :=
+  isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.2 hb) (continuousOn_plantedFlatLogJoint hE hbN)
 
 /-- **Eq. (67)** (`peixoto2017:eq67`). For `σ ≥ 2`, `N ≥ 2` and `E ≥ 0`, the log-joint of the
 uniform hierarchy attains its maximum over `q ∈ [1, N/2]`: it is continuous there, the factors of
@@ -1501,14 +1499,22 @@ private theorem planted_edge_approx :
   rw [sec5Err]
   nlinarith
 
-/-- **The sharp form of Eq. (68)**: the log-joint of the flat model at `q` groups is
-`C(N, E) + F(q)` up to `K (q ln((N + E)/q + 2) + ln(N + E))`, uniformly for `N ≥ 2`, `E ≥ 0`,
-`1 ≤ q ≤ N/2`. The Stirling errors of the `q` factorials of each kind are each `O(ln(x + 1))` at
-an argument `x ≤ (N + 2E)/q`; the error is `O(N)` at `q` of order `N`, not `O(N ln N)`. -/
-private theorem equation68_sharp :
+/-- **Eq. (68)** (`peixoto2017:eq:asymp_l`), the sharp form. The log-joint of the flat model at `q`
+groups is `C(N, E) + (E - N) ln q - (E + q²/2) h(E/(E + q²/2))` up to an error at most
+`K (q ln((N + E)/q + 2) + ln(N + E))`, uniformly for `N ≥ 2`, `E ≥ 0` and `1 ≤ q ≤ N/2`, with
+`C(N, E)` (`plantedLogJointConst`) independent of `q`. The error is `O(N)` at `q` of order `N`, and
+`O(q ln ln N + ln N)` at `q ~ N/ln N` with `E ∝ N`; `equation68` is this bound with the coarser
+error `O(q ln(N + E) + ln(N + E))`.
+
+Proof: Stirling's formula at each factorial of Eqs. (63)-(66). Each of the `q` groups has `N/q`
+nodes and `2E/q` half-edges, so that the Stirling errors of its factorials are
+`O(ln((N + 2E)/q + 1))`. The likelihood, the degree prior and the partition prior give
+`C(N, E) + (E - N) ln q` (`planted_base_approx`), and the edge prior, with `q(q+1)/2 - 1` replaced
+by `q²/2`, gives `-(E + q²/2) h(E/(E + q²/2))` (`planted_edge_approx`). -/
+theorem equation68_sharp :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ N E q : ℝ, 2 ≤ N → 0 ≤ E → 1 ≤ q → q ≤ N / 2 →
       |plantedFlatLogJoint N E q - plantedLogJointConst N E - plantedLogJointApprox N E q| ≤
-        K * sec5Err N E q := by
+        K * (q * Real.log ((N + E) / q + 2) + Real.log (N + E)) := by
   obtain ⟨K1, hK1, h1⟩ := planted_base_approx
   obtain ⟨K2, hK2, h2⟩ := planted_edge_approx
   refine ⟨K1 + K2, by linarith, fun N E q hN hE hq hqN => ?_⟩
@@ -2284,7 +2290,7 @@ private theorem flat_tendsto_of_lt {ι : Type*} {l : Filter ι} {kbar x x' : ℝ
   have hex : ∀ᶠ i in l, ∃ t, t ∈ Set.Icc 1 (N i / 2) ∧
       IsMaxOn (plantedFlatLogJoint (N i) (E i)) (Set.Icc 1 (N i / 2)) t := by
     filter_upwards [hN.eventually_ge_atTop 2, hE0] with i hN2 hE0
-    obtain ⟨t, ht, hmax⟩ := plantedFlatLogJoint_exists_isMaxOn hN2 hE0 (by linarith) le_rfl
+    obtain ⟨t, ht, hmax⟩ := plantedFlatLogJoint_exists_isMaxOn (N := N i) hE0 (by linarith) le_rfl
     exact ⟨t, ht, hmax⟩
   obtain ⟨qh, hqh⟩ := hex.choice
   have h69 := equation69 hk hx hx70 hN hE hqh
@@ -3662,7 +3668,9 @@ theorem sec5_variants_regular {ι : Type*} {l : Filter ι} {k : ℕ} (hk : 2 < k
     have hN0 : 0 < N i := by linarith
     have hE0 : 0 ≤ E i := by simp only [hEdef]; positivity
     rw [← plantedLogJointApprox_scale hN0 hE0 (by linarith)]
-    have a := hK (N i) (E i) t hN2 hE0 ht1 htN
+    have a : |plantedFlatLogJoint (N i) (E i) t - plantedLogJointConst (N i) (E i) -
+        plantedLogJointApprox (N i) (E i) t| ≤ K * sec5Err (N i) (E i) t :=
+      hK (N i) (E i) t hN2 hE0 ht1 htN
     have b := planted_degree_sharp hN2 hE0 ht1 htN
     have c := abs_plantedLogRegularDegreePrior_le (k := k) hN0.le (by linarith : (0 : ℝ) < t)
     have e : plantedRegularLogJoint k (N i) t - (plantedLogJointConst (N i) (E i) -
@@ -4549,13 +4557,24 @@ private theorem hier_partition_le {s q : ℝ} {n : ℕ} (hs : 2 ≤ s) (hq : 1 �
   rw [abs_le, e2]
   constructor <;> linarith
 
-/-- **The uniform hierarchy at a real number of groups.** For `σ ≥ 2` there is `K` such that for
-`E ≥ 1` and `q ≥ 1`, `|ln P(e) + (σ/(σ - 1)) q ln q| ≤ K (q ln(E/q + σ²) + q + ln(E + σ²))`: the
-partition priors of the levels cost `∑_l σ B_l ln(σ B_l) = (σ/(σ - 1)) q ln q + O(q)`
+/-- **Eq. (72)** (`peixoto2017:eq72`), the uniform hierarchy at a real number of groups. For
+`σ ≥ 2` there is `K` such that for `E ≥ 1` and `q ≥ 1` the prior `ln P(e)` of the uniform
+hierarchy above `q` groups (`logUniformHierarchyPrior`) satisfies
+`|ln P(e) + (σ/(σ - 1)) q ln q| ≤ K (q ln(E/q + σ²) + q + ln(E + σ²))`.
+
+This is the expansion of the paper's `ln P(e)` where Eq. (73) needs it, at `q ~ N/ln N` with
+`E ∝ N`, so that `E/q = O(ln q)`: there the partition priors of the upper levels lead, and the
+multigraph factors, `O(q ln ln N)`, are of lower order. The leading form that the paper keeps,
+`-c q ln E`, holds instead when `ln q/ln E → 0` (`equation72`, with the corrected coefficient
+`c = (m' - 1)/(σ - 1)`). This bound and `equation72_expansion`, the expansion at `q = σ^L` with the
+multigraph factors kept, both sum the expansion of one level (`abs_logLevelFactor_add_le`).
+
+Proof: the partition priors of the levels cost `∑_l σ B_l ln(σ B_l) = (σ/(σ - 1)) q ln q + O(q)`
 (`hier_partition_le`), the multigraph factors `∑_l B_l ln ((m'  E/B_l)) = O(q ln(E/q + σ²) + q)`
 (`hier_multigraph_le`), the Stirling errors `O(q + ln² q)` (`abs_sum_level_errors_le`), and the top
-level `O(ln(E + σ²))` (`abs_logLevelFactor_top_le`). -/
-private theorem abs_logUniformHierarchyPrior_add_le {σ : ℕ} (hσ : 2 ≤ σ) :
+level, which merges `q/σ^{D-1} ∈ (1, σ]` groups into one, `O(ln(E + σ²))`
+(`abs_logLevelFactor_top_le`). -/
+theorem equation72_real {σ : ℕ} (hσ : 2 ≤ σ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ E q : ℝ, 1 ≤ E → 1 ≤ q →
       |logUniformHierarchyPrior σ E q + (σ : ℝ) / (σ - 1) * q * Real.log q| ≤
         K * (q * Real.log (E / q + (σ : ℝ) ^ 2) + q + Real.log (E + (σ : ℝ) ^ 2)) := by
@@ -5211,19 +5230,23 @@ limit, approached slowly. Numbers: `σ = 2`, `⟨k⟩ = 10`: `q* ln N/N = 2.053,
 `N = 10⁶, 10¹⁰, 10²⁰, 10⁵⁰, 10¹⁰⁰, 10²⁰⁰, 10³⁰⁰`, against `2.667` (printed: `1.333`); `σ = 4`,
 `⟨k⟩ = 10`: `2.707, 2.745, 2.817, 2.897, 2.937, 2.963, 2.973` against `3` (printed: `1.2`).
 
-Proof: the likelihood, the degree prior and the partition prior are `C + (E - N) ln q` up to
-`O(q ln((N + E)/q + 2) + ln(N + E))` (the sharp form of Eq. (68)), and the prior of the uniform
-hierarchy is `-(σ/(σ - 1)) q ln q` up to `O(q ln(E/q + σ²) + q + ln(E + σ²))`, the form of
-`equation72_expansion` at a real number of groups `q`, which the maximizer ranges over. At
-`q = t N/ln N` the log-joint less `C + (E - N) ln(N/ln N)`, divided by `N`, converges uniformly on
-the compact sets of `t > 0` to `(⟨k⟩/2 - 1) ln t - (σ/(σ - 1)) t`, whose maximizer is
-`(σ - 1)(⟨k⟩ - 2)/(2σ)`; it is below that maximum by a margin for `t` small and, since `ln q ≥ (ln N)/2`
-there, for `t` large.
+Proof: the paper's route, with Eqs. (68) and (72) in the forms that hold at `q ~ N/ln N`. Eq. (68)
+in its sharp form (`equation68_sharp`), less the expansion of its edge-prior term, gives the
+likelihood, the degree prior and the partition prior as `C + (E - N) ln q` up to
+`O(q ln((N + E)/q + 2) + ln(N + E))`; Eq. (72) at a real number of groups (`equation72_real`),
+which the maximizer ranges over, gives the prior of the uniform hierarchy as
+`-(σ/(σ - 1)) q ln q` up to `O(q ln(E/q + σ²) + q + ln(E + σ²))`. The sharp error of Eq. (68) is
+needed: the coarser error `O(q ln N)` of `equation68` is of order `N` at `q ~ N/ln N`, the size of
+the terms that fix the maximizer. At `q = t N/ln N` the log-joint less `C + (E - N) ln(N/ln N)`,
+divided by `N`, converges uniformly on the compact sets of `t > 0` to
+`(⟨k⟩/2 - 1) ln t - (σ/(σ - 1)) t`, whose maximizer is `(σ - 1)(⟨k⟩ - 2)/(2σ)`; it is below that
+maximum by a margin for `t` small and, since `ln q ≥ (ln N)/2` there, for `t` large.
 
-Departure from the paper: the paper maximizes the leading forms of Eqs. (68) and (72). At
-`q ~ N/ln N` the error `O(q ln N)` of Eq. (68) is of order `N`, the size of the terms that fix the
-maximizer, and the leading form of Eq. (72) holds at `q = σ^L` only and is wrong there (the printed
-constant); the proof uses the sharper forms of the same two expansions above. -/
+Departure from the paper: the paper maximizes the leading form of `ln P(e)` before Eq. (72),
+`-c q ln E`, which does not hold at the maximizer, `q ~ N/ln N`, since `ln q/ln E → 1` there: the
+partition priors of the upper levels cost `(σ/(σ - 1)) q ln q` and the multigraph factors only
+`O(q ln ln N)` (which is why the printed constant fails). The proof uses in its place the expansion
+of Eq. (72) at real `q` (`equation72_real`), whose leading term is that of the partition priors. -/
 theorem equation73 {σ : ℕ} (hσ : 2 ≤ σ) {ι : Type*} {l : Filter ι} {kbar : ℝ} (hk : 2 < kbar)
     {N E q : ι → ℝ} (hN : Tendsto N l atTop)
     (hE : Tendsto (fun i => E i / N i) l (𝓝 (kbar / 2)))
@@ -5231,8 +5254,27 @@ theorem equation73 {σ : ℕ} (hσ : 2 ≤ σ) {ι : Type*} {l : Filter ι} {kba
       IsMaxOn (plantedNestedLogJoint σ (N i) (E i)) (Set.Icc 1 (N i / 2)) (q i)) :
     Tendsto (fun i => q i * Real.log (N i) / N i) l
       (𝓝 ((σ - 1) * (kbar - 2) / (2 * σ))) := by
-  obtain ⟨K₁, hK₁, hbase⟩ := planted_base_approx
-  obtain ⟨K₂, hK₂, hhier⟩ := abs_logUniformHierarchyPrior_add_le hσ
+  -- Eq. (68) less its edge-prior term, and Eq. (72) at real `q`
+  obtain ⟨K₀, hK₀, h68⟩ := equation68_sharp
+  obtain ⟨K₃, hK₃, hedge⟩ := planted_edge_approx
+  obtain ⟨K₂, hK₂, hhier⟩ := equation72_real hσ
+  have hbase : ∀ N E q : ℝ, 2 ≤ N → 0 ≤ E → 1 ≤ q → q ≤ N / 2 →
+      |plantedLogLikelihood E q + plantedLogDegreePrior N E q + plantedLogPartitionPrior N q -
+          plantedLogJointConst N E - (E - N) * Real.log q| ≤ (K₀ + K₃) * sec5Err N E q := by
+    intro N E q hN hE hq hqN
+    have a : |plantedFlatLogJoint N E q - plantedLogJointConst N E - plantedLogJointApprox N E q| ≤
+        K₀ * sec5Err N E q := h68 N E q hN hE hq hqN
+    have b := hedge N E q hN hE hq hqN
+    have e : plantedLogLikelihood E q + plantedLogDegreePrior N E q + plantedLogPartitionPrior N q -
+        plantedLogJointConst N E - (E - N) * Real.log q =
+        (plantedFlatLogJoint N E q - plantedLogJointConst N E - plantedLogJointApprox N E q) -
+          (plantedLogEdgePrior E q + (E + q ^ 2 / 2) * Real.binEntropy (E / (E + q ^ 2 / 2))) := by
+      rw [plantedFlatLogJoint, plantedLogJointApprox]
+      ring
+    rw [e]
+    exact (abs_sub _ _).trans ((add_le_add a b).trans_eq (add_mul _ _ _).symm)
+  set K₁ := K₀ + K₃ with hK₁def
+  have hK₁ : 0 ≤ K₁ := by positivity
   have hσR : (2 : ℝ) ≤ σ := by exact_mod_cast hσ
   have ha : 0 < (σ : ℝ) / (σ - 1) := div_pos (by linarith) (by linarith)
   have he : 1 < kbar / 2 := by linarith

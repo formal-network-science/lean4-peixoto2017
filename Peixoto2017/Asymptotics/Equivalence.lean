@@ -96,7 +96,11 @@ theorem equation33 {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
 External.Szekeres1951, `szekeres`): for every `ε > 0`, uniformly for `n ≥ m^{1/6}`, the exponent
 is exact up to an error `O(m^{-1/6+ε})`. In particular the ratio of `q(m, n)` to the formula tends
 to `1` as `m → ∞`, uniformly in `n ≥ m^{1/6}`. `f` and `g` are those of Eqs. (32)-(33) with the
-`v` of Eq. (34). -/
+`v` of Eq. (34).
+
+Proof: the cited formula, proved by Canfield's argument (from the recurrence of `q(m, n)`, an
+induction on `m` that controls the error of the formula), with the package's `v` solving Eq. (34)
+(`External.Szekeres1951.szekeres`). -/
 theorem equation31 {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → (m : ℝ) ^ (1 / 6 : ℝ) ≤ n →
       ∃ E : ℝ, |E| ≤ C * (m : ℝ) ^ (-1 / 6 + ε) ∧
@@ -108,7 +112,10 @@ theorem equation31 {ε : ℝ} (hε : 0 < ε) :
 uniformly for `n ≪ m^{1/3}`, in the precise form of Erdős and Lehner (1941, Theorem 4.1;
 External.ErdosLehner1941, `fewParts`): for every `ε > 0` the ratio is within `ε` of `1` once `m`
 is large and `n³/m` is small. Correction of a misprint: the paper prints `C(m - 1, n - 1)/m!`;
-the denominator is `n!`, the number of orders of `n` distinct parts (`equation35_printed`). -/
+the denominator is `n!`, the number of orders of `n` distinct parts (`equation35_printed`).
+
+Proof: the cited theorem, proved by Erdős and Lehner's argument (their Lemmas 4.2 to 4.5), with
+Canfield's count of the compositions with a repeated part (`External.ErdosLehner1941.fewParts`). -/
 theorem equation35 {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n → (n : ℝ) ^ 3 ≤ δ * m →
       |(restrictedPartitionCount m n : ℝ) / ((m - 1).choose (n - 1) / (n ! : ℝ)) - 1| ≤ ε :=
@@ -141,7 +148,12 @@ numerically `D(c) < 0` for every `c > 0` (`D(1) ≈ -0.135`, `D(2) ≈ -0.0143`,
 `D(4) ≈ -1.7 ⋅ 10⁻⁴`, `D(8) ≈ -1.9 ⋅ 10⁻⁸`), so that the ratio tends to `0` (exact values at
 `n = ⌊√m⌋`: log-ratio `-4.36, -8.505, -13.38` at `m = 10³, 4 ⋅ 10³, 10⁴`; `equation36_printed`).
 In the paper's use, Eq. (39), `n` is proportional to `m`, far above the window of the source,
-where the ratio tends to `1`. -/
+where the ratio tends to `1`.
+
+Proof: the cited limit law, proved by Erdős and Lehner's argument (the sieve over the distinct
+parts larger than `n`, with Bonferroni's inequalities and the Hardy-Ramanujan formula;
+`External.ErdosLehner1941.limitLaw`), with `C = π √(2/3)`, `2/C = √6/π`, `C/2 = π/√6` and
+`p(m) = q(m, m)`; the exponential factor tends to the same limit. -/
 theorem equation36 {k : ℕ → ℕ} {x : ℝ}
     (hk : Tendsto (fun m : ℕ => ((k m : ℝ) - √(6 * m) / (2 * π) * Real.log m) / √m) atTop
       (𝓝 x)) :
@@ -534,7 +546,12 @@ theorem equation36_printed :
 
 /-- **Eq. (38)** (`peixoto2017:eq:hardy-ramanujan`). The Hardy-Ramanujan formula
 `p(m) ≈ (1/(4√3 m)) exp(π √(2m/3))`, `p(m) = q(m, m)`, as an asymptotic equivalence
-(Hardy and Ramanujan 1918, (1.41); External.HardyRamanujan1918, `partitionNumber_isEquivalent`). -/
+(Hardy and Ramanujan 1918, (1.41); External.HardyRamanujan1918, `partitionNumber_isEquivalent`).
+
+Proof: the cited formula, proved by the saddle-point method of Flajolet and Sedgewick (2009,
+Section VIII.6) with the bound of Brassesco and Meyroneinc (2020) off the central arc, not by Hardy
+and Ramanujan's argument (`External.HardyRamanujan1918.partitionNumber_isEquivalent`), with
+`q(m, m) = p(m)`. -/
 theorem equation38 :
     (fun m : ℕ => (restrictedPartitionCount m m : ℝ)) ~[atTop]
       fun m => 1 / (4 * √3 * m) * Real.exp (π * √(2 * m / 3)) := by

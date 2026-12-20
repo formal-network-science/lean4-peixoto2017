@@ -2,6 +2,7 @@ module
 
 public import Peixoto2017.Defs
 public import Peixoto2017.PartitionPrior
+public import Peixoto2017.AppendixA
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -13,6 +14,7 @@ import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 import IntegerPartitions.UpperBound.Basic
 import NetworkScience.Partition.Basic
 import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
@@ -35,7 +37,8 @@ the priors of the partition and of the degrees.
   `-N H(n) - (B - 1) ln(N + 1)` and `-N H(n)`, and no other prior of the group sizes gains more
   than `(B - 1) ln(N + 1)` over it.
 * The degree of a node under the non-degree-corrected prior (binomial, tending to Poisson) and
-  under the uniform prior of Eq. (26) (tending to geometric), with the moments of the limit laws.
+  under the uniform prior of Eq. (26) (tending to geometric, the marginal of the canonical law of
+  Appendix A), with the moments of the limit laws.
 * The entropy form of the prior conditioned on the degree counts (Eq. (39)) with an explicit
   constant, and the bound on what the knowledge of the true degree counts gains over it. -/
 
@@ -755,7 +758,9 @@ expected number of self-loops and pairs of parallel edges per edge is at most `d
 The claim is read per edge: the expected number of self-loops and pairs of parallel edges divided
 by the number of edges. The probability that the multigraph has some self-loop or some multiple
 edge does not tend to zero: for `3`-regular degrees it is at least `1/2` for every `N`
-(`sec2_multiedge_cubic`) and tends to `1 - e^{-2} ≈ 0.865`.
+(`sec2_multiedge_cubic`) and tends to `1 - e^{-2} ≈ 0.865`, by Bollobás's theorem that a random
+`3`-regular configuration is simple with probability tending to `e^{-2}` (B. Bollobás, Eur. J.
+Comb. 1 (1980), 311-316, Theorem 2; cited, not proved here).
 
 The paper's condition, sparse networks with `E ∝ N`, is not enough. With `S = ∑_i k_i (k_i - 1)`,
 the expected numbers of self-loops and of pairs of parallel edges per edge are of the orders
@@ -839,7 +844,9 @@ private theorem model_bonferroni (A : Fin N → Fin N → ℕ) (hA : ∀ i, A i 
 /-- **Sec. II** (`peixoto2017:sec2:multiedge`), counterexample to the printed claim "the
 probability of multiple edges will decrease with `1/N`". For `3`-regular degrees on `N = 2m`
 nodes, `m ≥ 1`, the probability that the multigraph of the configuration model has a self-loop or
-a pair of parallel edges is at least `1/2`, for every `N`; it tends to `1 - e^{-2} ≈ 0.865` (the
+a pair of parallel edges is at least `1/2`, for every `N`; it tends to `1 - e^{-2} ≈ 0.865`, by
+Bollobás's theorem that a random `3`-regular configuration is simple with probability tending to
+`e^{-2}` (B. Bollobás, Eur. J. Comb. 1 (1980), 311-316, Theorem 2; cited, not proved here: the
 numbers of self-loops and of double edges tend to independent Poisson laws of means `1` and `1`).
 The expected number per edge does tend to zero (`sec2_multiedge_perEdge`).
 
@@ -1096,6 +1103,36 @@ in natural logarithm (Peixoto 2017, after Eq. (18)). -/
 noncomputable def groupSizeEntropy (b : Fin N → Fin B) : ℝ :=
   ∑ r, Real.negMulLog ((blockSize b r : ℝ) / N)
 
+/-! ### Stirling's formula -/
+
+/-- **Stirling's upper bound** `ln m! ≤ m ln m - m + ½ ln m + 1` for `m ≥ 1`: the sequence
+`m!/(√(2m) (m/exp 1)^m)` decreases from its value `exp 1/√2` at `m = 1`. -/
+private theorem model_log_factorial_le {m : ℕ} (hm : 1 ≤ m) :
+    Real.log (m ! : ℝ) ≤ m * Real.log m - m + Real.log m / 2 + 1 := by
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
+  have hanti : Stirling.stirlingSeq (j + 1) ≤ Stirling.stirlingSeq 1 :=
+    Stirling.stirlingSeq'_antitone (Nat.zero_le j)
+  have hlog := Real.log_le_log (Stirling.stirlingSeq'_pos j) hanti
+  rw [Stirling.log_stirlingSeq_formula, Stirling.stirlingSeq_one,
+    Real.log_div (Real.exp_pos 1).ne' (by positivity), Real.log_exp, Real.log_sqrt (by norm_num)]
+    at hlog
+  have hj : (0 : ℝ) < (j + 1 : ℕ) := by positivity
+  rw [Real.log_mul (by norm_num) hj.ne', Real.log_div hj.ne' (Real.exp_pos 1).ne',
+    Real.log_exp] at hlog
+  push_cast at hlog ⊢
+  nlinarith
+
+/-- **Stirling's lower bound** `ln m! ≥ m ln m - m + ½ ln m` for `m ≥ 1`
+(`Stirling.le_log_factorial_stirling`, dropping `½ ln 2π > 0`). -/
+private theorem model_le_log_factorial {m : ℕ} (hm : 1 ≤ m) :
+    m * Real.log m - m + Real.log m / 2 ≤ Real.log (m ! : ℝ) := by
+  have h := Stirling.le_log_factorial_stirling (n := m) (by omega)
+  have h2 : 0 ≤ Real.log (2 * Real.pi) / 2 := by
+    have : (1 : ℝ) ≤ 2 * Real.pi := by nlinarith [Real.two_le_pi]
+    have := Real.log_nonneg this
+    linarith
+  linarith
+
 /-! ### The method of types -/
 
 /-- The functions `κ : ι → ℕ` with support in `s` and `∑ κ = m` number `((|s| m))`. -/
@@ -1307,19 +1344,309 @@ private theorem model_partitionPriorGivenB_eq (b : Fin N → Fin B) :
   have hP : (∏ r, ((blockSize b r)! : ℝ)) ≠ 0 := prod_ne_zero_iff.2 fun r _ => by positivity
   field_simp
 
+/-- `ln P(b, n | B) = ∑_r ln n_r! - ln N! - ln ((B N))`. -/
+private theorem model_log_partitionPriorGivenB (b : Fin N → Fin B) :
+    Real.log (partitionPriorGivenB b) =
+      ∑ r, Real.log ((blockSize b r)! : ℝ) - Real.log (N ! : ℝ) -
+        Real.log (Nat.multichoose B N : ℝ) := by
+  have hmc0 : (0 : ℝ) < Nat.multichoose B N := by
+    rw [Nat.multichoose_eq]
+    rcases Nat.eq_zero_or_pos B with rfl | hB
+    · rcases Nat.eq_zero_or_pos N with rfl | hN
+      · simp
+      · exact (b ⟨0, hN⟩).elim0
+    · exact_mod_cast Nat.choose_pos (by omega)
+  have hP : (0 : ℝ) < ∏ r, ((blockSize b r)! : ℝ) := prod_pos fun r _ => by positivity
+  rw [partitionPriorGivenB, Real.log_div (div_pos hP (by positivity)).ne' hmc0.ne',
+    Real.log_div hP.ne' (by positivity), Real.log_prod fun r _ => by positivity]
+
+/-- The core inequality of the Stirling route to the upper bound of Eq. (18): for real `M ≥ 1` and
+`N ≥ M + 1`, the sum `((M + 1)/2) ln(N/(M + 1)) + M + 2 + N ln N + M ln M + ½ ln M` is at most
+`(N + M) ln(N + M) + ½ ln(N + M) + ½ ln 2π`. By `ln(1 + x) ≥ 2x/(x + 2)`,
+`N ln(1 + M/N) ≥ 2NM/(2N + M) ≥ 2M(M + 1)/(3M + 2)`; by `(N + M)²(M + 1) ≥ (2M + 1)² N`,
+`M ln((N + M)/M) - (M/2) ln(N/(M + 1)) ≥ M ln((2M + 1)/M)`, which is at least
+`M ln 2 + 2M/(4M + 1)`; and `½ ln((N + M)(M + 1)/(N M)) ≥ ½ ln(1 + 1/M) ≥ 1/(2M + 1)`. The rest is
+`ln 2 > 0.69314` and `ln 2π ≥ 1 + ln 2` (`π > e`). -/
+private theorem model_eq18_core {M N : ℝ} (hM : 1 ≤ M) (hN : M + 1 ≤ N) :
+    (M + 1) / 2 * Real.log (N / (M + 1)) + (M + 2) + N * Real.log N + M * Real.log M +
+        Real.log M / 2 ≤
+      (N + M) * Real.log (N + M) + Real.log (N + M) / 2 + Real.log (2 * Real.pi) / 2 := by
+  have hM0 : 0 < M := by linarith
+  have hN0 : 0 < N := by linarith
+  have hNM : 0 < N + M := by linarith
+  have hM1 : 0 < M + 1 := by linarith
+  have hd : 0 ≤ N - M - 1 := by linarith
+  -- `N ln(1 + M/N) ≥ 2NM/(2N + M) ≥ 2M(M + 1)/(3M + 2)`
+  have h1 : 2 * M * (M + 1) / (3 * M + 2) ≤ N * Real.log (N + M) - N * Real.log N := by
+    have h := Real.le_log_one_add_of_nonneg (x := M / N) (by positivity)
+    rw [show 1 + M / N = (N + M) / N by field_simp, Real.log_div hNM.ne' hN0.ne'] at h
+    have h' : 2 * (M / N) / (M / N + 2) = 2 * M / (M + 2 * N) := by
+      field_simp
+    rw [h'] at h
+    have h2 : 2 * M * (M + 1) / (3 * M + 2) ≤ N * (2 * M / (M + 2 * N)) := by
+      rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_nonneg hM0.le hd, mul_nonneg (mul_nonneg hM0.le hd) hM0.le]
+    nlinarith [mul_le_mul_of_nonneg_left h hN0.le]
+  -- `M ln((N + M)/M) - (M/2) ln(N/(M + 1)) ≥ M ln((2M + 1)/M)`
+  have hpoly : (2 * M + 1) ^ 2 * N ≤ (N + M) ^ 2 * (M + 1) := by
+    nlinarith [mul_nonneg hd hd, mul_nonneg (mul_nonneg hd hd) hM0.le, mul_nonneg hd hM0.le]
+  have hlogpoly := Real.log_le_log (by positivity) hpoly
+  rw [Real.log_mul (by positivity) hN0.ne', Real.log_mul (by positivity) hM1.ne',
+    Real.log_pow, Real.log_pow] at hlogpoly
+  simp only [Nat.cast_ofNat] at hlogpoly
+  have hdivN : Real.log (N / (M + 1)) = Real.log N - Real.log (M + 1) :=
+    Real.log_div hN0.ne' hM1.ne'
+  -- `ln((2M + 1)/M) = ln 2 + ln(1 + 1/(2M)) ≥ ln 2 + 2/(4M + 1)`
+  have h2M : Real.log 2 + 2 / (4 * M + 1) ≤ Real.log (2 * M + 1) - Real.log M := by
+    have h := Real.le_log_one_add_of_nonneg (x := 1 / (2 * M)) (by positivity)
+    have he : 1 + 1 / (2 * M) = (2 * M + 1) / (2 * M) := by field_simp
+    have he' : 2 * (1 / (2 * M)) / (1 / (2 * M) + 2) = 2 / (4 * M + 1) := by
+      field_simp
+      ring
+    rw [he, he', Real.log_div (by positivity) (by positivity),
+      Real.log_mul (by norm_num) hM0.ne'] at h
+    linarith
+  -- `ln(1 + 1/M) ≥ 2/(2M + 1)`
+  have hM1M : 2 / (2 * M + 1) ≤ Real.log (M + 1) - Real.log M := by
+    have h := Real.le_log_one_add_of_nonneg (x := 1 / M) (by positivity)
+    have he : 1 + 1 / M = (M + 1) / M := by field_simp
+    have he' : 2 * (1 / M) / (1 / M + 2) = 2 / (2 * M + 1) := by
+      field_simp
+      ring
+    rw [he, he', Real.log_div hM1.ne' hM0.ne'] at h
+    exact h
+  have hNle : Real.log N ≤ Real.log (N + M) := Real.log_le_log hN0 (by linarith)
+  -- the constants: `ln 2 > 0.69314` and `ln 2π ≥ 1 + ln 2`, since `π > e`
+  have hl2 : 0.69314 < Real.log 2 := by
+    have := Real.log_two_gt_d9
+    linarith
+  have hl2pi : 1 + Real.log 2 ≤ Real.log (2 * Real.pi) := by
+    have hpi : Real.exp 1 ≤ Real.pi := by
+      have := Real.exp_one_lt_d9
+      have := Real.pi_gt_three
+      linarith
+    rw [Real.log_mul (by norm_num) Real.pi_pos.ne']
+    have := (Real.le_log_iff_exp_le Real.pi_pos).2 hpi
+    linarith
+  -- `2M(M + 1)/(3M + 2) ≥ 2M/3 + 2/15`, `2M/(4M + 1) ≥ 2/5`
+  have hr1 : 2 * M / 3 + 2 / 15 ≤ 2 * M * (M + 1) / (3 * M + 2) := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith
+  have hr2 : 2 / 5 ≤ 2 * M / (4 * M + 1) := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith
+  have hr3 : 2 * M / (4 * M + 1) = M * (2 / (4 * M + 1)) := by ring
+  have hr4 : 0.621 ≤ 0.3598 * M + 2 / (2 * M + 1) / 2 := by
+    have e : 0.3598 * M + 2 / (2 * M + 1) / 2 = (0.3598 * M * (2 * M + 1) + 1) / (2 * M + 1) := by
+      field_simp
+    rw [e, le_div_iff₀ (by positivity)]
+    nlinarith [sq_nonneg (M - 0.6)]
+  have hMl2 : M * 0.69314 ≤ M * Real.log 2 := mul_le_mul_of_nonneg_left hl2.le hM0.le
+  have hMl2M : M * (Real.log 2 + 2 / (4 * M + 1)) ≤
+      M * (Real.log (2 * M + 1) - Real.log M) := mul_le_mul_of_nonneg_left h2M hM0.le
+  have hA : M * (2 * Real.log (2 * M + 1) + Real.log N) ≤
+      M * (2 * Real.log (N + M) + Real.log (M + 1)) := mul_le_mul_of_nonneg_left hlogpoly hM0.le
+  rw [hdivN]
+  linarith [hr1, hr2, hr3, hr4, hMl2, hMl2M, hA, hM1M, hNle, hl2pi, h1]
+
 /-- **Eq. (18)** (`peixoto2017:eq18`). The prior `P(b, n | B) = P(b | n) P(n | B)` of
 Eqs. (16)-(17), at the group sizes `n` of `b`, satisfies
 `-N H(n) - (B - 1) ln(N + 1) ≤ ln P(b, n | B) ≤ -N H(n)`.
 
 The paper writes `ln P(b, n | B) ≈ -N H(n) - B ln N`, from Stirling's approximation with `B ≪ N`,
 and uses it as `ln P(b, n | B) = -N H(n) + O(B ln N)`; these bounds are that statement with
-explicit constants, for every `N` and `B`. They are the bounds of the method of types: the type
-class of `n` has the largest probability under `n/N` among the `((B N)) ≤ (N + 1)^{B - 1}` types,
-so that `e^{N H(n)}/((B N)) ≤ N!/∏_r n_r! ≤ e^{N H(n)}`. The term `-B ln N` itself is not the
-second-order term: for fixed `B` and group sizes proportional to `N`,
+explicit constants, for every `N` and `B`. The term `-B ln N` itself is not the second-order term:
+for fixed `B` and group sizes proportional to `N`,
 `ln P(b, n | B) = -N H(n) - ((B - 1)/2) ln N + O(1)` (Stirling's formula with its `√(2πn)`
-factors). -/
+factors).
+
+Proof: Stirling's formula with explicit bounds,
+`m ln m - m + ½ ln(2πm) ≤ ln m! ≤ m ln m - m + ½ ln m + 1` for `m ≥ 1` (the sequence
+`m!/(√(2m) (m/e)^m)` decreases from `e/√2` to `√π`), applied to the factorials of
+`P(b | n) = ∏_r n_r!/N!` and of `P(n | B) = ((B N))^{-1}`. With `R(m) = ln m! - m ln m`,
+`ln P(b, n | B) = -N H(n) + D - ln ((B N))`, `D = ∑_r R(n_r) - R(N)`. Let `k` be the number of
+nonempty groups. If `k ≤ 1`, `D = 0`. If `k ≥ 2`, Stirling's bounds and `N ≤ k ∏_r n_r` (over the
+nonempty groups) give `D ≥ ½ k ln 2π - ½ ln k - 1 ≥ 0`; and, since
+`((B N)) ≥ ((k N)) = (N + k - 1)!/(N! (k - 1)!)`, Stirling's bounds at `(N + k - 1)!` and
+`(k - 1)!` (the factor `N!` cancels against that of `P(b | n)`), with `∑_r ln n_r ≤ k ln(N/k)`
+(concavity of the logarithm), give `D ≤ ln ((k N))` (`model_eq18_core`). The lower bound also uses
+`((B N)) ≤ (N + 1)^{B - 1}`. -/
 theorem equation18 (b : Fin N → Fin B) :
+    -(N : ℝ) * groupSizeEntropy b - ((B : ℝ) - 1) * Real.log (N + 1) ≤
+        Real.log (partitionPriorGivenB b) ∧
+      Real.log (partitionPriorGivenB b) ≤ -(N : ℝ) * groupSizeEntropy b := by
+  set n := blockSize b with hn_def
+  set R : ℕ → ℝ := fun m => Real.log (m ! : ℝ) - m * Real.log m with hR
+  set K := univ.filter fun r => n r ≠ 0 with hK
+  have hsum : ∑ r, n r = N := by
+    have h := NetworkScience.sum_blockSize b
+    rwa [Fintype.card_fin] at h
+  have hsumK : ∑ r ∈ K, n r = N := by
+    rw [hK, sum_filter_ne_zero, hsum]
+  have hsumKR : ∑ r ∈ K, (n r : ℝ) = N := by exact_mod_cast hsumK
+  have hposK : ∀ r ∈ K, 1 ≤ n r := fun r hr => Nat.one_le_iff_ne_zero.2 (mem_filter.1 hr).2
+  -- `ln P(b, n | B) = -N H(n) + D - ln ((B N))`
+  have hD : ∑ r, R (n r) = ∑ r ∈ K, R (n r) := by
+    rw [hK, sum_filter_of_ne]
+    intro r _ hr
+    by_contra h0
+    exact hr (by simp [hR, h0])
+  have hlogP : Real.log (partitionPriorGivenB b) =
+      -(N : ℝ) * groupSizeEntropy b + (∑ r ∈ K, R (n r) - R N) -
+        Real.log (Nat.multichoose B N : ℝ) := by
+    rw [model_log_partitionPriorGivenB, neg_mul, model_mul_groupSizeEntropy, ← hD]
+    simp only [hR, sum_sub_distrib]
+    ring
+  have hmc := model_log_multichoose_le b
+  -- the bounds `0 ≤ D ≤ ln ((B N))`
+  suffices h : 0 ≤ ∑ r ∈ K, R (n r) - R N ∧
+      ∑ r ∈ K, R (n r) - R N ≤ Real.log (Nat.multichoose B N : ℝ) by
+    rw [hlogP]
+    constructor <;> linarith [h.1, h.2]
+  rcases le_or_gt #K 1 with hk | hk
+  · -- at most one nonempty group: `D = 0`
+    have hD0 : ∑ r ∈ K, R (n r) = R N := by
+      rcases K.eq_empty_or_nonempty with h | ⟨r₀, hr₀⟩
+      · rw [h, sum_empty]
+        rw [h, sum_empty] at hsumK
+        rw [← hsumK]
+        simp [hR]
+      · have hK1 : K = {r₀} := Finset.eq_singleton_iff_unique_mem.2
+          ⟨hr₀, fun r hr => Finset.card_le_one.1 hk r hr r₀ hr₀⟩
+        rw [hK1, sum_singleton]
+        rw [hK1, sum_singleton] at hsumK
+        rw [hsumK]
+    have hmc0 : 0 ≤ Real.log (Nat.multichoose B N : ℝ) := Real.log_natCast_nonneg _
+    rw [hD0, sub_self]
+    exact ⟨le_rfl, hmc0⟩
+  · -- two nonempty groups or more: Stirling's bounds
+    set k := #K with hk_def
+    have hN1 : 1 ≤ N := by
+      obtain ⟨r, hr⟩ := card_pos.1 (by omega : 0 < #K)
+      have := single_le_sum (f := n) (fun _ _ => Nat.zero_le _) hr
+      have := hposK r hr
+      omega
+    have hNR : (1 : ℝ) ≤ N := by exact_mod_cast hN1
+    have hkR : (2 : ℝ) ≤ k := by exact_mod_cast hk
+    have hlogK : ∀ r ∈ K, 0 < (n r : ℝ) := fun r hr => by
+      have := hposK r hr
+      positivity
+    -- Stirling at each nonempty group
+    have hlow : -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k * (Real.log (2 * Real.pi) / 2) ≤
+        ∑ r ∈ K, R (n r) := by
+      calc -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k * (Real.log (2 * Real.pi) / 2)
+          = ∑ r ∈ K, (-(n r : ℝ) + Real.log (n r) / 2 + Real.log (2 * Real.pi) / 2) := by
+            rw [sum_add_distrib, sum_add_distrib, sum_neg_distrib, hsumKR, sum_div, sum_const,
+              nsmul_eq_mul]
+        _ ≤ ∑ r ∈ K, R (n r) := sum_le_sum fun r hr => by
+            have := Stirling.le_log_factorial_stirling (n := n r) (by have := hposK r hr; omega)
+            simp only [hR]
+            linarith
+    have hup : ∑ r ∈ K, R (n r) ≤ -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k := by
+      calc ∑ r ∈ K, R (n r) ≤ ∑ r ∈ K, (-(n r : ℝ) + Real.log (n r) / 2 + 1) :=
+            sum_le_sum fun r hr => by
+              have := model_log_factorial_le (hposK r hr)
+              simp only [hR]
+              linarith
+        _ = -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k := by
+            rw [sum_add_distrib, sum_add_distrib, sum_neg_distrib, hsumKR, sum_div, sum_const,
+              nsmul_eq_mul, mul_one]
+    have hRN : R N ≤ -(N : ℝ) + Real.log N / 2 + 1 := by
+      have := model_log_factorial_le hN1
+      simp only [hR]
+      linarith
+    have hl2pi : 1 + Real.log 2 ≤ Real.log (2 * Real.pi) := by
+      have hpi : Real.exp 1 ≤ Real.pi := by
+        have := Real.exp_one_lt_d9
+        have := Real.pi_gt_three
+        linarith
+      rw [Real.log_mul (by norm_num) Real.pi_pos.ne']
+      have := (Real.le_log_iff_exp_le Real.pi_pos).2 hpi
+      linarith
+    have hl2 : 0.6931 < Real.log 2 := by
+      have := Real.log_two_gt_d9
+      linarith
+    refine ⟨?_, ?_⟩
+    · -- `ln N ≤ ln k + ∑_r ln n_r`, from `N ≤ k ∏_r n_r`
+      have hprod : N ≤ k * ∏ r ∈ K, n r := by
+        calc N = ∑ r ∈ K, n r := hsumK.symm
+          _ ≤ ∑ _r ∈ K, ∏ s ∈ K, n s := sum_le_sum fun r hr => single_le_prod hposK hr
+          _ = k * ∏ r ∈ K, n r := by rw [sum_const, smul_eq_mul]
+      have hprodR : (N : ℝ) ≤ (k : ℝ) * ∏ r ∈ K, (n r : ℝ) := by exact_mod_cast hprod
+      have hlogN : Real.log N ≤ Real.log k + ∑ r ∈ K, Real.log (n r) := by
+        have hpos : (0 : ℝ) < ∏ r ∈ K, (n r : ℝ) := prod_pos hlogK
+        have := Real.log_le_log (by positivity) hprodR
+        rwa [Real.log_mul (by positivity) hpos.ne',
+          Real.log_prod fun r hr => (hlogK r hr).ne'] at this
+      have hlogk : Real.log k ≤ k - 1 := by
+        have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < k by positivity)
+        linarith
+      have hk2 : (0 : ℝ) ≤ k - 2 := by linarith
+      linarith [mul_le_mul_of_nonneg_left hl2pi hk2, mul_nonneg hk2 (hl2.le.trans' (by norm_num))]
+    · -- `((B N)) ≥ ((k N)) = (N + k - 1)!/(N! (k - 1)!)`
+      obtain ⟨M, hM⟩ : ∃ M, k = M + 1 := ⟨k - 1, by omega⟩
+      have hM1 : 1 ≤ M := by omega
+      have hkB : k ≤ B := by
+        have := card_le_univ K
+        rwa [Fintype.card_fin] at this
+      have hmcle : Nat.multichoose k N ≤ Nat.multichoose B N := by
+        rw [Nat.multichoose_eq, Nat.multichoose_eq]
+        exact Nat.choose_le_choose N (by omega)
+      have hmck : Nat.multichoose k N * M ! * N ! = (M + N)! := by
+        rw [Nat.multichoose_eq, show k + N - 1 = M + N by omega]
+        exact Nat.add_choose_mul_factorial_mul_factorial M N
+      have hmck0 : (0 : ℝ) < Nat.multichoose k N := by
+        rw [Nat.multichoose_eq]
+        exact_mod_cast Nat.choose_pos (by omega)
+      have hlogmc : Real.log (Nat.multichoose k N : ℝ) ≤ Real.log (Nat.multichoose B N : ℝ) :=
+        Real.log_le_log hmck0 (by exact_mod_cast hmcle)
+      have hlogmck : Real.log (Nat.multichoose k N : ℝ) + Real.log (M ! : ℝ) + Real.log (N ! : ℝ) =
+          Real.log ((M + N)! : ℝ) := by
+        rw [← Real.log_mul hmck0.ne' (by positivity), ← Real.log_mul (by positivity)
+          (by positivity), ← hmck]
+        norm_cast
+      -- `∑_r ln n_r ≤ k ln(N/k)`, by the tangents of the logarithm at `N/k`
+      have hkR0 : (0 : ℝ) < k := by positivity
+      have hNR0 : (0 : ℝ) < N := by positivity
+      have hmean : ∑ r ∈ K, Real.log (n r) ≤ k * Real.log (N / k) := by
+        have ha : (0 : ℝ) < N / k := by positivity
+        have ht : ∀ r ∈ K, Real.log (n r) ≤ Real.log (N / k) + (n r : ℝ) / (N / k) - 1 :=
+          fun r hr => by
+            have := Real.log_le_sub_one_of_pos (div_pos (hlogK r hr) ha)
+            rw [Real.log_div (hlogK r hr).ne' ha.ne'] at this
+            linarith
+        calc ∑ r ∈ K, Real.log (n r) ≤ ∑ r ∈ K, (Real.log (N / k) + (n r : ℝ) / (N / k) - 1) :=
+              sum_le_sum ht
+          _ = k * Real.log (N / k) := by
+              rw [sum_sub_distrib, sum_add_distrib, ← sum_div, hsumKR, sum_const, sum_const,
+                nsmul_eq_mul, nsmul_eq_mul, mul_one]
+              field_simp
+              ring
+      have hMf := model_log_factorial_le hM1
+      have hMNf := Stirling.le_log_factorial_stirling (n := M + N) (by omega)
+      -- `k ≤ N`: every nonempty group has a node
+      have hkN : k ≤ N :=
+        calc k = ∑ _r ∈ K, 1 := by rw [sum_const, smul_eq_mul, mul_one]
+          _ ≤ ∑ r ∈ K, n r := sum_le_sum hposK
+          _ = N := hsumK
+      have hcore := model_eq18_core (M := (M : ℝ)) (N := (N : ℝ)) (by exact_mod_cast hM1)
+        (by exact_mod_cast (show M + 1 ≤ N by omega))
+      have hkM : (k : ℝ) = M + 1 := by exact_mod_cast hM
+      rw [hkM] at hmean hup
+      push_cast at hMNf
+      rw [show ((M : ℝ) + N) = N + M from add_comm _ _] at hMNf
+      have hRN' : R N = Real.log (N ! : ℝ) - N * Real.log N := rfl
+      rw [hRN']
+      linarith [hlogmc, hlogmck, hmean, hup, hMf, hMNf, hcore]
+
+/-- **Eq. (18)** (`peixoto2017:eq18`), alternative proof by the method of types. The bounds of
+`equation18`, `-N H(n) - (B - 1) ln(N + 1) ≤ ln P(b, n | B) ≤ -N H(n)`, from the multinomial
+expansion of `N^N = (∑_r n_r)^N`: its term at `n` is `(N!/∏_r n_r!) ∏_r n_r^{n_r}`, and it is the
+largest of the `((B N)) ≤ (N + 1)^{B - 1}` terms (the type class of `n` has the largest
+probability under `n/N`), so that `e^{N H(n)}/((B N)) ≤ N!/∏_r n_r! ≤ e^{N H(n)}`. This is an
+alternative proof, which no proof of the paper's results uses; `equation18` follows the paper's
+derivation by Stirling's formula. -/
+theorem equation18_methodOfTypes (b : Fin N → Fin B) :
     -(N : ℝ) * groupSizeEntropy b - ((B : ℝ) - 1) * Real.log (N + 1) ≤
         Real.log (partitionPriorGivenB b) ∧
       Real.log (partitionPriorGivenB b) ≤ -(N : ℝ) * groupSizeEntropy b := by
@@ -1938,13 +2265,20 @@ private theorem model_uniformDegreeLaw_succ (e : ℕ) {n : ℕ} (hn : 2 ≤ n) (
 /-- **Sec. III C** (`peixoto2017:sec3c:geometric`) and **Appendix A**
 (`peixoto2017:appA:approach`), the limit. Under the uniform prior of Eq. (26), the degree of a
 node "approaches" the geometric law `p (1 - p)^d`: as `n → ∞` with `e/n → c`, the exact law of
-`sec3c_geometric_exact` tends pointwise to `p (1 - p)^d` with `p = 1/(1 + c)`. This geometric law
-is the marginal `(1 - e^{-λ}) e^{-λd}` of the canonical ensemble of Appendix A at
-`λ = ln(1 + N/E)` (Eqs. (A3)-(A4)), so the limit is also Appendix A's claim that the canonical
-ensemble approaches the microcanonical one in the thermodynamic limit.
+`sec3c_geometric_exact` tends pointwise to `p (1 - p)^d` with `p = 1/(1 + c)`. For `c > 0` this
+geometric law is the marginal of Eq. (A4) of the canonical law of Appendix A (Eq. (A2)) at the
+multiplier `λ = ln(1 + N/E)` of Eq. (A3), `E/N = c`, with the mean `E/N` of Eq. (A5)
+(`sec3c_geometric_canonical`), so the limit is also Appendix A's claim that the microcanonical
+ensemble approaches the canonical one in the thermodynamic limit.
 
 Proof: by induction on `d`. At `d = 0` the law is `(n - 1)/(e + n - 1) → 1/(1 + c)`; and for
-`n ≥ 2` the ratio of consecutive terms is `(e - d)/(e - d + n - 2) → c/(1 + c)`. -/
+`n ≥ 2` the ratio of consecutive terms is `(e - d)/(e - d + n - 2) → c/(1 + c)`.
+
+Departure from the paper: the paper refers to Appendix A, which derives the geometric law in the
+canonical ensemble (Eqs. (A1)-(A5)) and asserts, without proof, that the microcanonical ensemble
+approaches it in the thermodynamic limit. That step is the whole content of the claim, and the
+proof supplies it by computing the limit of the microcanonical law directly; the canonical law of
+Appendix A enters only to identify the limit (`sec3c_geometric_canonical`). -/
 theorem sec3c_geometric {c : ℝ} (n e : ℕ → ℕ) (hn : Tendsto n atTop atTop)
     (he : Tendsto (fun j => (e j : ℝ) / n j) atTop (𝓝 c)) (d : ℕ) :
     Tendsto (fun j => uniformDegreeLaw (e j) (n j) d) atTop
@@ -2015,12 +2349,45 @@ theorem sec3c_geometric {c : ℝ} (n e : ℕ → ℕ) (hn : Tendsto n atTop atTo
       field_simp
       ring
 
+/-- **Sec. III C** (`peixoto2017:sec3c:geometric`) and **Appendix A**, the limit law. The limit
+`p (1 - p)^d`, `p = 1/(1 + c)`, of `sec3c_geometric` at `c = E/N > 0` is the law of the degree of
+a node under the canonical distribution of Appendix A (Eq. (A2), `maxEntDegreeLaw`) at the
+multiplier `λ = ln(1 + N/E)` of Eq. (A3), `N ≥ 1` nodes and `E > 0` half-edges on average: that
+distribution is a probability law on `ℕ^N` (`equationA2`); its marginal at a node is
+`(1 - e^{-λ}) e^{-λd}` (Eq. (A4), `equationA4`), which is `p (1 - p)^d` since
+`e^{-λ} = E/(N + E) = 1 - p`; and the mean of this marginal is `E/N = c` (Eq. (A5),
+`equationA5`). -/
+theorem sec3c_geometric_canonical {N : ℕ} (hN : 0 < N) {E : ℝ} (hE : 0 < E) (i : Fin N) (d : ℕ) :
+    HasSum (fun k : Fin N → ℕ => maxEntDegreeLaw N (Real.log (1 + N / E)) k) 1 ∧
+      HasSum
+        (fun k : Fin N → ℕ => if k i = d then maxEntDegreeLaw N (Real.log (1 + N / E)) k else 0)
+        (1 / (1 + E / N) * (1 - 1 / (1 + E / N)) ^ d) ∧
+      HasSum (fun d : ℕ => (d : ℝ) * (1 / (1 + E / N) * (1 - 1 / (1 + E / N)) ^ d)) (E / N) := by
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+  have h1 : 0 < 1 + (N : ℝ) / E := by positivity
+  have hl0 : 0 < Real.log (1 + N / E) := Real.log_pos (lt_add_of_pos_right 1 (by positivity))
+  -- `e^{-λ} = E/(N + E) = 1 - 1/(1 + E/N)` and `1 - e^{-λ} = 1/(1 + E/N)`
+  have hp : Real.exp (-Real.log (1 + N / E)) = 1 - 1 / (1 + E / N) := by
+    rw [Real.exp_neg, Real.exp_log h1]
+    field_simp
+    ring
+  have hp1 : 1 - Real.exp (-Real.log (1 + N / E)) = 1 / (1 + E / N) := by
+    rw [hp]
+    ring
+  refine ⟨(equationA2 hN hE).2.1, ?_, ?_⟩
+  · convert equationA4 hl0 i d using 1
+    rw [hp1, mul_comm (-Real.log (1 + N / E)), Real.exp_natCast_mul, hp]
+  · convert equationA5 hN hE using 1
+    funext d
+    rw [hp1, hp]
+
 /-- **Sec. III C** (`peixoto2017:sec3c:geometric`), the moments. The geometric law `p (1 - p)^d`,
 `0 < p ≤ 1`, has mean `⟨k⟩ = (1 - p)/p` and variance `(1 - p)/p²`, so that its standard
 deviation is `σ_k = √(1 - p)/p`.
 
-Proof: from the series `∑_d d r^d = r/(1 - r)²` and `∑_d d (d - 1) r^d = 2r²/(1 - r)³` at
-`r = 1 - p`. -/
+Proof: the mean is that of the geometric law of Eq. (A5) at `1 - p` (`equationA5_mean`); the
+variance follows from the series `∑_d d r^d = r/(1 - r)²` and `∑_d d (d - 1) r^d = 2r²/(1 - r)³`
+at `r = 1 - p`. -/
 theorem sec3c_geometric_moments {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
     HasSum (fun d : ℕ => (d : ℝ) * (p * (1 - p) ^ d)) ((1 - p) / p) ∧
       HasSum (fun d : ℕ => ((d : ℝ) - (1 - p) / p) ^ 2 * (p * (1 - p) ^ d)) ((1 - p) / p ^ 2) := by
@@ -2048,10 +2415,11 @@ theorem sec3c_geometric_moments {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
       ring
   simp only [hdf] at h2
   refine ⟨?_, ?_⟩
-  · convert h1.mul_left p using 1
+  · -- the mean of Eq. (A5), at `1 - p`
+    convert equationA5_mean hr0 (by linarith : r < 1) using 1
     · funext d
-      ring
-    · field_simp
+      rw [h1r]
+    · rw [h1r]
   · convert ((h2.add h1).mul_left p).add
       ((h1.mul_left (-2 * (r / p) * p)).add (h0.mul_left ((r / p) ^ 2 * p))) using 1
     · funext d
@@ -2104,34 +2472,6 @@ sequence `k` given its own degree counts, the degrees of group `r` running over 
 noncomputable def degreeGivenCounts (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (k : Fin N → ℕ) : ℝ :=
   ∏ r, (∏ d ∈ range (edgeTotal e r + 1), ((degreeCount k b r d)! : ℝ)) / ((blockSize b r)! : ℝ)
-
-/-- **Stirling's upper bound** `ln m! ≤ m ln m - m + ½ ln m + 1` for `m ≥ 1`: the sequence
-`m!/(√(2m) (m/exp 1)^m)` decreases from its value `exp 1/√2` at `m = 1`. -/
-private theorem model_log_factorial_le {m : ℕ} (hm : 1 ≤ m) :
-    Real.log (m ! : ℝ) ≤ m * Real.log m - m + Real.log m / 2 + 1 := by
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-  have hanti : Stirling.stirlingSeq (j + 1) ≤ Stirling.stirlingSeq 1 :=
-    Stirling.stirlingSeq'_antitone (Nat.zero_le j)
-  have hlog := Real.log_le_log (Stirling.stirlingSeq'_pos j) hanti
-  rw [Stirling.log_stirlingSeq_formula, Stirling.stirlingSeq_one,
-    Real.log_div (Real.exp_pos 1).ne' (by positivity), Real.log_exp, Real.log_sqrt (by norm_num)]
-    at hlog
-  have hj : (0 : ℝ) < (j + 1 : ℕ) := by positivity
-  rw [Real.log_mul (by norm_num) hj.ne', Real.log_div hj.ne' (Real.exp_pos 1).ne',
-    Real.log_exp] at hlog
-  push_cast at hlog ⊢
-  nlinarith
-
-/-- **Stirling's lower bound** `ln m! ≥ m ln m - m + ½ ln m` for `m ≥ 1`
-(`Stirling.le_log_factorial_stirling`, dropping `½ ln 2π > 0`). -/
-private theorem model_le_log_factorial {m : ℕ} (hm : 1 ≤ m) :
-    m * Real.log m - m + Real.log m / 2 ≤ Real.log (m ! : ℝ) := by
-  have h := Stirling.le_log_factorial_stirling (n := m) (by omega)
-  have h2 : 0 ≤ Real.log (2 * Real.pi) / 2 := by
-    have : (1 : ℝ) ≤ 2 * Real.pi := by nlinarith [Real.two_le_pi]
-    have := Real.log_nonneg this
-    linarith
-  linarith
 
 /-- `m! ≤ ∏_{d ∈ S} d` for a set `S` of `m` positive integers. -/
 private theorem model_factorial_card_le_prod {S : Finset ℕ} (hS : 0 ∉ S) :
@@ -2497,7 +2837,14 @@ These degrees add up to at most `e_r`, so that `D(D - 1)/2 ≤ e_r`; `η_0 ≤ n
 the `D'` nonzero degrees satisfy `∑_{d ≥ 1} ln η_d ≤ e_r/t + t/exp 1` for every `t > 0`, from the
 tangents `ln η_d ≤ d η_d/t - 1 + ln(t/d)`, `∑_d d η_d ≤ e_r` and `∏_{d ≥ 1, η_d ≥ 1} d ≥ D'!`. At
 `t = √e_r`, `X_r ≤ 1 + (√2 + 3/4) √e_r ≤ (π √(2c/3) + 1) √n_r`. And
-`ln q(e_r, n_r) ≤ π √(2 e_r/3)` (`equation39_log_q`). No `ln n_r` term is needed. -/
+`ln q(e_r, n_r) ≤ π √(2 e_r/3)` (`equation39_log_q`). No `ln n_r` term is needed. The paper gives
+no derivation of the multinomial part, `ln P(k | η) ≈ -∑_r n_r H(η_r)` ("and hence").
+
+Departure from the paper: the paper reads the bound `ln q(e_r, n_r) = O(√n_r)` off Eqs. (36) and
+(38), which are limits and bound `q(m, n)` at no given `m`. The bound for all `m` and `n` uses
+`q(m, n) ≤ p(m)` and the elementary generating-function bound `p(m) ≤ e^{π √(2m/3)}`
+(`Nat.partitionNumberAtMost_le_exp`), whose exponent is that of the Hardy-Ramanujan formula of
+Eq. (38), as in `equation39_log_q`. -/
 theorem equation39 {c : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B) (k : Fin N → ℕ)
     (hk : DegreesFit k b e) (hsparse : ∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r) :
     |Real.log (degreePrior .distributed e b k) +

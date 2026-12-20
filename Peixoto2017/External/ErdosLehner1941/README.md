@@ -25,13 +25,19 @@ the paper's restatement is `Peixoto2017.equation35`, with the printed form refut
 the scale `n = (√(6m)/(2π)) log m + x √m`, which is the form of the paper's restatement,
 `Peixoto2017.equation36`; at `n = ⌊√m⌋` the ratio of the two sides tends to `0`
 (`Peixoto2017.equation36_printed`). The paper uses Eq. (36), with Eq. (38), to estimate
-`log q(e_r, n_r)` in Eq. (39), where `n_r` is proportional to `e_r`.
+`log q(e_r, n_r)` in Eq. (39), where `n_r` is proportional to `e_r`; the formalization's Eq. (39)
+uses instead the bound `q(m, n) ≤ p(m) ≤ e^{π √(2m/3)}` for every `m`
+(`Peixoto2017.equation39_log_q`), since the limits bound `q(m, n)` at no given `m`.
 
 ## Proof
 
 From the package IntegerPartitions: `Nat.erdosLehner_fewParts` and
-`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`, each by the argument of the source, with
-the departures that the package records:
+`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`, each by the argument of the source. Few
+parts: their Lemmas 4.2 to 4.5, with Canfield's count of the compositions with a repeated part
+(Canfield 1997, Comment 5). The limit law: the sieve over the distinct parts larger than `n`, with
+Bonferroni's inequalities, the sieve sums estimated by the Hardy-Ramanujan formula (proved by
+Flajolet and Sedgewick's saddle-point method, `HardyRamanujan1918/`), and the partial sums of the
+exponential series. The departures that the package records:
 
 * the limit law splits the sums of the sieve at `⌈√m log² m⌉` instead of the source's `m^(3/4)`,
   where the error of the expansion `√(m - k - r) ≈ √m - (k + r)/(2√m)` is `O(1)`, not `o(1)`; the

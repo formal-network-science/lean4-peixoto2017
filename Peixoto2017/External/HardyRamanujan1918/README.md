@@ -14,7 +14,10 @@ partitions de n*, C. R. Acad. Sci. Paris 164 (1917), 35-38.
 ## Use in Peixoto 2017
 
 Eq. (38) quotes the formula; the paper's restatement is `Peixoto2017.equation38`, with
-`p(m) = q(m, m)`. The paper uses it, with Eq. (36), to estimate `log q(e_r, n_r)` in Eq. (39).
+`p(m) = q(m, m)`. The paper uses it, with Eq. (36), to estimate `log q(e_r, n_r)` in Eq. (39); the
+formalization's Eq. (39) uses instead the elementary bound `p(m) ≤ e^{π √(2m/3)}` for every `m`
+(`Nat.partitionNumberAtMost_le_exp`, in `Peixoto2017.equation39_log_q`), whose exponent is that of
+the formula.
 
 ## Proof
 

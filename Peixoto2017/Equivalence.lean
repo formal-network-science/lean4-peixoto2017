@@ -51,15 +51,6 @@ variable {N B : ℕ}
 noncomputable def thetaHat (b : Fin N → Fin B) (θ : Fin N → ℝ) (r : Fin B) : ℝ :=
   ∑ i with b i = r, θ i
 
-/-- The edge counts between groups of a multigraph are symmetric with an even diagonal. -/
-private theorem isAdj_blockEdges {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (b : Fin N → Fin B) :
-    IsAdj (blockEdges A b) := by
-  refine ⟨fun r s => ?_, fun r => ?_⟩
-  · rw [blockEdges_eq_ofAdj hA, blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.blockEdges_comm _ _ _ _
-  · rw [blockEdges_eq_ofAdj hA]
-    exact NetworkScience.Multigraph.even_blockEdges_self _ _ _
-
 /-- Regrouping a double sum over the nodes by the groups of the two nodes. -/
 private theorem sum_regroup {R : Type*} [CommSemiring R] (b : Fin N → Fin B)
     (f : Fin B → Fin B → R) (g : Fin N → Fin N → R) :
@@ -166,7 +157,7 @@ private theorem prod_pow_blockEdges {M : Type*} [CommMonoid M] {A : Fin N → Fi
   refine prod_congr rfl fun q _ => congrArg _ ?_
   apply Nat.eq_of_mul_eq_mul_left two_pos
   rw [two_mul_sum_pairs hA (fun i j => pairWeight q (b i) (b j)) (fun i j => pairWeight_comm _ _ _),
-    two_mul_sum_pairs (isAdj_blockEdges hA b) (fun r s => pairWeight q r s)
+    two_mul_sum_pairs (isAdj_blockEdges_of_isAdj hA b) (fun r s => pairWeight q r s)
       (fun r s => pairWeight_comm _ _ _)]
   have := sum_mul_blockEdges (R := ℕ) A b (pairWeight q)
   simpa using this.symm
@@ -318,7 +309,7 @@ theorem logLikelihoodWith_logFactorial (A : Fin N → Fin N → ℕ) (hA : IsAdj
     (b : Fin N → Fin B) :
     logLikelihoodWith (fun m => Real.log (m ! : ℝ)) A b =
       Real.log (likelihood (degree A) (blockEdges A b) b A) := by
-  have heA := isAdj_blockEdges hA b
+  have heA := isAdj_blockEdges_of_isAdj hA b
   have hD : ∀ {n : ℕ} (A' : Fin n → Fin n → ℕ),
       (∏ i, ∏ j ∈ Ioi i, ((A' i j)! : ℝ)) * ∏ i, ((A' i i)‼ : ℝ) ≠ 0 := fun A' =>
     mul_ne_zero (prod_ne_zero_iff.mpr fun i _ => prod_ne_zero_iff.mpr fun j _ => by positivity)
@@ -352,7 +343,7 @@ theorem sec4_stirling (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N �
       Real.log (canonicalLikelihood A b
         (fun i => (degree A i : ℝ) / (edgeTotal (blockEdges A b) (b i) : ℝ))
         (fun r s => (blockEdges A b r s : ℝ))) := by
-  have heA := isAdj_blockEdges hA b
+  have heA := isAdj_blockEdges_of_isAdj hA b
   set e := blockEdges A b with he
   set θ : Fin N → ℝ := fun i => (degree A i : ℝ) / (edgeTotal e (b i) : ℝ) with hθ
   have hfit := sum_degree_eq_edgeTotal A b
@@ -952,9 +943,10 @@ private theorem canonicalMarginal_exponential (A : Fin N → Fin N → ℕ) (hA 
         ring
 
 /-- `∑_{r<s} e_rs + ∑_r e_rr/2 = E`: the edge counts between groups count each edge once. -/
-private theorem sum_pairs_blockEdges {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (b : Fin N → Fin B) :
+theorem sum_pairs_blockEdges_eq_numEdges {A : Fin N → Fin N → ℕ} (hA : IsAdj A)
+    (b : Fin N → Fin B) :
     ∑ r, ∑ s ∈ Ioi r, blockEdges A b r s + ∑ r, blockEdges A b r r / 2 = numEdges A := by
-  have h1 := two_mul_sum_pairs (isAdj_blockEdges hA b) (fun _ _ => 1) (fun _ _ => rfl)
+  have h1 := two_mul_sum_pairs (isAdj_blockEdges_of_isAdj hA b) (fun _ _ => 1) (fun _ _ => rfl)
   have h2 := sum_mul_blockEdges (R := ℕ) A b (fun _ _ => 1)
   simp only [one_mul, Nat.cast_id] at h1 h2
   rw [numEdges, ← h2, ← h1, Nat.mul_div_cancel_left _ two_pos]
@@ -974,9 +966,10 @@ private theorem marginal_algebra {Pre Th X D Th' K : ℝ} (h : Pre * Th = Th' * 
 
 /-- **Eq. (51)** (`peixoto2017:eq:canonical`). The marginal likelihood of option 1 (`θ̂_r = n_r`,
 exponential priors of mean `p = 2E/N²`). Correction of a misprint: the paper prints the exponent
-`e_rs/2 + 1` in the factor of the diagonal. The paper cites the result; the proof performs the
-integral as Sec. IV does for Eq. (55): by Eq. (46), Gamma integrals in the `λ_rs` and Dirichlet
-integrals on the simplices of the groups. -/
+`e_rs/2 + 1` in the factor of the diagonal. The paper takes Eq. (51) from the cited work
+(Newman and Reinert), and says of Eq. (55) only that it comes from "the same integral"; it
+performs neither integral. The proof performs it: by Eq. (46), Gamma integrals in the `λ_rs` and
+Dirichlet integrals on the simplices of the groups. -/
 theorem equation51 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
     (hb : Function.Surjective b) (hE : 0 < numEdges A) :
     let p : ℝ := 2 * numEdges A / (N : ℝ) ^ 2
@@ -1033,12 +1026,12 @@ theorem equation51 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
     rw [← prod_mul_distrib]
     exact prod_congr rfl fun r _ => by ring
   have hpE : (∏ r, ∏ s ∈ Ioi r, p ^ e r s) * ∏ r, p ^ (e r r / 2) = p ^ numEdges A := by
-    simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges hA b]
+    simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges_eq_numEdges hA b]
   rw [marginal_algebra hTh, hOff, hDg, ← hpE, xi]
   ring
 
 /-- `∑_r #{s > r} + B = B(B+1)/2`, the number of pairs of groups `r ≤ s`. -/
-private theorem sum_card_Ioi_add (B : ℕ) : ∑ r : Fin B, #(Ioi r) + B = B * (B + 1) / 2 := by
+theorem _root_.Fin.sum_card_Ioi_add (B : ℕ) : ∑ r : Fin B, #(Ioi r) + B = B * (B + 1) / 2 := by
   simp only [Fin.card_Ioi]
   rw [Fin.sum_univ_eq_sum_range (fun i => B - 1 - i) B]
   have h1 : ∑ i ∈ range B, (B - 1 - i) = ∑ i ∈ range B, i := sum_range_reflect (fun i => i) B
@@ -1053,7 +1046,7 @@ private theorem sum_card_Ioi_add (B : ℕ) : ∑ r : Fin B, #(Ioi r) + B = B * (
 
 /-- The number of pairs of groups `r ≤ s` is `B(B+1)/2`. -/
 private theorem card_groupPair (B : ℕ) : Fintype.card (GroupPair B) = B * (B + 1) / 2 := by
-  rw [← sum_card_Ioi_add]
+  rw [← Fin.sum_card_Ioi_add]
   change Fintype.card {p : Fin B × Fin B // p.1 ≤ p.2} = _
   rw [Fintype.card_subtype, card_filter, Fintype.sum_prod_type]
   have h : ∀ r : Fin B, (∑ s, if r ≤ s then 1 else 0) = #(Ioi r) + 1 := by
@@ -1085,7 +1078,7 @@ theorem equation55 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
     have : (0 : ℝ) < numEdges A := by exact_mod_cast hE
     positivity
   have hn : ∀ r, 0 < blockSize b r := fun r => Nat.pos_of_ne_zero (blockSize_ne_zero hb r)
-  have heA := isAdj_blockEdges hA b
+  have heA := isAdj_blockEdges_of_isAdj hA b
   rw [marginalOption2]
   dsimp only
   rw [canonicalMarginal_exponential A hA b hb (fun _ => one_pos) (by positivity) hlb]
@@ -1117,14 +1110,14 @@ theorem equation55 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
     push_cast
     ring_nf
   have hP : (∏ r, ∏ s ∈ Ioi r, lb ^ e r s) * ∏ r, lb ^ (e r r / 2) = lb ^ numEdges A := by
-    simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges hA b]
+    simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges_eq_numEdges hA b]
   have hQ : (∏ r, ∏ s ∈ Ioi r, (lb + 1) ^ e r s) * ∏ r, (lb + 1) ^ (e r r / 2) =
       (lb + 1) ^ numEdges A := by
-    simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges hA b]
+    simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges_eq_numEdges hA b]
   have hR : (∏ r : Fin B, ∏ _s ∈ Ioi r, (lb + 1)) * ∏ _r : Fin B, (lb + 1) =
       (lb + 1) ^ (B * (B + 1) / 2) := by
     simp only [prod_const, card_univ, Fintype.card_fin, prod_pow_eq_pow_sum, ← pow_add,
-      sum_card_Ioi_add]
+      Fin.sum_card_Ioi_add]
   rw [marginal_algebra hTh, hOff, hDg, pow_add (lb + 1) (numEdges A), ← hP, ← hQ, ← hR]
   ring
 
@@ -1144,7 +1137,7 @@ private theorem edgePriorGeometric_eq (lb : ℝ) {e : Fin B → Fin B → ℕ} (
       (1 - 1 / (lb + 1)) ^ E * (1 / (lb + 1)) ^ (B * (B + 1) / 2) := by
     unfold edgePriorGeometric
     simp only [prod_mul_distrib, prod_pow_eq_pow_sum, prod_const, card_univ, Fintype.card_fin]
-    rw [← sum_card_Ioi_add, ← sum_pairs_of_isAdj he hE, pow_add, pow_add]
+    rw [← Fin.sum_card_Ioi_add, ← sum_pairs_of_isAdj he hE, pow_add, pow_add]
     ring
   rw [hform]
   by_cases hl : lb + 1 = 0
@@ -1177,11 +1170,11 @@ theorem equation56 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
         edgePriorGeometric (2 * numEdges A / ((B : ℝ) * (B + 1))) (blockEdges A b) := by
   have h55 := equation55 A hA b hb hE
   dsimp only at h55
-  have heA := isAdj_blockEdges hA b
+  have heA := isAdj_blockEdges_of_isAdj hA b
   have hsum : ∑ r, ∑ s, blockEdges A b r s = 2 * numEdges A := by
     have h := two_mul_sum_pairs heA (fun _ _ => 1) (fun _ _ => rfl)
     simp only [one_mul] at h
-    rw [← sum_pairs_blockEdges hA b, h]
+    rw [← sum_pairs_blockEdges_eq_numEdges hA b, h]
   have hfit : DegreesFit (degree A) b (blockEdges A b) := sum_degree_eq_edgeTotal A b
   have hn : ∀ r, 0 < blockSize b r := fun r => Nat.pos_of_ne_zero (blockSize_ne_zero hb r)
   rw [h55, equation3, ite_eq_left ⟨hA, rfl, rfl⟩, degreePrior, ite_eq_left hfit,
@@ -1431,9 +1424,9 @@ theorem sec4_same_conditional (lb : ℝ) (e : Fin B → Fin B → ℕ) (he : IsA
 /-- `∑_{rs} e_rs = 2E` for the edge counts between the groups of a multigraph. -/
 private theorem sum_blockEdges {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (b : Fin N → Fin B) :
     ∑ r, ∑ s, blockEdges A b r s = 2 * numEdges A := by
-  have h := two_mul_sum_pairs (isAdj_blockEdges hA b) (fun _ _ => 1) (fun _ _ => rfl)
+  have h := two_mul_sum_pairs (isAdj_blockEdges_of_isAdj hA b) (fun _ _ => 1) (fun _ _ => rfl)
   simp only [one_mul] at h
-  rw [← sum_pairs_blockEdges hA b, h]
+  rw [← sum_pairs_blockEdges_eq_numEdges hA b, h]
 
 /-- **Sec. IV** (`peixoto2017:sec4:same`). The marginal likelihood of option 2 is the
 microcanonical model of the main text, with the uniform degree prior (Eq. (26)) and the uniform
@@ -1449,7 +1442,7 @@ theorem sec4_same (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fi
         edgePriorUniform (numEdges A) (blockEdges A b) *
         totalEdgeProb (2 * numEdges A / ((B : ℝ) * (B + 1))) B (numEdges A) := by
   rw [equation56 A hA b hb hE,
-    sec4_same_conditional _ _ (isAdj_blockEdges hA b) _ (sum_blockEdges hA b)]
+    sec4_same_conditional _ _ (isAdj_blockEdges_of_isAdj hA b) _ (sum_blockEdges hA b)]
   ring
 
 /-- **Sec. IV** (`peixoto2017:sec4:P1noneq`). The marginal likelihood of option 1 is not that of
@@ -1495,7 +1488,8 @@ noncomputable def lambdaRatio (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B
   marginalOption2 A b / marginalOption1 A b
 
 /-- A sum over the pairs `s ≤ r` of a symmetric function: the pairs `r < s` and the diagonal. -/
-private theorem sum_Iic_eq (f : Fin B → Fin B → ℝ) (hf : ∀ r s, f r s = f s r) :
+theorem _root_.Fin.sum_sum_Iic_of_symm {M : Type*} [AddCommMonoid M] (f : Fin B → Fin B → M)
+    (hf : ∀ r s, f r s = f s r) :
     ∑ r, ∑ s ∈ Iic r, f r s = (∑ r, ∑ s ∈ Ioi r, f r s) + ∑ r, f r r := by
   have h1 : ∀ r, ∑ s ∈ Iic r, f r s = ∑ s ∈ Iio r, f r s + f r r := by
     intro r
@@ -1528,7 +1522,7 @@ private theorem log_ratio_eq {P1 lb : ℝ} (X ε : Fin B → Fin B → ℝ) (m :
       ∏ r, (((1 + 1 / X r r) / (1 + 1 / lb)) ^ m r r * ((1 + X r r) / (1 + lb)))) / P1) =
       ∑ r, ∑ s ∈ Iic r, (ε r s * (Real.log (1 + 1 / X r s) - Real.log (1 + 1 / lb)) +
         Real.log ((1 + X r s) / (1 + lb))) := by
-  rw [mul_div_cancel_left₀ _ hP1, sum_Iic_eq _ (fun r s => by rw [hXs, hεs])]
+  rw [mul_div_cancel_left₀ _ hP1, Fin.sum_sum_Iic_of_symm _ (fun r s => by rw [hXs, hεs])]
   have hT : ∀ r s, 0 < ((1 + 1 / X r s) / (1 + 1 / lb)) ^ m r s * ((1 + X r s) / (1 + lb)) := by
     intro r s
     have := hX r s
@@ -1572,7 +1566,7 @@ theorem equation60_exact (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N
   have h1 := equation51 A hA b hb hE
   have h2 := equation55 A hA b hb hE
   dsimp only at h1 h2
-  have heA := isAdj_blockEdges hA b
+  have heA := isAdj_blockEdges_of_isAdj hA b
   have hN := natCast_pos_of_numEdges_pos hE
   have hE' : (0 : ℝ) < numEdges A := by exact_mod_cast hE
   have hB : (0 : ℝ) < B := by
@@ -1665,7 +1659,7 @@ theorem equation60_exact (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N
         field_simp
         ring
       have hPE : (∏ r, ∏ s ∈ Ioi r, P ^ e r s) * ∏ r, P ^ (e r r / 2) = P ^ numEdges A := by
-        simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges hA b]
+        simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges_eq_numEdges hA b]
       have hNn := prod_pow_degree heA (fun r => (n r : ℝ))
       have hdeg : ∀ r, degree e r = edgeTotal e r := fun r => rfl
       simp only [hdeg] at hNn
@@ -1679,7 +1673,7 @@ theorem equation60_exact (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N
       push_cast
       ring
     have ha : (∏ r, ∏ s ∈ Ioi r, L ^ e r s) * ∏ r, L ^ (e r r / 2) = L ^ numEdges A := by
-      simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges hA b]
+      simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges_eq_numEdges hA b]
     have hb : (∏ r, ∏ s ∈ Ioi r, (L + 1) ^ (e r s + 1)) * ∏ r, (L + 1) ^ (e r r / 2 + 1) =
         (L + 1) ^ (numEdges A + B * (B + 1) / 2) := by
       have hU : (∏ r, ∏ s ∈ Ioi r, (L + 1) ^ (e r s + 1)) * ∏ r, (L + 1) ^ (e r r / 2 + 1) =
@@ -1689,11 +1683,11 @@ theorem equation60_exact (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N
         ring
       have hQ' : (∏ r, ∏ s ∈ Ioi r, (L + 1) ^ e r s) * ∏ r, (L + 1) ^ (e r r / 2) =
           (L + 1) ^ numEdges A := by
-        simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges hA b]
+        simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges_eq_numEdges hA b]
       have hR' : (∏ r : Fin B, ∏ _s ∈ Ioi r, (L + 1)) * ∏ _r : Fin B, (L + 1) =
           (L + 1) ^ (B * (B + 1) / 2) := by
         simp only [prod_const, card_univ, Fintype.card_fin, prod_pow_eq_pow_sum, ← pow_add,
-          sum_card_Ioi_add]
+          Fin.sum_card_Ioi_add]
       rw [hU, hQ', hR', pow_add]
     have hW1 : (∏ r, ∏ s ∈ Ioi r, (P * n r * n s) ^ e r s) ≠ 0 :=
       (prod_pos fun r _ => prod_pos fun s _ =>
@@ -1759,7 +1753,7 @@ private theorem log_one_add_inv_bounds (hB : 1 ≤ B) :
 
 /-- A sum over the pairs `s ≤ r` of a function that takes the value `D` on the diagonal and `O`
 off it: `B D + (B(B-1)/2) O`. -/
-private theorem sum_Iic_ite (D O : ℝ) :
+theorem _root_.Fin.sum_sum_Iic_ite (D O : ℝ) :
     ∑ r : Fin B, ∑ s ∈ Iic r, (if r = s then D else O) = B * D + B * (B - 1) / 2 * O := by
   have h1 : ∀ r : Fin B, ∑ s ∈ Iic r, (if r = s then D else O) = D + (r : ℕ) * O := by
     intro r
@@ -1810,7 +1804,7 @@ theorem equation62 {B : ℕ} (hB : 2 ≤ B) {N E : ℝ} (hN : N ≠ 0) (hE : E �
       congr 2
       field_simp
   unfold lnLambdaApprox
-  simp only [hterm, sum_Iic_ite]
+  simp only [hterm, Fin.sum_sum_Iic_ite]
   rw [show Real.exp 1 * B / (B + 1) = Real.exp 1 * (B / (B + 1)) by ring,
     Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp, ← hL]
   field_simp
@@ -1924,7 +1918,7 @@ theorem sec4_random {B : ℕ} {N E : ℝ} (hN : N ≠ 0) (hE : E ≠ 0) :
         field_simp, hL]
       ring
   unfold lnLambdaApprox
-  simp only [hterm, sum_Iic_ite]
+  simp only [hterm, Fin.sum_sum_Iic_ite]
   ring
 
 /-- **Sec. IV** (`peixoto2017:sec4:random`). The paper states that for equal groups, `B ≫ 1` and

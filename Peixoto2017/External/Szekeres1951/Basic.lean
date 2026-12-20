@@ -22,8 +22,10 @@ where `v = v(u) > 0` is determined by `v = u √(-v²/2 - Li₂(1 - e^v))`, with
 
 The statements take `v` as any function that solves this equation for every `u > 0`; there is one
 (`existsUnique_v`). Both are proved from the package IntegerPartitions:
-`Nat.existsUnique_szekeresV` and `Nat.partitionNumberAtMost_szekeres`, whose `v` solves the
-equation in the form `v = u √(Li₂(1 - e^{-v}))`, equivalent to this one by Landen's identity
+`Nat.existsUnique_szekeresV` (Canfield, Comment 19) and `Nat.partitionNumberAtMost_szekeres`, the
+formula by Canfield's argument (from the recurrence of `q(m, n)`, an induction on `m` that controls
+the error of the formula), with the departures that the package records. The package's `v` solves
+the equation in the form `v = u √(Li₂(1 - e^{-v}))`, equivalent to this one by Landen's identity
 `Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2` (`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`). -/
 
 @[expose] public section
@@ -38,7 +40,8 @@ theorem neg_sq_div_two_sub_dilog (v : ℝ) :
   linarith [dilog_one_sub_exp_add_dilog_one_sub_exp_neg v]
 
 /-- For every `u > 0`, the equation `v = u √(-v²/2 - Li₂(1 - e^v))` has exactly one positive
-solution `v`: this determines Szekeres's `v(u)`. -/
+solution `v`: this determines Szekeres's `v(u)`. Proved from the package's
+`Nat.existsUnique_szekeresV`, by Canfield's argument (Comment 19), and Landen's identity. -/
 theorem existsUnique_v {u : ℝ} (hu : 0 < u) :
     ∃! v : ℝ, 0 < v ∧ v = u * √(-v ^ 2 / 2 - dilog (1 - Real.exp v)) := by
   simpa only [neg_sq_div_two_sub_dilog] using Nat.existsUnique_szekeresV hu
@@ -57,7 +60,11 @@ theorem eq_szekeresV {V : ℝ → ℝ}
 `v` of `v = u √(-v²/2 - Li₂(1 - e^v))` for every `u > 0`. For every `ε > 0` there are `C` and `M`
 such that for all `m ≥ M` and `n ≥ m^(1/6)`, with `u = n/√m` and `v = V u`,
 `q(m, n) = (f(u)/m) exp(√m g(u) + E)` for some `|E| ≤ C m^(-1/6+ε)`, where
-`f(u) = v/(2^(3/2) π u) ⋅ (1 - (1 + u²/2) e^{-v})^(-1/2)` and `g(u) = 2v/u - u log(1 - e^{-v})`. -/
+`f(u) = v/(2^(3/2) π u) ⋅ (1 - (1 + u²/2) e^{-v})^(-1/2)` and `g(u) = 2v/u - u log(1 - e^{-v})`.
+
+Proof: the package's `Nat.partitionNumberAtMost_szekeres`, proved by Canfield's argument (from the
+recurrence of `q(m, n)`, an induction on `m` that controls the error of the formula), with the
+departures that the package records; its `v` is this one (`eq_szekeresV`). -/
 theorem szekeres {V : ℝ → ℝ}
     (hV : ∀ u, 0 < u → 0 < V u ∧ V u = u * √(-V u ^ 2 / 2 - dilog (1 - Real.exp (V u))))
     {ε : ℝ} (hε : 0 < ε) :
