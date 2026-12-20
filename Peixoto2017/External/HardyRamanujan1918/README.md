@@ -19,13 +19,13 @@ formalization's Eq. (39) uses it with `q(m, n) ≤ q(m, m) = p(m)` in place of E
 ([`Peixoto2017.equation39_log_q_bigO`](../../Asymptotics/Model.lean#L2432)): for large `m` the formula gives `p(m) ≤ e^{π √(2m/3)}`, and
 the finitely many other `m` add a constant that the formula does not make explicit. The forms with
 explicit constants ([`Peixoto2017.equation39_log_q`](../../Asymptotics/Model.lean#L2511) and the theorems built on it) use the elementary
-bound `p(m) ≤ e^{π √(2m/3)}` for every `m` ([`Nat.partitionNumberAtMost_le_exp`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/UpperBound/Basic.lean#L207)), whose exponent is
+bound `p(m) ≤ e^{π √(2m/3)}` for every `m` ([`Nat.partitionNumberAtMost_le_exp`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/UpperBound/Basic.lean#L207)), whose exponent is
 that of the formula, in place of the formula: an alternative to the paper's route, which no proof
 of a result of the paper uses.
 
 ## Proof
 
-From the package IntegerPartitions: [`Nat.isEquivalent_partitionNumber`](https://github.com/vltanh/lean4-integer-partitions/blob/ed362c9e3a19951a8ed122e72be3c93212d7e5ed/IntegerPartitions/HardyRamanujan/Basic.lean#L162), by the saddle-point method
+From the package IntegerPartitions: [`Nat.isEquivalent_partitionNumber`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/HardyRamanujan/Basic.lean#L162), by the saddle-point method
 of P. Flajolet and R. Sedgewick (*Analytic Combinatorics*, Cambridge University Press, 2009,
 Section VIII.6): Cauchy's formula on their circle `|z| = 1 - π/√(6m)`; on the central arc, the
 Mellin expansion (67) of `log P(e^{-t})`, from the Mellin transform `Γ(s)ζ(s)ζ(s+1)` of their
