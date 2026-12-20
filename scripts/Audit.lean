@@ -4,11 +4,13 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `Peixoto2017/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find Peixoto2017 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+-- (`Basic/`, `External/` and the paper's library), the paper's Solution in `palomar/`, but no
+-- Challenge, which holds a copy of the paper's definitions under the library's names, and every
+-- module of the libraries that this repository requires. Generate the lines with
+--   { find Peixoto2017 -name '*.lean'; (cd palomar && find . -name Solution.lean)
+--     for p in IntegerPartitions NetworkScience NetSciCommunityDetection; do
+--       (cd .lake/packages/$p && find $p -name '*.lean' && ls $p.lean); done; } |
+--     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort -u
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find Peixoto2017`
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 import all IntegerPartitions
