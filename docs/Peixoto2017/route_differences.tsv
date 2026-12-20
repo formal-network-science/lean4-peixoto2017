@@ -1,1 +1,20 @@
 # label	±other	reason
+peixoto2017:sec3a:mdl	-peixoto2017:eq12	stated for a general joint: that maximizing the posterior is minimizing the description length needs only Eq. (11), not the split of Eq. (12)
+peixoto2017:eq:hyper_nonempty	+peixoto2017:eq:hyper_n	the paper states the count without derivation; the proof removes one item from each bin, which reduces it to the count of Eq. (17)
+peixoto2017:eq:k_dist_prior	+peixoto2017:eq24	one theorem states the normalization of the three degree priors; the prior without degree correction is normalized by Eq. (24)
+peixoto2017:eq:k_dist_prior	+peixoto2017:eq:k_uniform_prior	one theorem states the normalization of the three degree priors; the uniform prior is normalized by the count of Eq. (26)
+peixoto2017:sec3d:telescope	-peixoto2017:eq:model_dc	the model of every level is written with the value Xi/Omega of Eq. (3) (configChain), so the statement contains Eq. (3)
+peixoto2017:sec3e:flat	+peixoto2017:eq:model_dc	the counterexample evaluates the flat and hierarchical joints, whose likelihood is Eq. (3)
+peixoto2017:sec3e:flat	+peixoto2017:eq:omega	the counterexample evaluates Omega(e) in the likelihood of Eq. (3)
+peixoto2017:eq:lambda_prior_2	+peixoto2017:eq:lambda_prior_1	the diagonal density of option 2 is the exponential density of option 1 with mean 2 lambda-bar
+peixoto2017:eq:l_posterior	-peixoto2017:eq75	the conditional of one level is computed from the factorization of the joint by levels that proves Eq. (75), not from Eq. (75), which divides by the evidence (zero for some networks where the conditional is defined)
+peixoto2017:sec7:onepartition	-peixoto2017:eq:free-energy	when the posterior is a point mass the evidence is the joint at that partition, so the identity of Eq. (84) is not needed
+peixoto2017:eqA1	+peixoto2017:eqA2	departure from the paper: the maximality is proved by the Gibbs inequality (the saddle point of the Lagrangian does not prove it), which uses the normalization and the mean of the law
+peixoto2017:eqA2	-peixoto2017:eqA1	the law and its normalization are computed directly, the saddle point (A1) giving only its form
+peixoto2017:eqA2	+peixoto2017:eqA3	the mean is minus the derivative of ln Z, with Z of Eq. (A3), as the paper derives it
+peixoto2017:eqA5	-peixoto2017:eqA4	the mean is that of the geometric law at p = exp(-lambda), computed directly
+peixoto2017:eqA6	+peixoto2017:eqA7	the product of Eq. (A6) is taken with the factors Z_k of Eq. (A7)
+peixoto2017:eq56	-peixoto2017:eq58	Eq. (58) is stated after Eq. (56) in the file; the proof uses a private lemma with its content
+peixoto2017:eq75	+peixoto2017:eq:model_dc	the factorization also covers the networks off the support of the likelihood, where Eq. (3) gives zero
+peixoto2017:eq75	+peixoto2017:eq:omega	the value of the likelihood off its support uses Omega(e) of Eq. (1) through Eq. (3)
+peixoto2017:eq:l_posterior	+peixoto2017:eq:model_dc	the conditional is computed on the networks where Eq. (3) gives a positive likelihood
