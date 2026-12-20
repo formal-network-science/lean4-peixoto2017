@@ -134,3 +134,14 @@ peixoto2017:eqA9	equation	1
 peixoto2017:eq:bose-einstein	equation	1	peixoto2017:eq:lambda,peixoto2017:eq:mu
 peixoto2017:eqA15	equation	1	peixoto2017:eqA14
 peixoto2017:eqA16	equation	1	peixoto2017:eq:bose-einstein
+# Sec. VII, the approximation of the evidence (Eqs. (90)-(96)), and the claims on running times.
+peixoto2017:eq:mf	equation	0	
+peixoto2017:eq91	equation	0	
+peixoto2017:eq95	equation	0	
+peixoto2017:eq96	equation	0	
+peixoto2017:eq:free-energy-approx	equation	1	peixoto2017:eq:free-energy,peixoto2017:eq:mf,peixoto2017:eq91,peixoto2017:eq95,peixoto2017:eq96
+peixoto2017:sec7:entropy-meaning	text	1	peixoto2017:eq:free-energy,peixoto2017:eq:lambda2
+peixoto2017:sec3c:table	text	1	peixoto2017:eq:q-exact
+peixoto2017:sec4:cost	text	1	peixoto2017:eq:canonical,peixoto2017:eq:canonical_alt
+peixoto2017:sec6:sweep	text	1	peixoto2017:sec3e:locality
+peixoto2017:sec6:proposalcost	text	1	peixoto2017:eq80,peixoto2017:sec6:steps,peixoto2017:sec6:sweep

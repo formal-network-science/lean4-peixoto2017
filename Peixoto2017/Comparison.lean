@@ -275,4 +275,28 @@ theorem sec7_onePartition (prior : DegreePriorKind → ℝ) (E : ℕ) (A : Fin N
     classPosterior, hZ₁, hZ₂]
   ring
 
+/-- **Sec. VII** (`peixoto2017:sec7:entropy-meaning`). When two model classes are equally likely a
+priori and the posterior averages of their log-joints agree, the logarithm of the posterior odds
+of the classes (Eq. (83)) is the difference of the entropies of their posteriors (Eq. (89)),
+`ln Λ_2 = H - H'`, by Eq. (84) (`equation84_tsum`): the class whose posterior has the larger
+entropy is preferred (`Λ_2 > 1`), "even if their posterior probabilities are on average the same".
+The entropies are those of posteriors of finite entropy (the terms `q ln q` summable). -/
+theorem sec7_entropyMeaning (prior : DegreePriorKind → ℝ) (E : ℕ) (A : Fin N → Fin N → ℕ)
+    (kind₁ kind₂ : DegreePriorKind) (hA : classMarginal prior E A ≠ 0)
+    (hprior : prior kind₁ = prior kind₂) (hprior₀ : prior kind₁ ≠ 0)
+    (hZ₁ : 0 < modelEvidence kind₁ E A) (hZ₂ : 0 < modelEvidence kind₂ E A)
+    (hH₁ : Summable fun x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B =>
+      partitionPosterior kind₁ E A x * Real.log (partitionPosterior kind₁ E A x))
+    (hH₂ : Summable fun x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B =>
+      partitionPosterior kind₂ E A x * Real.log (partitionPosterior kind₂ E A x))
+    (havg : ∑' x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B,
+        partitionPosterior kind₁ E A x * Real.log (nestedJoint kind₁ E A x.2.1 x.2.2) =
+      ∑' x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B,
+        partitionPosterior kind₂ E A x * Real.log (nestedJoint kind₂ E A x.2.1 x.2.2)) :
+    Real.log (lambdaTwo prior E A kind₁ kind₂) =
+        posteriorEntropy kind₁ E A - posteriorEntropy kind₂ E A ∧
+      (1 < lambdaTwo prior E A kind₁ kind₂ ↔
+        posteriorEntropy kind₂ E A < posteriorEntropy kind₁ E A) := by
+  sorry
+
 end Peixoto2017

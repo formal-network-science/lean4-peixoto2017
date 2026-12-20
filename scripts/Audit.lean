@@ -100,9 +100,12 @@ import all Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import all Peixoto2017.Basic.Topology.Compactness
 import all Peixoto2017.Bridges
 import all Peixoto2017.Comparison
+import all Peixoto2017.Costed
+import all Peixoto2017.Costs
 import all Peixoto2017.Defs
 import all Peixoto2017.DegreePrior
 import all Peixoto2017.Equivalence
+import all Peixoto2017.Evidence
 import all Peixoto2017.External.ErdosLehner1941.Basic
 import all Peixoto2017.External.Frechet1938.Basic
 import all Peixoto2017.External.HardyRamanujan1918.Basic
@@ -208,6 +211,15 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:eq:free-energy", ``Peixoto2017.equation84_tsum),
    ("peixoto2017:eq:free-energy", ``Peixoto2017.equation84),
    ("peixoto2017:sec7:onepartition", ``Peixoto2017.sec7_onePartition),
+   ("peixoto2017:sec7:entropy-meaning", ``Peixoto2017.sec7_entropyMeaning),
+   ("peixoto2017:eq96", ``Peixoto2017.equation96),
+   ("peixoto2017:eq:mf", ``Peixoto2017.equation90),
+   ("peixoto2017:eq91", ``Peixoto2017.equation91),
+   ("peixoto2017:eq91", ``Peixoto2017.equation91_not_forest),
+   ("peixoto2017:eq95", ``Peixoto2017.equation95),
+   ("peixoto2017:eq95", ``Peixoto2017.equation91_not_forest),
+   ("peixoto2017:eq:free-energy-approx", ``Peixoto2017.equation94),
+   ("peixoto2017:eq:free-energy-approx", ``Peixoto2017.equation94_nestedJoint),
    ("peixoto2017:eq24", ``Peixoto2017.card_placements),
    ("peixoto2017:eq24", ``Peixoto2017.card_placements_degree),
    ("peixoto2017:eq24", ``Peixoto2017.equation24),
@@ -220,6 +232,8 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:eq:q-exact", ``Peixoto2017.equation30),
    ("peixoto2017:eq:q-exact", ``Peixoto2017.equation30_boundary),
    ("peixoto2017:eq:q-exact", ``Peixoto2017.equation30_printed),
+   ("peixoto2017:sec3c:table", ``Peixoto2017.sec3c_table_correct),
+   ("peixoto2017:sec3c:table", ``Peixoto2017.sec3c_table_steps),
    ("peixoto2017:eq37", ``Peixoto2017.equation37),
    ("peixoto2017:eq37", ``Peixoto2017.equation37_printed),
    ("peixoto2017:eq:k_dist_prior", ``Peixoto2017.degreePrior_hasSum),
@@ -241,6 +255,10 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec4:same", ``Peixoto2017.sec4_same_conditional),
    ("peixoto2017:sec4:same", ``Peixoto2017.sec4_same),
    ("peixoto2017:sec4:P1noneq", ``Peixoto2017.sec4_P1noneq),
+   ("peixoto2017:sec4:cost", ``Peixoto2017.sec4_cost_option1_factors),
+   ("peixoto2017:sec4:cost", ``Peixoto2017.sec4_cost_option2_factors),
+   ("peixoto2017:sec4:cost", ``Peixoto2017.sec4_cost_option1),
+   ("peixoto2017:sec4:cost", ``Peixoto2017.sec4_cost_option2),
    ("peixoto2017:eq60", ``Peixoto2017.equation60_exact),
    ("peixoto2017:eq62", ``Peixoto2017.equation62),
    ("peixoto2017:sec4:threshold", ``Peixoto2017.sec4_threshold),
@@ -266,6 +284,11 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_locality_edges),
    ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_locality_card),
    ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_locality_groups),
+   ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_moveDelta_correct),
+   ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_moveDelta_steps),
+   ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_sbmFactors),
+   ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_locality_newGroup),
+   ("peixoto2017:sec3e:locality", ``Peixoto2017.sec3e_locality_newGroup_unbounded),
    ("peixoto2017:eq:evidence", ``Peixoto2017.sum_posterior),
    ("peixoto2017:eq:joint-marginal", ``Peixoto2017.equation7),
    ("peixoto2017:eq11", ``Peixoto2017.equation11),
@@ -319,6 +342,19 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_decrease),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_detailedBalance),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_concentration),
+   ("peixoto2017:sec6:sweep", ``Peixoto2017.sec6_sweep_correct),
+   ("peixoto2017:sec6:sweep", ``Peixoto2017.sec6_sweep_steps),
+   ("peixoto2017:sec6:sweep", ``Peixoto2017.sec6_sweep_steps_of_degree_pos),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_moveProposals_correct),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_moveProposals_steps),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_sweepEq80_correct),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_sweepEq80_steps),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_sweepEq80_steps_of_degree_pos),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_drawEq80_steps),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_drawEq80_law),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_sweepDrawStep_correct),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_sweepDraw_steps),
+   ("peixoto2017:sec6:proposalcost", ``Peixoto2017.sec6_sweepDraw_steps_of_degree_pos),
    ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_selfLoops),
    ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_parallelPairs),
    ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge),
