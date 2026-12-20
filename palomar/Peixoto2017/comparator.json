@@ -1,0 +1,42 @@
+{
+  "challenge_module": "Peixoto2017.Challenge",
+  "solution_module": "Peixoto2017.Solution",
+  "theorem_names": [
+    "Peixoto2017Challenge.equation1",
+    "Peixoto2017Challenge.equation2",
+    "Peixoto2017Challenge.equation3",
+    "Peixoto2017Challenge.equation3_hasSum",
+    "Peixoto2017Challenge.equation7",
+    "Peixoto2017Challenge.equation19",
+    "Peixoto2017Challenge.equation23_sum",
+    "Peixoto2017Challenge.degreePrior_hasSum",
+    "Peixoto2017Challenge.equation29",
+    "Peixoto2017Challenge.equation30",
+    "Peixoto2017Challenge.equation30_boundary",
+    "Peixoto2017Challenge.equation37",
+    "Peixoto2017Challenge.equation40_hasSum",
+    "Peixoto2017Challenge.equation4_hasSum",
+    "Peixoto2017Challenge.equation44_hasSum",
+    "Peixoto2017Challenge.sec3d_telescope",
+    "Peixoto2017Challenge.sec3d_oneLevel",
+    "Peixoto2017Challenge.sec3d_oneGroup",
+    "Peixoto2017Challenge.equation51",
+    "Peixoto2017Challenge.equation55",
+    "Peixoto2017Challenge.equation56",
+    "Peixoto2017Challenge.sec6_detailedBalance",
+    "Peixoto2017Challenge.equation80_sum",
+    "Peixoto2017Challenge.equation80_pos",
+    "Peixoto2017Challenge.sec6_steps",
+    "Peixoto2017Challenge.equation84",
+    "Peixoto2017Challenge.restrictedPartitionCount_six_three",
+    "Peixoto2017Challenge.card_partition_five",
+    "Peixoto2017Challenge.likelihood_doubleEdge"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

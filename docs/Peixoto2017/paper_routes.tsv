@@ -1,0 +1,106 @@
+# label	environment	proved	cited statements
+# Peixoto 2017 has no theorem environments: every row was written by hand from the TeX source.
+# Labels are the TeX labels prefixed with peixoto2017:, eq<N> for an unlabelled equation N (the
+# published numbering), and sec<k>:<name> or app<X>:<name> for a claim made in running text; each
+# is named in the docstring of its Lean result. A row lists the results that the paper's derivation
+# uses; proved = 0 marks a claim the paper states without derivation or takes from a cited work.
+# Results of Peixoto 2012, formalized in NetworkScience.Count, keep that paper's labels
+# (eq:omega_multi is its Eq. (23), eq:omega_multi_dir its Eq. (27)).
+# Only the exact claims are listed; the asymptotic claims are added when they are stated.
+peixoto2017:eq:omega	equation	1	
+peixoto2017:eq:xi	equation	1	
+peixoto2017:eq:model_dc	equation	1	peixoto2017:eq:omega,peixoto2017:eq:xi
+peixoto2017:eq:joint-marginal	equation	1	peixoto2017:eq:model_dc
+peixoto2017:eq:evidence	equation	1	
+peixoto2017:eq11	equation	1	
+peixoto2017:eq12	equation	1	
+peixoto2017:sec3a:mdl	text	1	peixoto2017:eq11,peixoto2017:eq12
+peixoto2017:eq15	equation	1	
+peixoto2017:eq:micro_b	equation	1	
+peixoto2017:eq:hyper_n	equation	1	
+peixoto2017:eq20	equation	1	
+peixoto2017:eq:canonical_b	equation	1	peixoto2017:eq20,peixoto2017:eq:micro_b,peixoto2017:eq:hyper_n
+peixoto2017:sec3b:empty	text	1	peixoto2017:eq:hyper_n
+peixoto2017:sec3b:footnote	footnote	0	
+peixoto2017:eq:hyper_nonempty	equation	1	
+peixoto2017:sec3b:canon_empty	text	0	
+peixoto2017:eq:partition_prior	equation	1	peixoto2017:eq:micro_b,peixoto2017:eq:hyper_nonempty
+peixoto2017:eq24	equation	1	
+peixoto2017:eq25	equation	1	peixoto2017:eq:model_dc,peixoto2017:eq24
+peixoto2017:eq:k_uniform_prior	equation	1	
+peixoto2017:eq28	equation	1	
+peixoto2017:eq:k_dist_prior	equation	1	peixoto2017:eq28
+peixoto2017:eq:q-exact	equation	0	
+peixoto2017:eq37	equation	0	
+peixoto2017:eq:uniform_edge_prior	equation	1	
+peixoto2017:eq:multi_sbm	equation	1	eq:omega_multi
+peixoto2017:sec3d:nonuniform	text	1	peixoto2017:eq:model_dc
+peixoto2017:sec3d:telescope	text	1	peixoto2017:eq:model_dc
+peixoto2017:sec3d:L1	text	1	peixoto2017:eq:multi_sbm,peixoto2017:eq:uniform_edge_prior
+peixoto2017:sec3e:flat	text	1	peixoto2017:sec3d:L1
+peixoto2017:sec3d:depthprior	text	1	
+peixoto2017:eq:joint	equation	1	peixoto2017:eq:model_dc,peixoto2017:eq:k_dist_prior,peixoto2017:eq:uniform_edge_prior,peixoto2017:eq:partition_prior
+peixoto2017:eq:full_joint	equation	1	peixoto2017:eq:model_dc,peixoto2017:eq:k_dist_prior,peixoto2017:eq:multi_sbm,peixoto2017:eq:partition_prior
+peixoto2017:eq:full_joint_big	equation	1	peixoto2017:eq:model_dc
+peixoto2017:sec3e:locality	text	1	
+peixoto2017:eq:canonical_dcsbm	equation	1	
+peixoto2017:sec4:stirling	text	1	peixoto2017:eq:model_dc,peixoto2017:eq:canonical_dcsbm
+peixoto2017:sec4:scale	text	1	peixoto2017:eq:canonical_dcsbm
+peixoto2017:eq:lambda_prior_1	equation	1	
+peixoto2017:eq50	equation	1	
+peixoto2017:eq:canonical	equation	0	
+peixoto2017:eq:lambda_prior_2	equation	1	
+peixoto2017:eq54	equation	1	
+peixoto2017:eq:canonical_alt	equation	1	peixoto2017:eq:canonical_dcsbm
+peixoto2017:eq57	equation	1	
+peixoto2017:eq58	equation	1	peixoto2017:eq57
+peixoto2017:eq56	equation	1	peixoto2017:eq:canonical_alt,peixoto2017:eq:model_dc,peixoto2017:eq:k_uniform_prior,peixoto2017:eq58
+peixoto2017:sec4:same	text	1	peixoto2017:eq56,peixoto2017:eq:uniform_edge_prior
+peixoto2017:sec4:P1noneq	text	1	peixoto2017:eq:canonical,peixoto2017:eq:canonical_alt
+peixoto2017:eq59	equation	1	
+peixoto2017:eq60	equation	1	peixoto2017:eq:canonical,peixoto2017:eq:canonical_alt,peixoto2017:eq59
+peixoto2017:eq62	equation	1	
+peixoto2017:sec4:threshold	text	1	peixoto2017:eq62
+peixoto2017:sec4:orderB2	text	1	peixoto2017:eq62
+peixoto2017:sec4:random	text	1	
+peixoto2017:sec4:randomc	text	1	
+peixoto2017:eq:pp_l	equation	1	peixoto2017:eq:model_dc
+peixoto2017:eq:pp_b	equation	1	peixoto2017:eq:partition_prior
+peixoto2017:eq:pp_e	equation	1	peixoto2017:eq:uniform_edge_prior
+peixoto2017:eq:pp_k	equation	1	peixoto2017:eq:k_uniform_prior
+peixoto2017:sec5:sufficient	text	1	
+peixoto2017:sec5:rescale	text	1	
+peixoto2017:eq70	equation	1	
+peixoto2017:eq71	equation	1	peixoto2017:eq:multi_sbm,peixoto2017:eq:partition_prior
+peixoto2017:eq75	equation	1	peixoto2017:eq:full_joint
+peixoto2017:eq:l_posterior	equation	1	peixoto2017:eq75
+peixoto2017:eq79	equation	1	
+peixoto2017:sec6:ergodic	text	0	
+peixoto2017:eq80	equation	1	
+peixoto2017:sec6:steps	text	1	peixoto2017:eq80
+peixoto2017:sec6:beta	text	1	
+peixoto2017:eq:lambda1	equation	1	
+peixoto2017:eq:lambda2	equation	1	
+peixoto2017:eq:free-energy	equation	1	
+peixoto2017:sec7:onepartition	text	1	peixoto2017:eq:free-energy
+peixoto2017:eqA1	equation	1	
+peixoto2017:eqA2	equation	1	peixoto2017:eqA1
+peixoto2017:eqA3	equation	1	
+peixoto2017:eqA4	equation	1	peixoto2017:eqA2
+peixoto2017:eqA5	equation	1	peixoto2017:eqA4
+peixoto2017:eqA6	equation	1	
+peixoto2017:eqA7	equation	1	
+peixoto2017:eqA8	equation	1	peixoto2017:eqA6,peixoto2017:eqA7
+peixoto2017:appA:polylog	text	0	
+peixoto2017:eq:lambda	equation	1	peixoto2017:appA:polylog
+peixoto2017:eq:mu	equation	1	peixoto2017:appA:polylog
+peixoto2017:eqA14	equation	1	peixoto2017:appA:polylog
+peixoto2017:appA:solve	text	1	peixoto2017:eq:lambda
+peixoto2017:eqB1	equation	1	
+peixoto2017:eqB2	equation	1	eq:omega_multi_dir
+peixoto2017:eqB3	equation	1	
+peixoto2017:eqB5	equation	1	
+peixoto2017:eqB6	equation	1	
+peixoto2017:eqB7	equation	1	peixoto2017:eqB1,peixoto2017:eqB6
+eq:omega_multi	equation	0	
+eq:omega_multi_dir	equation	0	
