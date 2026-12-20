@@ -297,6 +297,26 @@ theorem sec7_entropyMeaning (prior : DegreePriorKind → ℝ) (E : ℕ) (A : Fin
         posteriorEntropy kind₁ E A - posteriorEntropy kind₂ E A ∧
       (1 < lambdaTwo prior E A kind₁ kind₂ ↔
         posteriorEntropy kind₂ E A < posteriorEntropy kind₁ E A) := by
-  sorry
+  -- Eq. (84) in each class: `ln P(A | H) = ⟨ln P(A, {b_l} | H)⟩ + H({b_l})`
+  have h84 : ∀ kind, 0 < modelEvidence kind E A →
+      Summable (fun x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B =>
+        partitionPosterior kind E A x * Real.log (partitionPosterior kind E A x)) →
+      Real.log (modelEvidence kind E A) =
+        ∑' x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B,
+          partitionPosterior kind E A x * Real.log (nestedJoint kind E A x.2.1 x.2.2) +
+        posteriorEntropy kind E A := by
+    intro kind hZ hH
+    rw [posteriorEntropy, ← sub_eq_add_neg]
+    exact equation84_tsum (fun x : (B : ℕ) × (Fin N → Fin B) × Hierarchy B =>
+      nestedJoint kind E A x.2.1 x.2.2) (fun x => nestedJoint_nonneg kind E A x.2.1 x.2.2) hZ hH
+  -- Eq. (83) with equal priors: `Λ_2 = P(A | H) / P(A | H')`
+  have hΛ : lambdaTwo prior E A kind₁ kind₂ = modelEvidence kind₁ E A / modelEvidence kind₂ E A := by
+    rw [equation83 prior E A kind₁ kind₂ hA, hprior, div_self (hprior ▸ hprior₀), mul_one]
+  have hlog : Real.log (lambdaTwo prior E A kind₁ kind₂) =
+      posteriorEntropy kind₁ E A - posteriorEntropy kind₂ E A := by
+    rw [hΛ, Real.log_div hZ₁.ne' hZ₂.ne', h84 kind₁ hZ₁ hH₁, h84 kind₂ hZ₂ hH₂, havg]
+    ring
+  refine ⟨hlog, ?_⟩
+  rw [← Real.log_pos_iff (hΛ ▸ (div_pos hZ₁ hZ₂).le), hlog, sub_pos]
 
 end Peixoto2017
