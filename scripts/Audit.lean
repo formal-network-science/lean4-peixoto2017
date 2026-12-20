@@ -14,6 +14,9 @@ public meta import Lean.DocString
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find Peixoto2017`
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 import all IntegerPartitions
+import all IntegerPartitions.Analysis.Gamma
+import all IntegerPartitions.Analysis.MellinBound
+import all IntegerPartitions.Analysis.Rectangle
 import all IntegerPartitions.Basic
 import all IntegerPartitions.Conjugation.Basic
 import all IntegerPartitions.Defs
@@ -31,12 +34,19 @@ import all IntegerPartitions.EulerRecurrence.Basic
 import all IntegerPartitions.HardyRamanujan.Basic
 import all IntegerPartitions.HardyRamanujan.Central
 import all IntegerPartitions.HardyRamanujan.Circle
+import all IntegerPartitions.HardyRamanujan.Concentration
 import all IntegerPartitions.HardyRamanujan.GenFun
+import all IntegerPartitions.HardyRamanujan.LogGenFun
+import all IntegerPartitions.HardyRamanujan.MellinExpansion
 import all IntegerPartitions.HardyRamanujan.Modular
+import all IntegerPartitions.HardyRamanujan.ModularCentral
+import all IntegerPartitions.HardyRamanujan.ModularProof
+import all IntegerPartitions.HardyRamanujan.Parameters
 import all IntegerPartitions.HardyRamanujan.Tails
 import all IntegerPartitions.Recurrence.Basic
 import all IntegerPartitions.Szekeres.BaseCase
 import all IntegerPartitions.Szekeres.Basic
+import all IntegerPartitions.Szekeres.Comments
 import all IntegerPartitions.Szekeres.Compositions
 import all IntegerPartitions.Szekeres.Derivatives
 import all IntegerPartitions.Szekeres.Equation

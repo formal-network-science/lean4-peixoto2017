@@ -40,9 +40,8 @@ Flajolet and Sedgewick's saddle-point method, `HardyRamanujan1918/`), and the pa
 exponential series. The departures that the package records:
 
 * the limit law splits the sums of the sieve at `⌈√m log² m⌉` instead of the source's `m^(3/4)`,
-  where the error of the expansion `√(m - k - r) ≈ √m - (k + r)/(2√m)` is `O(1)`, not `o(1)`; the
-  tail past the split uses `p(j) ≤ e^{C√j}`, since the source's (1.1) does not cover small
-  arguments; and the source's "`S_ν` similarly" is written out for every `ν`;
+  where the error of the expansion `√(m - k - r) ≈ √m - (k + r)/(2√m)` is `O(1)`, not `o(1)`; and
+  the source's "`S_ν` similarly" is written out for every `ν`;
 * in the few-parts theorem, the case `s = n/2` of (4.43), which the source omits, is bounded by
   the injection of (4.44); Lemma 4.2 is stated with the constant its proof gives (`1/4`, not
   `1/2`); and the uniformity of footnote 6 has its own `δ` for `n³/m`.

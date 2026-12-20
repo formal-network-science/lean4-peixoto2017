@@ -23,8 +23,9 @@ the formula.
 
 From the package IntegerPartitions: `Nat.isEquivalent_partitionNumber`, by the saddle-point method
 of P. Flajolet and R. Sedgewick (*Analytic Combinatorics*, Cambridge University Press, 2009,
-Section VIII.6), with the departures that the package records: Cauchy's formula is taken on the
-circle of radius `e^{-π/√(6m)}`, the saddle point of the main part of their (67), instead of
-`1 - π/√(6m)`; and the bound off the central arc, which they only sketch, is (4.8) of
-S. Brassesco and A. Meyroneinc, *An expansion for the number of partitions of an integer*,
-Ramanujan J. 51 (2020), 563-592.
+Section VIII.6): Cauchy's formula on their circle `|z| = 1 - π/√(6m)`; on the central arc, the
+Mellin expansion (67) of `log P(e^{-t})`, from the Mellin transform `Γ(s)ζ(s)ζ(s+1)` of their
+Appendix B.7, and a Gaussian integral; off it, their step (ii). The package records where it
+completes their text: the expansion (67) on the sectors that the central arc needs, the growth of
+the Mellin transform on vertical lines, and step (ii) at every angle. Hardy and Ramanujan's own
+argument, the Farey dissection of their main theorem, is not followed.

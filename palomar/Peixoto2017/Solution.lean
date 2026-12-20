@@ -253,9 +253,9 @@ theorem sec6_steps (w : Fin B → ℝ) (e : Fin B → Fin B → ℕ) {ε : ℝ} 
 /-- **Eqs. (84)-(86)** (`peixoto2017:eq:free-energy`). With `q = P / ∑ P` the posterior, the
 log-evidence `ln ∑ P` is the average log-joint `∑ q ln P` plus the entropy `-∑ q ln q`, exactly.
 The joint `P` is nonnegative with a positive sum, the evidence `P(A) > 0` that defines the
-posterior; the states of joint zero contribute nothing (`Real.log 0 = 0` and `q = 0` there). For
-the hierarchical model the sum runs over the hierarchical partitions into nonempty groups of depth
-at most `L_max`, of which there are finitely many. -/
+posterior; the states of joint zero contribute nothing (`Real.log 0 = 0` and `q = 0` there). This
+is the case of a finite set of states; the library also proves the identity for countably many
+states, as the sum over hierarchies of the model needs. -/
 theorem equation84 {ι : Type*} [Fintype ι] (P : ι → ℝ) (hP : ∀ i, 0 ≤ P i)
     (hS : 0 < ∑ i, P i) :
     Real.log (∑ i, P i) =
