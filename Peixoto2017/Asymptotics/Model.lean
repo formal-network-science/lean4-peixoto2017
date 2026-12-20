@@ -15,12 +15,14 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
+import IntegerPartitions.Recurrence.Basic
 import IntegerPartitions.UpperBound.Basic
 import NetworkScience.Partition.Basic
 import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import Peixoto2017.Model
 import Peixoto2017.DegreePrior
 import Peixoto2017.Bridges
+import Peixoto2017.Asymptotics.Equivalence
 import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Algebra.Order.Antidiag
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
@@ -45,8 +47,10 @@ the priors of the partition and of the degrees.
 * The degree of a node under the non-degree-corrected prior (binomial, tending to Poisson) and
   under the uniform prior of Eq. (26) (tending to geometric, the marginal of the canonical law of
   Appendix A), with the moments of the limit laws.
-* The entropy form of the prior conditioned on the degree counts (Eq. (39)) with an explicit
-  constant, and the bound on what the knowledge of the true degree counts gains over it. -/
+* The entropy form of the prior conditioned on the degree counts (Eq. (39)), within
+  `O(∑_r √n_r)` by the paper's route through the Hardy-Ramanujan formula (Eq. (38)), and the
+  bound on what the knowledge of the true degree counts gains over it; and both with explicit
+  constants, by the elementary bound `p(m) ≤ e^{π √(2m/3)}` on the number of partitions. -/
 
 @[expose] public section
 
@@ -2399,15 +2403,111 @@ private theorem model_types_excess {m n e : ℕ} (η : ℕ → ℕ) (hn : 1 ≤ 
     rw [h3] at h2
     nlinarith
 
-/-- **Eq. (39)** (`peixoto2017:eq:k_dist_asym`), the hyperprior. For "sparse" groups,
-`ln q(e_r, n_r) = O(√n_r)`: if `e_r ≤ c n_r`, then
-`0 ≤ ln q(e_r, n_r) ≤ π √(2c/3) √n_r`, from `q(m, n) ≤ p(m) ≤ e^{π √(2m/3)}`.
+/-- `q(m, n) ≥ 1` unless `n = 0 < m`: the partition of `m` into one part (none for `m = 0`). -/
+private theorem model_restrictedPartitionCount_pos {m n : ℕ} (h : n = 0 → m = 0) :
+    0 < restrictedPartitionCount m n := by
+  refine card_pos.2 ⟨Nat.Partition.indiscrete m, mem_filter.2 ⟨mem_univ _, ?_⟩⟩
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
+  · rw [Nat.Partition.indiscrete_parts hm.ne', Multiset.card_singleton]
+    by_contra hn
+    exact hm.ne' (h (by omega))
 
-Departure from the paper: the paper reads `ln q(e_r, n_r) = O(√n_r)` off Eqs. (36) and (38),
-which are limits and bound `q(m, n)` at no given `m`. The bound for all `m` and `n` uses
+/-- **Eq. (39)** (`peixoto2017:eq:k_dist_asym`), the hyperprior. For "sparse" groups,
+`ln q(e_r, n_r) = O(√n_r)`: for every `c` there is a constant `K` such that
+`0 ≤ ln q(m, n) ≤ K √n` whenever `m ≤ c n`.
+
+Proof, the paper's route: `q(m, n) ≤ q(m, m) = p(m)` and the Hardy-Ramanujan formula (Eq. (38),
+`equation38`). By Eq. (38), `p(m) ≤ 2 e^{π √(2m/3)}/(4√3 m) ≤ e^{π √(2m/3)}` for every `m` from
+some `M` on, and there `ln q(m, n) ≤ π √(2m/3) ≤ π √(2c/3) √n`. For the finitely many `m < M`,
+`ln q(m, n) ≤ ln p(m) ≤ A = ∑_{j < M} ln p(j) ≤ A √n` (`n ≥ 1`, since `m ≤ c n` at `n = 0` gives
+`m = 0` and `q(0, 0) = 1`). So `K = π √(2 max(c, 0)/3) + A`, which is not explicit: the limit (38)
+does not say from which `M` on its ratio is at most `2`. The explicit `K = π √(2c/3)` is
+`equation39_log_q`, by another argument.
+
+Departure from the paper: the paper reads the bound off Eq. (36) too. The formal reading of
+Eq. (36), at the range where its source proves it (`equation36`), is a limit in Erdős and Lehner's
+window `n ≈ (√(6m)/(2π)) ln m`, which excludes `n ∝ m`; the proof uses `q(m, n) ≤ p(m)`, the
+inequality that Eq. (36) refines. -/
+theorem equation39_log_q_bigO (c : ℝ) :
+    ∃ K : ℝ, ∀ m n : ℕ, (m : ℝ) ≤ c * n →
+      0 ≤ Real.log (restrictedPartitionCount m n) ∧
+        Real.log (restrictedPartitionCount m n) ≤ K * √(n : ℝ) := by
+  -- `q(m, n) ≤ q(m, m) = p(m)`
+  have hqp : ∀ m n : ℕ, (restrictedPartitionCount m n : ℝ) ≤ restrictedPartitionCount m m := by
+    intro m n
+    rw [restrictedPartitionCount_eq, restrictedPartitionCount_eq, Nat.partitionNumberAtMost_self]
+    exact_mod_cast Nat.partitionNumberAtMost_le_partitionNumber m n
+  -- by Eq. (38), `|p(m) - e^{π √(2m/3)}/(4√3 m)| ≤ e^{π √(2m/3)}/(4√3 m)` from some `M` on
+  obtain ⟨M, hM⟩ := eventually_atTop.1 (equation38.isLittleO.bound one_pos)
+  set A := ∑ j ∈ range M, Real.log (restrictedPartitionCount j j) with hA
+  have hA0 : 0 ≤ A := sum_nonneg fun j _ => Real.log_natCast_nonneg _
+  have hK0 : 0 ≤ Real.pi * √(2 * max c 0 / 3) := by positivity
+  refine ⟨Real.pi * √(2 * max c 0 / 3) + A, fun m n h => ⟨Real.log_natCast_nonneg _, ?_⟩⟩
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · rw [restrictedPartitionCount_eq, Nat.partitionNumberAtMost_zero_left, Nat.cast_one,
+      Real.log_one]
+    positivity
+  have hn : 0 < n := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · have : (0 : ℝ) < m := by exact_mod_cast hm
+      simp at h
+      linarith
+    · exact hn
+  have hq : (0 : ℝ) < restrictedPartitionCount m n := by
+    exact_mod_cast model_restrictedPartitionCount_pos (by omega)
+  have hn1 : (1 : ℝ) ≤ √(n : ℝ) := by
+    rw [Real.le_sqrt (by norm_num) (Nat.cast_nonneg n), one_pow]
+    exact_mod_cast hn
+  have hAn : 0 ≤ A * √(n : ℝ) := by positivity
+  rcases lt_or_ge m M with hmM | hmM
+  · -- `m < M`: `ln q(m, n) ≤ ln p(m) ≤ A ≤ A √n`
+    have h1 : Real.log (restrictedPartitionCount m n) ≤ A :=
+      (Real.log_le_log hq (hqp m n)).trans (single_le_sum
+        (f := fun j => Real.log (restrictedPartitionCount j j))
+        (fun j _ => Real.log_natCast_nonneg _) (mem_range.2 hmM))
+    have h2 : A ≤ A * √(n : ℝ) := le_mul_of_one_le_right hA0 hn1
+    have h3 : 0 ≤ Real.pi * √(2 * max c 0 / 3) * √(n : ℝ) := by positivity
+    rw [add_mul]
+    linarith
+  · -- `m ≥ M`: `p(m) ≤ 2 e^{π √(2m/3)}/(4√3 m) ≤ e^{π √(2m/3)}`
+    have hb := hM m hmM
+    simp only [Pi.sub_apply, Real.norm_eq_abs, one_mul] at hb
+    set E := Real.exp (Real.pi * √(2 * m / 3)) with hE
+    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    have hv0 : 0 ≤ 1 / (4 * √3 * m) * E := by positivity
+    have hv : 2 * (1 / (4 * √3 * m) * E) ≤ E := by
+      have h3 : (1 : ℝ) ≤ √3 := by
+        rw [Real.le_sqrt (by norm_num) (by norm_num)]
+        norm_num
+      rw [← mul_assoc]
+      refine mul_le_of_le_one_left (Real.exp_pos _).le ?_
+      rw [mul_one_div, div_le_one (by positivity)]
+      nlinarith
+    have hpE : (restrictedPartitionCount m m : ℝ) ≤ E := by
+      rw [abs_of_nonneg hv0] at hb
+      have := le_abs_self ((restrictedPartitionCount m m : ℝ) - 1 / (4 * √3 * m) * E)
+      linarith
+    have hlogq : Real.log (restrictedPartitionCount m n) ≤ Real.pi * √(2 * m / 3) := by
+      rw [Real.log_le_iff_le_exp hq]
+      exact (hqp m n).trans hpE
+    have hcn : (m : ℝ) ≤ max c 0 * n :=
+      h.trans (mul_le_mul_of_nonneg_right (le_max_left c 0) (Nat.cast_nonneg n))
+    have hs : Real.pi * √(2 * m / 3) ≤ Real.pi * √(2 * max c 0 / 3) * √(n : ℝ) := by
+      rw [mul_assoc]
+      refine mul_le_mul_of_nonneg_left ?_ Real.pi_pos.le
+      rw [← Real.sqrt_mul' _ (Nat.cast_nonneg n)]
+      refine Real.sqrt_le_sqrt ?_
+      linarith
+    rw [add_mul]
+    linarith
+
+/-- The hyperprior of Eq. (39) with an explicit constant: if `m ≤ c n`, then
+`0 ≤ ln q(m, n) ≤ π √(2c/3) √n`. This is the sharper form of `equation39_log_q_bigO`, proved by
 `q(m, n) ≤ p(m)` and the elementary generating-function bound `p(m) ≤ e^{π √(2m/3)}`
-(`Nat.partitionNumberAtMost_le_exp`), whose exponent is that of the Hardy-Ramanujan formula of
-Eq. (38). -/
+(`Nat.partitionNumberAtMost_le_exp`), whose exponent is that of the Hardy-Ramanujan formula, in
+place of Eq. (38): an alternative to the paper's route, which no proof of a result of the paper
+uses. -/
 theorem equation39_log_q {c : ℝ} {m n : ℕ} (h : (m : ℝ) ≤ c * n) :
     0 ≤ Real.log (restrictedPartitionCount m n) ∧
       Real.log (restrictedPartitionCount m n) ≤ Real.pi * √(2 * c / 3) * √(n : ℝ) := by
@@ -2423,16 +2523,6 @@ theorem equation39_log_q {c : ℝ} {m n : ℕ} (h : (m : ℝ) ≤ c * n) :
   rw [← Real.sqrt_mul' _ (Nat.cast_nonneg n)]
   refine Real.sqrt_le_sqrt ?_
   linarith
-
-/-- `q(m, n) ≥ 1` unless `n = 0 < m`: the partition of `m` into one part (none for `m = 0`). -/
-private theorem model_restrictedPartitionCount_pos {m n : ℕ} (h : n = 0 → m = 0) :
-    0 < restrictedPartitionCount m n := by
-  refine card_pos.2 ⟨Nat.Partition.indiscrete m, mem_filter.2 ⟨mem_univ _, ?_⟩⟩
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  · rw [Nat.Partition.indiscrete_parts hm.ne', Multiset.card_singleton]
-    by_contra hn
-    exact hm.ne' (h (by omega))
 
 /-- The degree counts of a group whose degrees fit its half-edges: they count the `n_r` nodes of
 the group, and `∑_d d η_d = e_r`. -/
@@ -2535,36 +2625,21 @@ private theorem model_group_excess {c : ℝ} {e : Fin B → Fin B → ℕ} {b : 
     rw [hc23]
     linarith
 
-/-- **Eq. (39)** (`peixoto2017:eq:k_dist_asym`). If every group has `e_r ≤ c n_r`, the prior
-conditioned on the degree counts (Eqs. (27)-(29)) satisfies
-`|ln P(k | e, b) + ∑_r n_r H(η_r)| ≤ (π √(2c/3) + 1) ∑_r √n_r`.
-
-The paper writes `ln P(k | e, b) ≈ -∑_r n_r H(η_r) + O(√n_r)` for groups with `e_r ∝ n_r` and
-`n_r ≫ 1`; this is that statement with an explicit constant, for all group sizes. The factor of
-group `r` contributes `X_r - ln q(e_r, n_r)` to the left-hand side, with
-`X_r = n_r H(η_r) - ln(n_r!/∏_d η_d!)`, a difference of two nonnegative terms (`X_r ≥ 0` by the
-method of types), so that its absolute value is at most the larger of them. By Stirling's bounds
-`m ln m - m + ½ ln m ≤ ln m! ≤ m ln m - m + ½ ln m + 1` (`m ≥ 1`),
-`X_r ≤ D - ½ ln n_r + ½ ∑_d ln η_d`, where `D` is the number of distinct degrees of the group.
-These degrees add up to at most `e_r`, so that `D(D - 1)/2 ≤ e_r`; `η_0 ≤ n_r`; and the counts of
-the `D'` nonzero degrees satisfy `∑_{d ≥ 1} ln η_d ≤ e_r/t + t/exp 1` for every `t > 0`, from the
-tangents `ln η_d ≤ d η_d/t - 1 + ln(t/d)`, `∑_d d η_d ≤ e_r` and `∏_{d ≥ 1, η_d ≥ 1} d ≥ D'!`. At
-`t = √e_r`, `X_r ≤ 1 + (√2 + 3/4) √e_r ≤ (π √(2c/3) + 1) √n_r`. And
-`ln q(e_r, n_r) ≤ π √(2 e_r/3)` (`equation39_log_q`). No `ln n_r` term is needed. The paper gives
-no derivation of the multinomial part, `ln P(k | η) ≈ -∑_r n_r H(η_r)` ("and hence").
-
-Departure from the paper: the paper reads the bound `ln q(e_r, n_r) = O(√n_r)` off Eqs. (36) and
-(38), which are limits and bound `q(m, n)` at no given `m`. The bound for all `m` and `n` uses
-`q(m, n) ≤ p(m)` and the elementary generating-function bound `p(m) ≤ e^{π √(2m/3)}`
-(`Nat.partitionNumberAtMost_le_exp`), whose exponent is that of the Hardy-Ramanujan formula of
-Eq. (38), as in `equation39_log_q`. -/
-theorem equation39 {c : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B) (k : Fin N → ℕ)
-    (hk : DegreesFit k b e) (hsparse : ∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r) :
+/-- **The bound of Eq. (39) from a bound on the hyperprior.** If every group has `e_r ≤ c n_r`
+and `ln q(e_r, n_r) ≤ K √n_r`, then
+`|ln P(k | e, b) + ∑_r n_r H(η_r)| ≤ max(π √(2c/3) + 1, K) ∑_r √n_r`. The factor of group `r`
+contributes `X_r - ln q(e_r, n_r)` to the left-hand side, a difference of two nonnegative terms
+(`model_group_excess`), so that its absolute value is at most the larger of them. -/
+private theorem model_eq39_core {c K : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
+    (k : Fin N → ℕ) (hk : DegreesFit k b e)
+    (hsparse : ∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r)
+    (hlogq : ∀ r, Real.log (restrictedPartitionCount (edgeTotal e r) (blockSize b r)) ≤
+      K * √(blockSize b r : ℝ)) :
     |Real.log (degreePrior .distributed e b k) +
         ∑ r, (blockSize b r : ℝ) * degreeCountEntropy k b r (edgeTotal e r)| ≤
-      (Real.pi * √(2 * c / 3) + 1) * ∑ r, √(blockSize b r : ℝ) := by
+      max (Real.pi * √(2 * c / 3) + 1) K * ∑ r, √(blockSize b r : ℝ) := by
   -- `ln P(k | e, b) + ∑_r n_r H(η_r) = ∑_r (X_r - ln q(e_r, n_r))`, both terms between `0` and
-  -- `(π √(2c/3) + 1) √n_r`
+  -- `max(π √(2c/3) + 1, K) √n_r`
   have hq : ∀ r, 0 < restrictedPartitionCount (edgeTotal e r) (blockSize b r) := fun r =>
     model_restrictedPartitionCount_pos fun hn => by
       rw [← hk r, degreeTotal]
@@ -2596,22 +2671,74 @@ theorem equation39 {c : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     mul_sum]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun r _ => ?_)
   obtain ⟨hX0, hX1⟩ := model_group_excess hk r (hsparse r)
-  obtain ⟨hY0, hY1⟩ := equation39_log_q (hsparse r)
+  have hY0 := Real.log_natCast_nonneg (restrictedPartitionCount (edgeTotal e r) (blockSize b r))
+  have hY1 := hlogq r
+  have hs := Real.sqrt_nonneg (blockSize b r : ℝ)
+  have h1 : (Real.pi * √(2 * c / 3) + 1) * √(blockSize b r : ℝ) ≤
+      max (Real.pi * √(2 * c / 3) + 1) K * √(blockSize b r : ℝ) :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) hs
+  have h2 : K * √(blockSize b r : ℝ) ≤ max (Real.pi * √(2 * c / 3) + 1) K * √(blockSize b r : ℝ) :=
+    mul_le_mul_of_nonneg_right (le_max_right _ _) hs
   rw [abs_le]
-  constructor <;> nlinarith [Real.sqrt_nonneg (blockSize b r : ℝ)]
+  constructor <;> linarith
 
-/-- **Eq. (39)** (`peixoto2017:eq:k_dist_asym`), the remark after it. "An exact prior knowledge
-of the true degree distribution in each group would improve the log-probability only by a factor
-`O(√n_r)`": if a prior of the degree counts gives probability `Q ∈ (0, 1]` to the degree counts
-of `k` (`Q = 1` for the exact knowledge), the gain `ln(P(k | η) Q) - ln P(k | e, b)` over the
-prior of Eqs. (27)-(29) is at most `∑_r ln q(e_r, n_r) ≤ π √(2c/3) ∑_r √n_r` when
-`e_r ≤ c n_r`. (The hypothesis `0 < Q` is needed only because Lean's `log 0` is `0`.) -/
-theorem equation39_trueCounts {c : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
+/-- **Eq. (39)** (`peixoto2017:eq:k_dist_asym`). For every `c` there is a constant `K` such that,
+whenever every group has `e_r ≤ c n_r`, the prior conditioned on the degree counts
+(Eqs. (27)-(29)) satisfies `|ln P(k | e, b) + ∑_r n_r H(η_r)| ≤ K ∑_r √n_r`.
+
+The paper writes `ln P(k | e, b) ≈ -∑_r n_r H(η_r) + O(√n_r)` for groups with `e_r ∝ n_r` and
+`n_r ≫ 1`; this is that statement, with one constant for all group sizes. The factor of group `r`
+contributes `X_r - ln q(e_r, n_r)` to the left-hand side, with
+`X_r = n_r H(η_r) - ln(n_r!/∏_d η_d!)`, a difference of two nonnegative terms (`X_r ≥ 0` by the
+method of types), so that its absolute value is at most the larger of them. By Stirling's bounds
+`m ln m - m + ½ ln m ≤ ln m! ≤ m ln m - m + ½ ln m + 1` (`m ≥ 1`),
+`X_r ≤ D - ½ ln n_r + ½ ∑_d ln η_d`, where `D` is the number of distinct degrees of the group.
+These degrees add up to at most `e_r`, so that `D(D - 1)/2 ≤ e_r`; `η_0 ≤ n_r`; and the counts of
+the `D'` nonzero degrees satisfy `∑_{d ≥ 1} ln η_d ≤ e_r/t + t/exp 1` for every `t > 0`, from the
+tangents `ln η_d ≤ d η_d/t - 1 + ln(t/d)`, `∑_d d η_d ≤ e_r` and `∏_{d ≥ 1, η_d ≥ 1} d ≥ D'!`. At
+`t = √e_r`, `X_r ≤ 1 + (√2 + 3/4) √e_r ≤ (π √(2c/3) + 1) √n_r`. And `ln q(e_r, n_r) ≤ K' √n_r` by
+the paper's route, `q(m, n) ≤ p(m)` and the Hardy-Ramanujan formula of Eq. (38)
+(`equation39_log_q_bigO`), so that `K = max(π √(2c/3) + 1, K')`. No `ln n_r` term is needed. The
+paper gives no derivation of the multinomial part, `ln P(k | η) ≈ -∑_r n_r H(η_r)` ("and hence").
+The explicit `K = π √(2c/3) + 1` is `equation39`, by another argument for `ln q(e_r, n_r)`.
+
+Departure from the paper: the paper reads the bound on `ln q(e_r, n_r)` off Eq. (36) too, whose
+formal reading (`equation36`) is a limit in Erdős and Lehner's window `n ≈ (√(6m)/(2π)) ln m`,
+which excludes `n ∝ m`; the proof uses `q(m, n) ≤ p(m)`, the inequality that Eq. (36) refines, as
+in `equation39_log_q_bigO`. -/
+theorem equation39_bigO (c : ℝ) :
+    ∃ K : ℝ, ∀ {N B : ℕ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B) (k : Fin N → ℕ),
+      DegreesFit k b e → (∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r) →
+      |Real.log (degreePrior .distributed e b k) +
+          ∑ r, (blockSize b r : ℝ) * degreeCountEntropy k b r (edgeTotal e r)| ≤
+        K * ∑ r, √(blockSize b r : ℝ) := by
+  obtain ⟨K, hK⟩ := equation39_log_q_bigO c
+  exact ⟨max (Real.pi * √(2 * c / 3) + 1) K, fun e b k hk hsparse =>
+    model_eq39_core e b k hk hsparse fun r => (hK _ _ (hsparse r)).2⟩
+
+/-- Eq. (39) with an explicit constant: if every group has `e_r ≤ c n_r`, then
+`|ln P(k | e, b) + ∑_r n_r H(η_r)| ≤ (π √(2c/3) + 1) ∑_r √n_r`, for all group sizes. This is the
+sharper form of `equation39_bigO`, with the same bound on the multinomial part, and on
+`ln q(e_r, n_r)` the elementary generating-function bound (`equation39_log_q`) in place of
+Eq. (38): an alternative to the paper's route, which no proof of a result of the paper uses. -/
+theorem equation39 {c : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B) (k : Fin N → ℕ)
+    (hk : DegreesFit k b e) (hsparse : ∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r) :
+    |Real.log (degreePrior .distributed e b k) +
+        ∑ r, (blockSize b r : ℝ) * degreeCountEntropy k b r (edgeTotal e r)| ≤
+      (Real.pi * √(2 * c / 3) + 1) * ∑ r, √(blockSize b r : ℝ) := by
+  have h := model_eq39_core e b k hk hsparse fun r => (equation39_log_q (hsparse r)).2
+  rwa [max_eq_left (by linarith)] at h
+
+/-- **The gain of the exact degree counts from a bound on the hyperprior.** If
+`ln q(e_r, n_r) ≤ K √n_r` for every group and a prior of the degree counts gives probability
+`Q ∈ (0, 1]` to the degree counts of `k`, the gain `ln(P(k | η) Q) - ln P(k | e, b)` over the
+prior of Eqs. (27)-(29) is `ln Q + ∑_r ln q(e_r, n_r) ≤ K ∑_r √n_r`. -/
+private theorem model_eq39_trueCounts_core {K : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
     (k : Fin N → ℕ) (hk : DegreesFit k b e)
-    (hsparse : ∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r) {Q : ℝ} (hQ0 : 0 < Q)
-    (hQ1 : Q ≤ 1) :
+    (hlogq : ∀ r, Real.log (restrictedPartitionCount (edgeTotal e r) (blockSize b r)) ≤
+      K * √(blockSize b r : ℝ)) {Q : ℝ} (hQ0 : 0 < Q) (hQ1 : Q ≤ 1) :
     Real.log (degreeGivenCounts e b k * Q) - Real.log (degreePrior .distributed e b k) ≤
-      Real.pi * √(2 * c / 3) * ∑ r, √(blockSize b r : ℝ) := by
+      K * ∑ r, √(blockSize b r : ℝ) := by
   -- the gain is `ln Q + ∑_r ln q(e_r, n_r) ≤ ∑_r ln q(e_r, n_r)`
   have hq : ∀ r, (0 : ℝ) < restrictedPartitionCount (edgeTotal e r) (blockSize b r) := fun r => by
     exact_mod_cast model_restrictedPartitionCount_pos fun hn => by
@@ -2633,8 +2760,43 @@ theorem equation39_trueCounts {c : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N
   rw [sum_sub_distrib]
   have hQ : Real.log Q ≤ 0 := Real.log_nonpos hQ0.le hQ1
   have hsum : ∑ r, Real.log (restrictedPartitionCount (edgeTotal e r) (blockSize b r)) ≤
-      ∑ r, Real.pi * √(2 * c / 3) * √(blockSize b r : ℝ) :=
-    sum_le_sum fun r _ => (equation39_log_q (hsparse r)).2
+      ∑ r, K * √(blockSize b r : ℝ) :=
+    sum_le_sum fun r _ => hlogq r
   linarith
+
+/-- **Eq. (39)** (`peixoto2017:eq:k_dist_asym`), the remark after it. "An exact prior knowledge
+of the true degree distribution in each group would improve the log-probability only by a factor
+`O(√n_r)`": for every `c` there is a constant `K` such that, whenever every group has
+`e_r ≤ c n_r` and a prior of the degree counts gives probability `Q ∈ (0, 1]` to the degree counts
+of `k` (`Q = 1` for the exact knowledge), the gain `ln(P(k | η) Q) - ln P(k | e, b)` over the
+prior of Eqs. (27)-(29) is at most `∑_r ln q(e_r, n_r) ≤ K ∑_r √n_r`, the bound on the hyperprior
+by the paper's route through Eq. (38) (`equation39_log_q_bigO`). The explicit `K = π √(2c/3)` is
+`equation39_trueCounts`. (The hypothesis `0 < Q` is needed only because Lean's `log 0` is `0`.)
+
+Departure from the paper: the bound on `ln q(e_r, n_r)` uses `q(m, n) ≤ p(m)` in place of
+Eq. (36), as in `equation39_log_q_bigO`. -/
+theorem equation39_trueCounts_bigO (c : ℝ) :
+    ∃ K : ℝ, ∀ {N B : ℕ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B) (k : Fin N → ℕ),
+      DegreesFit k b e → (∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r) →
+      ∀ {Q : ℝ}, 0 < Q → Q ≤ 1 →
+      Real.log (degreeGivenCounts e b k * Q) - Real.log (degreePrior .distributed e b k) ≤
+        K * ∑ r, √(blockSize b r : ℝ) := by
+  obtain ⟨K, hK⟩ := equation39_log_q_bigO c
+  exact ⟨K, fun e b k hk hsparse _ hQ0 hQ1 =>
+    model_eq39_trueCounts_core e b k hk (fun r => (hK _ _ (hsparse r)).2) hQ0 hQ1⟩
+
+/-- The remark after Eq. (39) with an explicit constant: when every group has `e_r ≤ c n_r`, the
+gain `ln(P(k | η) Q) - ln P(k | e, b)` of a prior of the degree counts that gives probability
+`Q ∈ (0, 1]` to the degree counts of `k` is at most `π √(2c/3) ∑_r √n_r`. This is the sharper
+form of `equation39_trueCounts_bigO`, by the elementary generating-function bound
+(`equation39_log_q`) in place of Eq. (38): an alternative to the paper's route, which no proof of
+a result of the paper uses. -/
+theorem equation39_trueCounts {c : ℝ} (e : Fin B → Fin B → ℕ) (b : Fin N → Fin B)
+    (k : Fin N → ℕ) (hk : DegreesFit k b e)
+    (hsparse : ∀ r, (edgeTotal e r : ℝ) ≤ c * blockSize b r) {Q : ℝ} (hQ0 : 0 < Q)
+    (hQ1 : Q ≤ 1) :
+    Real.log (degreeGivenCounts e b k * Q) - Real.log (degreePrior .distributed e b k) ≤
+      Real.pi * √(2 * c / 3) * ∑ r, √(blockSize b r : ℝ) :=
+  model_eq39_trueCounts_core e b k hk (fun r => (equation39_log_q (hsparse r)).2) hQ0 hQ1
 
 end Peixoto2017

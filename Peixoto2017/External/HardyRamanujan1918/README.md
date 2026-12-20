@@ -14,10 +14,14 @@ partitions de n*, C. R. Acad. Sci. Paris 164 (1917), 35-38.
 ## Use in Peixoto 2017
 
 Eq. (38) quotes the formula; the paper's restatement is `Peixoto2017.equation38`, with
-`p(m) = q(m, m)`. The paper uses it, with Eq. (36), to estimate `log q(e_r, n_r)` in Eq. (39); the
-formalization's Eq. (39) uses instead the elementary bound `p(m) ≤ e^{π √(2m/3)}` for every `m`
-(`Nat.partitionNumberAtMost_le_exp`, in `Peixoto2017.equation39_log_q`), whose exponent is that of
-the formula.
+`p(m) = q(m, m)`. The paper uses it, with Eq. (36), to estimate `log q(e_r, n_r)` in Eq. (39). The
+formalization's Eq. (39) uses it with `q(m, n) ≤ q(m, m) = p(m)` in place of Eq. (36)
+(`Peixoto2017.equation39_log_q_bigO`): for large `m` the formula gives `p(m) ≤ e^{π √(2m/3)}`, and
+the finitely many other `m` add a constant that the formula does not make explicit. The forms with
+explicit constants (`Peixoto2017.equation39_log_q` and the theorems built on it) use the elementary
+bound `p(m) ≤ e^{π √(2m/3)}` for every `m` (`Nat.partitionNumberAtMost_le_exp`), whose exponent is
+that of the formula, in place of the formula: an alternative to the paper's route, which no proof
+of a result of the paper uses.
 
 ## Proof
 
