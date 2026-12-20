@@ -328,12 +328,6 @@ theorem equation28 (b : Fin N → Fin B) (r : Fin B) (m : ℕ) (η : ℕ → ℕ
 
 /-! ## Restricted partitions -/
 
-/-- A sum over the degrees `1, …, m` of a function that vanishes at `0` is its sum over
-`0, …, m`. -/
-private theorem sum_fin_succ_eq_sum_range {M : Type*} [AddCommMonoid M] (m : ℕ) (f : ℕ → M)
-    (h0 : f 0 = 0) : ∑ d : Fin m, f ((d : ℕ) + 1) = ∑ x ∈ range (m + 1), f x := by
-  rw [sum_range_succ', h0, add_zero, Fin.sum_univ_eq_sum_range (fun d => f (d + 1))]
-
 /-- The nonzero degrees of the degree counts `η_0, …, η_m`: `η_d` parts equal to `d`, for each
 `d ≥ 1`. -/
 private def partsOfCounts {m : ℕ} (η : Fin (m + 1) → ℕ) : Multiset ℕ :=
@@ -391,10 +385,10 @@ theorem equation29 (m n : ℕ) :
       mem_range.2 (Nat.lt_succ_of_le (Nat.Partition.le_of_mem_parts hx))
     have h0 : p.parts.count 0 = 0 := Multiset.count_eq_zero.2 fun h => (p.parts_pos h).ne' rfl
     have hcard : ∑ d : Fin m, p.parts.count ((d : ℕ) + 1) = Multiset.card p.parts := by
-      rw [sum_fin_succ_eq_sum_range m (fun x => p.parts.count x) h0,
+      rw [Fin.sum_univ_eq_sum_range_succ_of_zero m (fun x => p.parts.count x) h0,
         Multiset.sum_count_eq_card hmem]
     have hsum : ∑ d : Fin m, ((d : ℕ) + 1) * p.parts.count ((d : ℕ) + 1) = m := by
-      rw [sum_fin_succ_eq_sum_range m (fun x => x * p.parts.count x) (zero_mul _)]
+      rw [Fin.sum_univ_eq_sum_range_succ_of_zero m (fun x => x * p.parts.count x) (zero_mul _)]
       refine Eq.trans ?_ p.parts_sum
       rw [Finset.sum_multiset_count_of_subset p.parts (range (m + 1))
           fun x hx => hmem x (Multiset.mem_toFinset.1 hx)]

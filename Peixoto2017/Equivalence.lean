@@ -19,6 +19,8 @@ import Peixoto2017.Basic.Algebra.Order.Antidiag
 import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import Peixoto2017.Basic.Data.Nat
+import Peixoto2017.Basic.MeasureTheory.Integral
 
 /-! # Peixoto 2017, Sec. IV: ensemble equivalence (exact parts)
 
@@ -55,26 +57,11 @@ variable {N B : ℕ}
 noncomputable def thetaHat (b : Fin N → Fin B) (θ : Fin N → ℝ) (r : Fin B) : ℝ :=
   ∑ i with b i = r, θ i
 
-/-- Regrouping a double sum over the nodes by the groups of the two nodes. -/
-private theorem sum_regroup {R : Type*} [CommSemiring R] (b : Fin N → Fin B)
-    (f : Fin B → Fin B → R) (g : Fin N → Fin N → R) :
-    ∑ r, ∑ s, f r s * ∑ i with b i = r, ∑ j with b j = s, g i j =
-      ∑ i, ∑ j, f (b i) (b j) * g i j := by
-  simp only [Finset.mul_sum]
-  rw [← Finset.sum_fiberwise univ b (fun i => ∑ j, f (b i) (b j) * g i j)]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  have hi : b i = r := (Finset.mem_filter.mp hi).2
-  rw [← Finset.sum_fiberwise univ b (fun j => f (b i) (b j) * g i j)]
-  refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun j hj => ?_
-  rw [hi, (Finset.mem_filter.mp hj).2]
-
 /-- `∑_{rs} f_rs e_rs = ∑_{ij} f_{b_i b_j} A_ij`. -/
 private theorem sum_mul_blockEdges {R : Type*} [CommSemiring R] (A : Fin N → Fin N → ℕ)
     (b : Fin N → Fin B) (f : Fin B → Fin B → R) :
     ∑ r, ∑ s, f r s * (blockEdges A b r s : R) = ∑ i, ∑ j, f (b i) (b j) * (A i j : R) := by
-  rw [← sum_regroup b f (fun i j => (A i j : R))]
+  rw [← Finset.sum_sum_mul_sum_fiber_eq b f (fun i j => (A i j : R))]
   simp only [blockEdges, Nat.cast_sum]
 
 /-- For a multigraph and symmetric weights `v`, twice the weighted sum over the pairs `i < j` and
@@ -203,7 +190,7 @@ private theorem prod_exp_pairs (b : Fin N → Fin B) (θ : Fin N → ℝ) (lam :
     exact sum_congr rfl fun i _ => by ring
   have h3 : ∑ r, ∑ s, lam r s * thetaHat b θ r * thetaHat b θ s =
       ∑ i, ∑ j, θ i * θ j * lam (b i) (b j) := by
-    have := sum_regroup b lam (fun i j => θ i * θ j)
+    have := Finset.sum_sum_mul_sum_fiber_eq b lam (fun i j => θ i * θ j)
     simp only [← Finset.sum_mul_sum] at this
     simp only [thetaHat, mul_assoc, this]
     exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
@@ -283,18 +270,14 @@ private theorem sum_degree_eq_edgeTotal (A : Fin N → Fin N → ℕ) (b : Fin N
     ∑ i with b i = r, degree A i = edgeTotal (blockEdges A b) r :=
   degreesFit_blockEdges A b r
 
-/-- `n‼ > 0` in `ℝ`. -/
-private theorem doubleFactorial_cast_pos (n : ℕ) : (0 : ℝ) < ((n‼ : ℕ) : ℝ) := by
-  exact_mod_cast Nat.doubleFactorial_pos n
-
 /-- `ln (∏_{i<j} A_ij! ∏_i A_ii!!) = ∑_{i<j} ln A_ij! + ∑_i ln A_ii!!`. -/
 private theorem log_denominator (A : Fin N → Fin N → ℕ) :
     Real.log ((∏ i, ∏ j ∈ Ioi i, ((A i j)! : ℝ)) * ∏ i, ((A i i)‼ : ℝ)) =
       (∑ i, ∑ j ∈ Ioi i, Real.log ((A i j)! : ℝ)) + ∑ i, Real.log ((A i i)‼ : ℝ) := by
   rw [Real.log_mul (prod_ne_zero_iff.mpr fun i _ => prod_ne_zero_iff.mpr fun j _ => by positivity)
-      (prod_ne_zero_iff.mpr fun i _ => (doubleFactorial_cast_pos _).ne'),
+      (prod_ne_zero_iff.mpr fun i _ => (Nat.cast_doubleFactorial_pos _).ne'),
     Real.log_prod fun i _ => prod_ne_zero_iff.mpr fun j _ => by positivity,
-    Real.log_prod fun i _ => (doubleFactorial_cast_pos _).ne']
+    Real.log_prod fun i _ => (Nat.cast_doubleFactorial_pos _).ne']
   congr 1
   exact sum_congr rfl fun i _ => Real.log_prod fun j _ => by positivity
 
@@ -308,7 +291,7 @@ theorem logLikelihoodWith_logFactorial (A : Fin N → Fin N → ℕ) (hA : IsAdj
   have hD : ∀ {n : ℕ} (A' : Fin n → Fin n → ℕ),
       (∏ i, ∏ j ∈ Ioi i, ((A' i j)! : ℝ)) * ∏ i, ((A' i i)‼ : ℝ) ≠ 0 := fun A' =>
     mul_ne_zero (prod_ne_zero_iff.mpr fun i _ => prod_ne_zero_iff.mpr fun j _ => by positivity)
-      (prod_ne_zero_iff.mpr fun i _ => (doubleFactorial_cast_pos _).ne')
+      (prod_ne_zero_iff.mpr fun i _ => (Nat.cast_doubleFactorial_pos _).ne')
   have hF : ∀ {n : ℕ} (f : Fin n → ℕ), ∏ i, ((f i)! : ℝ) ≠ 0 := fun f =>
     prod_ne_zero_iff.mpr fun i _ => by positivity
   rw [equation3, ite_eq_left ⟨hA, rfl, rfl⟩, xi, omega,
@@ -320,12 +303,6 @@ theorem logLikelihoodWith_logFactorial (A : Fin N → Fin N → ℕ) (hA : IsAdj
   unfold logLikelihoodWith
   simp only [sum_add_distrib]
   ring
-
-/-- `n^n > 0` in `ℝ` for every natural `n` (`0^0 = 1`). -/
-private theorem natCast_pow_self_pos (n : ℕ) : (0 : ℝ) < (n : ℝ) ^ n := by
-  rcases n.eq_zero_or_pos with rfl | hn
-  · simp
-  · positivity
 
 /-- **Sec. IV** (`peixoto2017:sec4:stirling`). Replacing `ln m!` by `m ln m - m` in the factorials
 of `e_rs`, `e_rr`, `e_r` and `k_i` (not in those of the entries of `A`), the logarithm of the
@@ -372,11 +349,11 @@ theorem sec4_stirling (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N �
   have hP1 : Real.log (∏ r, ∏ s ∈ Ioi r, (e r s : ℝ) ^ e r s * Real.exp (-(e r s : ℝ))) =
       ∑ r, ∑ s ∈ Ioi r, stirlingLog (e r s) := by
     rw [Real.log_prod fun r _ => (prod_pos fun s _ =>
-      mul_pos (natCast_pow_self_pos _) (Real.exp_pos _)).ne']
+      mul_pos (Nat.cast_pow_self_pos _) (Real.exp_pos _)).ne']
     refine sum_congr rfl fun r _ => ?_
-    rw [Real.log_prod fun s _ => (mul_pos (natCast_pow_self_pos _) (Real.exp_pos _)).ne']
+    rw [Real.log_prod fun s _ => (mul_pos (Nat.cast_pow_self_pos _) (Real.exp_pos _)).ne']
     refine sum_congr rfl fun s _ => ?_
-    rw [Real.log_mul (natCast_pow_self_pos _).ne' (Real.exp_pos _).ne', Real.log_pow,
+    rw [Real.log_mul (Nat.cast_pow_self_pos _).ne' (Real.exp_pos _).ne', Real.log_pow,
       Real.log_exp, stirlingLog]
     ring
   have hpos2 : ∀ r, (0 : ℝ) < (e r r : ℝ) ^ (e r r / 2) := by
@@ -432,15 +409,15 @@ theorem sec4_stirling (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N �
     simp only [h1, sum_sub_distrib, stirlingLog, h2, h3]
     ring
   rw [Real.log_mul (mul_pos (prod_pos fun r _ => prod_pos fun s _ =>
-      mul_pos (natCast_pow_self_pos _) (Real.exp_pos _))
+      mul_pos (Nat.cast_pow_self_pos _) (Real.exp_pos _))
       (prod_pos fun r _ => mul_pos (hpos2 r) (Real.exp_pos _))).ne'
       (div_pos (prod_pos fun i _ => hposθ i) (mul_pos (prod_pos fun i _ => prod_pos fun j _ =>
-        by positivity) (prod_pos fun i _ => doubleFactorial_cast_pos _))).ne',
+        by positivity) (prod_pos fun i _ => Nat.cast_doubleFactorial_pos _))).ne',
     Real.log_mul (prod_pos fun r _ => prod_pos fun s _ =>
-      mul_pos (natCast_pow_self_pos _) (Real.exp_pos _)).ne'
+      mul_pos (Nat.cast_pow_self_pos _) (Real.exp_pos _)).ne'
       (prod_pos fun r _ => mul_pos (hpos2 r) (Real.exp_pos _)).ne',
     Real.log_div (prod_pos fun i _ => hposθ i).ne' (mul_pos (prod_pos fun i _ => prod_pos fun j _ =>
-        by positivity) (prod_pos fun i _ => doubleFactorial_cast_pos _)).ne',
+        by positivity) (prod_pos fun i _ => Nat.cast_doubleFactorial_pos _)).ne',
     hP1, hP2, hT, log_denominator]
   unfold logLikelihoodWith
   ring
@@ -619,14 +596,6 @@ private theorem card_freeIn (b : Fin N → Fin B) (r : Fin B) :
   · have := card_lastIn_eq_one b hr
     omega
 
-/-- On a set of at most one element, `(∑ k)! = ∏ k!`. -/
-private theorem factorial_sum_of_card_le_one (k : Fin N → ℕ) {s : Finset (Fin N)} (hs : #s ≤ 1) :
-    (((∑ i ∈ s, k i)! : ℕ) : ℝ) = ∏ i ∈ s, ((k i)! : ℝ) := by
-  rcases s.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · simp
-  · rw [Finset.eq_singleton_iff_unique_mem.mpr ⟨ha, fun x hx => card_le_one.mp hs x hx a ha⟩]
-    simp
-
 /-- The parameters `θ` from the free coordinates of each group: their powers `∏_i θ_i^{k_i}` are,
 group by group, `∏_{j free} x_j^{k_j} (c_r - ∑_{j free} x_j)^{k_last}`. -/
 private theorem prod_thetaOfFree_pow (b : Fin N → Fin B) (c : Fin B → ℝ) (k : Fin N → ℕ)
@@ -695,7 +664,7 @@ private theorem integral_freeSimplex (b : Fin N → Fin B) {c : Fin B → ℝ} (
   have hF : (∏ j : FreeIn b r, ((k j.1.1)! : ℝ)) *
       (((∑ i with b i = r ∧ ¬∃ j, b j = b i ∧ i < j, k i)! : ℕ) : ℝ) =
       ∏ i with b i = r, ((k i)! : ℝ) := by
-    rw [factorial_sum_of_card_le_one k (card_lastIn_le b r),
+    rw [Nat.cast_factorial_sum_of_card_le_one k (card_lastIn_le b r),
       ← prod_filter_mul_prod_filter_not (univ.filter (b · = r))
       (fun i => ∃ j, b j = b i ∧ i < j), filter_filter, filter_filter]
     exact congrArg (· * _) (prod_freeIn b r (fun i => ((k i)! : ℝ))).symm
@@ -797,29 +766,6 @@ private theorem thetaHat_thetaOfFree (b : Fin N → Fin B) (c : Fin B → ℝ) (
   rw [h1, h2]
   ring
 
-open MeasureTheory in
-/-- The Gamma integral against an exponential density:
-`∫_0^∞ t^m e^{-a t} e^{-t/β}/β dt = m! β^m / (a β + 1)^{m+1}`. -/
-private theorem integral_pow_mul_exp_density (m : ℕ) {a β : ℝ} (ha : 0 ≤ a) (hβ : 0 < β) :
-    ∫ t in Set.Ioi (0 : ℝ), t ^ m * Real.exp (-(t * a)) * (Real.exp (-t / β) / β) =
-      (m ! : ℝ) * β ^ m / (a * β + 1) ^ (m + 1) := by
-  have hr : 0 < a + 1 / β := by positivity
-  have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := (m : ℝ) + 1) (r := a + 1 / β)
-    (by positivity) hr
-  have e : ∀ t : ℝ, t ^ m * Real.exp (-(t * a)) * (Real.exp (-t / β) / β) =
-      1 / β * (t ^ ((m : ℝ) + 1 - 1) * Real.exp (-((a + 1 / β) * t))) := by
-    intro t
-    rw [add_sub_cancel_right, Real.rpow_natCast,
-      show -((a + 1 / β) * t) = -(t * a) + -t / β by ring, Real.exp_add]
-    ring
-  simp_rw [e]
-  rw [integral_const_mul, h, Real.Gamma_nat_eq_factorial,
-    show (m : ℝ) + 1 = ((m + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast, div_pow]
-  have : a + 1 / β = (a * β + 1) / β := by field_simp
-  rw [this, div_pow, one_pow]
-  field_simp
-  ring
-
 /-- A product over the pairs of groups `r ≤ s`, split into the pairs `r < s` and the diagonal. -/
 private theorem prod_groupPair {M : Type*} [CommMonoid M] (f : Fin B → Fin B → M) :
     ∏ q : GroupPair B, f q.1.1 q.1.2 = (∏ r, ∏ s ∈ Ioi r, f r s) * ∏ r, f r r := by
@@ -918,10 +864,10 @@ private theorem canonicalMarginal_exponential (A : Fin N → Fin N → ℕ) (hA 
     · refine prod_congr rfl fun r _ => prod_congr rfl fun s hs => ?_
       have hne : r ≠ s := (mem_Ioi.mp hs).ne
       simp only [g', hne, ite_false, mul_assoc _ (c r) (c s)]
-      exact integral_pow_mul_exp_density _ (mul_pos (hc r) (hc s)).le hβo
+      exact Real.integral_pow_mul_exp_neg_mul_exp_density _ (mul_pos (hc r) (hc s)).le hβo
     · refine prod_congr rfl fun r _ => ?_
       simp only [g', ite_true, mul_div_assoc _ (c r ^ 2) (2 : ℝ)]
-      exact integral_pow_mul_exp_density _ (by positivity) hβd
+      exact Real.integral_pow_mul_exp_neg_mul_exp_density _ (by positivity) hβd
   calc _ = (∏ r, ((blockSize b r - 1)! : ℝ) / c r ^ (blockSize b r - 1)) *
         ∫ x in freeSimplex b c, (∏ i, thetaOfFree b c x i ^ degree A i) / D * Ilam := by
         unfold canonicalMarginal
@@ -1131,13 +1077,6 @@ theorem equation58 (lb : ℝ) (e : Fin B → Fin B → ℕ) (he : IsAdj e) (E : 
 
 /-! ## Eq. (56): option 2 is the microcanonical model -/
 
-/-- `1/((n e))` (multichoose) for a nonempty group: `e! (n-1)! / (e + n - 1)!`. -/
-private theorem inv_multichoose {n m : ℕ} (hn : 0 < n) :
-    ((Nat.multichoose n m : ℕ) : ℝ)⁻¹ = (m ! : ℝ) * ((n - 1)! / ((m + n - 1)! : ℝ)) := by
-  rw [Nat.multichoose_eq, Nat.cast_choose ℝ (by omega : m ≤ n + m - 1),
-    show n + m - 1 - m = n - 1 by omega, show n + m - 1 = m + n - 1 by omega]
-  field_simp
-
 /-- **Eq. (56)** (`peixoto2017:eq56`). The marginal likelihood of option 2 is the microcanonical
 likelihood (Eq. (3)) times the uniform degree prior (Eq. (26)) times the edge counts as independent
 geometric variables of mean `λ̄` (Eq. (57)). -/
@@ -1156,14 +1095,14 @@ theorem equation56 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
   have hn : ∀ r, 0 < blockSize b r := blockSize_pos_of_surjective hb
   rw [h55, equation3, ite_eq_left ⟨hA, rfl, rfl⟩, degreePrior, ite_eq_left hfit,
     equation58 _ _ heA _ hsum]
-  rw [prod_congr rfl fun r _ => inv_multichoose (m := edgeTotal (blockEdges A b) r) (hn r),
+  rw [prod_congr rfl fun r _ => Nat.cast_multichoose_inv (m := edgeTotal (blockEdges A b) r) (hn r),
     prod_mul_distrib, xi, omega]
   have h1 : (∏ r, ((edgeTotal (blockEdges A b) r)! : ℝ)) ≠ 0 :=
     prod_ne_zero_iff.mpr fun r _ => by positivity
   have h2 : (∏ r, ∏ s ∈ Ioi r, ((blockEdges A b r s)! : ℝ)) *
       ∏ r, ((blockEdges A b r r)‼ : ℝ) ≠ 0 :=
     mul_ne_zero (prod_ne_zero_iff.mpr fun r _ => prod_ne_zero_iff.mpr fun s _ => by positivity)
-      (prod_ne_zero_iff.mpr fun r _ => (doubleFactorial_cast_pos _).ne')
+      (prod_ne_zero_iff.mpr fun r _ => (Nat.cast_doubleFactorial_pos _).ne')
   field_simp
 
 /-! ## Eq. (57): the geometric prior of the edge counts -/
@@ -1499,7 +1438,7 @@ theorem equation60_exact (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N
     rw [h1]
     have hxi : 0 < xi A := div_pos (prod_pos fun i _ => by positivity)
       (mul_pos (prod_pos fun i _ => prod_pos fun j _ => by positivity)
-        (prod_pos fun i _ => doubleFactorial_cast_pos _))
+        (prod_pos fun i _ => Nat.cast_doubleFactorial_pos _))
     refine mul_pos (mul_pos (mul_pos (mul_pos (pow_pos hp _) (prod_pos fun r _ => prod_pos
       fun s _ => by positivity)) (prod_pos fun r _ => by positivity)) (prod_pos fun r _ =>
         div_pos (mul_pos (pow_pos (hn r) _) (by positivity)) (by positivity))) hxi
@@ -1604,7 +1543,7 @@ theorem equation60_exact (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N
     have hU2 : (∏ r, (L + 1) ^ (e r r / 2 + 1)) ≠ 0 := (prod_pos fun r _ => by positivity).ne'
     have hD : (∏ i, ∏ j ∈ Ioi i, ((A i j)! : ℝ)) * ∏ i, ((A i i)‼ : ℝ) ≠ 0 :=
       mul_ne_zero (prod_ne_zero_iff.mpr fun i _ => prod_ne_zero_iff.mpr fun j _ => by positivity)
-        (prod_ne_zero_iff.mpr fun i _ => (doubleFactorial_cast_pos _).ne')
+        (prod_ne_zero_iff.mpr fun i _ => (Nat.cast_doubleFactorial_pos _).ne')
     rw [show P ^ numEdges A * O * Dg * H * xi A * (Q1 * Q2) =
         (P ^ numEdges A * ∏ r, (n r : ℝ) ^ edgeTotal e r) * (O * Q1) * (Dg * Q2) *
           (∏ r, ((n r - 1)! : ℝ) / ((edgeTotal e r + n r - 1)! : ℝ)) * xi A by rw [hHs]; ring,

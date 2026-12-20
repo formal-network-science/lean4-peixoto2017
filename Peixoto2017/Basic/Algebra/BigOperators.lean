@@ -15,9 +15,10 @@ import Mathlib.Algebra.Order.Field.Basic
 
 A sum over the functions `k` on `Fin N` with `k i ∈ t (b i)` of a product over `r` of factors that
 depend only on the restriction of `k` to the fibre `b⁻¹(r)` is the product over `r` of the sums of
-the factors over the functions on that fibre. Sums over the pairs `s ≤ r` of `Fin B`: of a
-symmetric function, as the pairs `r < s` and the diagonal; of a function with one value on the
-diagonal and one off it; and the number `B(B + 1)/2` of these pairs. -/
+the factors over the functions on that fibre; double sums regrouped by the fibres of a map, and
+sums over the fibres of a composite. Sums over the pairs `s ≤ r` of `Fin B`: of a symmetric
+function, as the pairs `r < s` and the diagonal; of a function with one value on the diagonal and
+one off it; and the numbers `B(B + 1)/2` and `B(B - 1)/2` of the pairs `r ≤ s` and `r < s`. -/
 
 @[expose] public section
 
@@ -51,6 +52,37 @@ theorem sum_piFinset_prod_fibers {N B : ℕ} (b : Fin N → Fin B) (t : Fin B �
     rfl
   · intro k _
     rfl
+
+/-- A double sum over `Fin N`, regrouped by the values of `b` at the two indices:
+`∑_{r,s} f(r, s) ∑_{b i = r} ∑_{b j = s} g(i, j) = ∑_{i,j} f(b i, b j) g(i, j)`. -/
+theorem sum_sum_mul_sum_fiber_eq {N B : ℕ} {R : Type*} [CommSemiring R] (b : Fin N → Fin B)
+    (f : Fin B → Fin B → R) (g : Fin N → Fin N → R) :
+    ∑ r, ∑ s, f r s * ∑ i with b i = r, ∑ j with b j = s, g i j =
+      ∑ i, ∑ j, f (b i) (b j) * g i j := by
+  simp only [Finset.mul_sum]
+  rw [← Finset.sum_fiberwise univ b (fun i => ∑ j, f (b i) (b j) * g i j)]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi : b i = r := (Finset.mem_filter.mp hi).2
+  rw [← Finset.sum_fiberwise univ b (fun j => f (b i) (b j) * g i j)]
+  refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun j hj => ?_
+  rw [hi, (Finset.mem_filter.mp hj).2]
+
+/-- Composing the fibres: the sum over the `r` with `f r = t` of the sums over the fibres
+`b⁻¹(r)` is the sum over the fibre of `t` under `f ∘ b`. -/
+theorem sum_filter_sum_filter_comp {n m q : ℕ} (b : Fin n → Fin m) (f : Fin m → Fin q) (t : Fin q)
+    (g : Fin n → ℕ) : ∑ r with f r = t, ∑ i with b i = r, g i = ∑ i with f (b i) = t, g i := by
+  rw [← sum_fiberwise_of_maps_to (s := {i | f (b i) = t}) (t := {r | f r = t}) (g := b)
+    (fun i hi => by simpa using hi)]
+  refine sum_congr rfl fun r hr => ?_
+  congr 1
+  ext i
+  simp only [mem_filter, mem_univ, true_and] at hr ⊢
+  constructor
+  · rintro rfl
+    exact ⟨hr, rfl⟩
+  · exact fun h => h.2
 
 end Finset
 
@@ -117,5 +149,10 @@ theorem sum_card_Ioi (q : ℕ) : ∑ r : Fin q, #(Ioi r) = q * (q - 1) / 2 := by
   have h1 : ∑ i ∈ range q, (q - 1 - i) = ∑ i ∈ range q, i := sum_range_reflect (fun i => i) q
   rw [h1]
   exact (Nat.div_eq_of_eq_mul_left two_pos (sum_range_id_mul_two q).symm).symm
+
+/-- A sum over `1, …, m` of a function that vanishes at `0` is its sum over `0, …, m`. -/
+theorem sum_univ_eq_sum_range_succ_of_zero {M : Type*} [AddCommMonoid M] (m : ℕ) (f : ℕ → M)
+    (h0 : f 0 = 0) : ∑ d : Fin m, f ((d : ℕ) + 1) = ∑ x ∈ range (m + 1), f x := by
+  rw [sum_range_succ', h0, add_zero, Fin.sum_univ_eq_sum_range (fun d => f (d + 1))]
 
 end Fin

@@ -81,6 +81,7 @@ import all Peixoto2017.Basic.Analysis.SpecialFunctions.Gamma
 import all Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import all Peixoto2017.Basic.Analysis.SpecialFunctions.Pow
 import all Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
+import all Peixoto2017.Basic.Data.ENNReal
 import all Peixoto2017.Basic.Data.Finset
 import all Peixoto2017.Basic.Data.Nat
 import all Peixoto2017.Basic.LinearAlgebra.Matrix

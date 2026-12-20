@@ -182,9 +182,6 @@ def Hierarchy.AllSurjective : {n : ℕ} → Hierarchy n → Prop
 open Finset
 open scoped Nat
 
-private theorem half_succ_pos {n : ℕ} (hn : 0 < n) : 0 < n * (n + 1) / 2 :=
-  Nat.div_pos (Nat.mul_le_mul hn (by omega : 2 ≤ n + 1)) two_pos
-
 /-- `ln Ξ(A) = ∑_i ln k_i! - ∑_{i<j} ln A_ij! - ∑_i ln A_ii!!` (Eq. (2)). -/
 private theorem log_xi {n : ℕ} (A : Fin n → Fin n → ℕ) :
     Real.log (xi A) = ∑ i, Real.log ((degree A i)! : ℝ) -
@@ -311,7 +308,8 @@ private theorem denseEntropy_eq {n m : ℕ} {e : Fin n → Fin n → ℕ} (he : 
   have h2 : ∀ r, (0 : ℝ) <
       Nat.multichoose (blockSize b r * (blockSize b r + 1) / 2) (blockEdges e b r r / 2) :=
     fun r => by
-      exact_mod_cast Nat.multichoose_pos (half_succ_pos (blockSize_pos_of_surjective hb r)) _
+      exact_mod_cast
+        Nat.multichoose_pos (Nat.mul_succ_div_two_pos (blockSize_pos_of_surjective hb r)) _
   have hX : (0 : ℝ) < ∏ r, ∏ s ∈ Ioi r,
       (Nat.multichoose (blockSize b r * blockSize b s) (blockEdges e b r s) : ℝ) :=
     prod_pos fun r _ => prod_pos fun s _ => h1 r s
@@ -462,7 +460,7 @@ theorem flatEntropy_eq_neg_log_flatJoint (kind : DegreePriorKind) (A : Fin N →
     rw [sum_sum_blockEdges, sum_sum_eq_two_mul_numEdges hA]
   have hPe : 0 < edgePriorUniform (numEdges A) (blockEdges A b) := by
     rw [edgePriorUniform, ite_eq_left ⟨isAdj_blockEdges_of_isAdj hA b, hs⟩]
-    exact inv_pos.2 (by exact_mod_cast (Nat.multichoose_pos (half_succ_pos hB) _))
+    exact inv_pos.2 (by exact_mod_cast (Nat.multichoose_pos (Nat.mul_succ_div_two_pos hB) _))
   have hPb := partitionPrior_pos_of_surjective hb hN
   have hlik := neg_log_likelihood hA b
   rw [flatJoint, Real.log_mul (by positivity) hPb.ne', Real.log_mul (by positivity) hPe.ne',

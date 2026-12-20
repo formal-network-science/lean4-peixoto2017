@@ -26,6 +26,7 @@ import Peixoto2017.Basic.Algebra.Order.Antidiag
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
 import Peixoto2017.Basic.Data.Nat
+import Peixoto2017.Basic.Data.Finset
 
 /-! # Peixoto 2017, Secs. II and III: the asymptotic claims on the model and its priors
 
@@ -2245,26 +2246,6 @@ private theorem model_factorial_card_le_prod {S : Finset ℕ} (hS : 0 ∉ S) :
     rw [card_insert_of_notMem haT, prod_insert haT, Nat.factorial_succ]
     exact Nat.mul_le_mul (by omega) (ih h0T)
 
-/-- `m (m - 1) ≤ 2 ∑_{d ∈ S} d` for a set `S` of `m` natural numbers. -/
-private theorem model_card_mul_pred_le_sum (S : Finset ℕ) :
-    #S * (#S - 1) ≤ 2 * ∑ d ∈ S, d := by
-  induction S using Finset.induction_on_max with
-  | empty => simp
-  | insert a T hlt ih =>
-    have haT : a ∉ T := fun h => lt_irrefl a (hlt a h)
-    have hT : #T ≤ a := by
-      have hsub : T ⊆ range a := fun x hx => mem_range.2 (hlt x hx)
-      have := card_le_card hsub
-      rwa [card_range] at this
-    rw [card_insert_of_notMem haT, sum_insert haT, Nat.add_sub_cancel]
-    rcases Nat.eq_zero_or_pos #T with h | h
-    · rw [h]; omega
-    · have : #T * (#T - 1) + 2 * #T = (#T + 1) * #T := by
-        cases h' : #T with
-        | zero => omega
-        | succ t => simp; ring
-      nlinarith
-
 /-- The counts of distinct positive values: if `η_d ≥ 1` for the values `d` of a set `S` of
 positive integers and `∑_{d ∈ S} d η_d ≤ e`, then `∑_{d ∈ S} ln η_d ≤ e/t + t/exp 1` for every
 `t > 0`. By the tangents `ln η_d ≤ d η_d/t - 1 + ln(t/d)`, the sum is at most
@@ -2368,7 +2349,7 @@ private theorem model_types_excess {m n e : ℕ} (η : ℕ → ℕ) (hn : 1 ≤ 
   have hposSp' : ∀ d ∈ Sp', η d ≠ 0 := fun d hd => (mem_filter.1 hd).2
   -- the number of distinct values: `D (D - 1) ≤ 2e`
   have h4 : (D : ℝ) ≤ 1 + √2 * √(e : ℝ) := by
-    have hDD := model_card_mul_pred_le_sum Sp
+    have hDD := Finset.card_mul_pred_le_two_mul_sum Sp
     have hle : ∑ d ∈ Sp, d ≤ e := by
       rw [← hmom]
       calc ∑ d ∈ Sp, d ≤ ∑ d ∈ Sp, d * η d :=

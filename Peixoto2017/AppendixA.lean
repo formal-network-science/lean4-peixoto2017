@@ -19,6 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
+import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 
 /-! # Peixoto 2017, Appendix A: degree distributions of the uniform priors (exact parts)
 
@@ -361,37 +362,10 @@ theorem equationA2 {N : ℕ} (hN : 0 < N) {E : ℝ} (hE : 0 < E) :
     funext k
     simp only [maxEntDegreeLaw, add_zero]
 
-/-- The elementary form of the Gibbs inequality: for `x ≥ 0` and `y > 0`,
-`-x ln x ≤ -x ln y + y - x`, from `ln t ≤ t - 1` at `t = y/x`. -/
-private theorem appendixA_gibbs {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) :
-    Real.negMulLog x ≤ -x * Real.log y + y - x := by
-  rcases hx.eq_or_lt with rfl | hx
-  · simp [hy.le]
-  · have h := Real.log_le_sub_one_of_pos (div_pos hy hx)
-    rw [Real.log_div hy.ne' hx.ne'] at h
-    have h' := mul_le_mul_of_nonneg_left h hx.le
-    rw [Real.negMulLog]
-    have : x * (y / x - 1) = y - x := by field_simp
-    nlinarith
-
-/-- The equality case of `appendixA_gibbs`: equality only for `x = y`. -/
-private theorem appendixA_gibbs_eq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
-    (h : Real.negMulLog x = -x * Real.log y + y - x) : x = y := by
-  rcases hx.eq_or_lt with rfl | hx
-  · simp at h; linarith
-  · by_contra hne
-    have h1 : y / x ≠ 1 := fun h1 => hne ((div_eq_one_iff_eq hx.ne').1 h1).symm
-    have h2 := Real.log_lt_sub_one_of_pos (div_pos hy hx) h1
-    rw [Real.log_div hy.ne' hx.ne'] at h2
-    have h' := mul_lt_mul_of_pos_left h2 hx
-    rw [Real.negMulLog] at h
-    have : x * (y / x - 1) = y - x := by field_simp
-    nlinarith
-
 /-- The data of the Gibbs inequality for Eq. (A1): at `λ = ln(1 + N/E)`, the canonical law `Q`
 is positive with `-ln Q(k) = λ ∑_i k_i + ln Z`, and for every `P` with the constraints of
-Eq. (A1) the bound `-P ln Q + Q - P` of `appendixA_gibbs` has sum `λE + ln Z`, which is also the
-entropy of `Q`. -/
+Eq. (A1) the bound `-P ln Q + Q - P` of `Real.negMulLog_le_neg_mul_log_add_sub` has sum
+`λE + ln Z`, which is also the entropy of `Q`. -/
 private theorem appendixA_gibbs_data {N : ℕ} (hN : 0 < N) {E : ℝ} (hE : 0 < E)
     (P : (Fin N → ℕ) → ℝ) (hP1 : HasSum P 1)
     (hPE : HasSum (fun k => P k * ∑ i, (k i : ℝ)) E) :
@@ -446,7 +420,7 @@ theorem equationA1_maxEntropy {N : ℕ} (hN : 0 < N) {E : ℝ} (hE : 0 < E)
   obtain ⟨hQ, hB, hHQ⟩ := appendixA_gibbs_data hN hE P hP1 hPE
   have hle : ∀ k, P k ≤ 1 := fun k => le_hasSum hP1 k fun j _ => hP0 j
   have hlow : ∀ k, 0 ≤ Real.negMulLog (P k) := fun k => Real.negMulLog_nonneg (hP0 k) (hle k)
-  have hup := fun k => appendixA_gibbs (hP0 k) (hQ k)
+  have hup := fun k => Real.negMulLog_le_neg_mul_log_add_sub (hP0 k) (hQ k)
   rw [hHQ.tsum_eq]
   exact hasSum_le hup (Summable.of_nonneg_of_le hlow hup hB.summable).hasSum hB
 
@@ -464,14 +438,15 @@ theorem equationA1_maxEntropy_unique {N : ℕ} (hN : 0 < N) {E : ℝ} (hE : 0 < 
   obtain ⟨hQ, hB, hHQ⟩ := appendixA_gibbs_data hN hE P hP1 hPE
   have hle : ∀ k, P k ≤ 1 := fun k => le_hasSum hP1 k fun j _ => hP0 j
   have hlow : ∀ k, 0 ≤ Real.negMulLog (P k) := fun k => Real.negMulLog_nonneg (hP0 k) (hle k)
-  have hup := fun k => appendixA_gibbs (hP0 k) (hQ k)
+  have hup := fun k => Real.negMulLog_le_neg_mul_log_add_sub (hP0 k) (hQ k)
   have hHP := (Summable.of_nonneg_of_le hlow hup hB.summable).hasSum
   rw [hH, hHQ.tsum_eq] at hHP
   have hgap := hB.sub hHP
   rw [sub_self] at hgap
   have hzero := (hasSum_zero_iff_of_nonneg fun k => sub_nonneg.2 (hup k)).1 hgap
   funext k
-  exact appendixA_gibbs_eq (hP0 k) (hQ k) (sub_eq_zero.1 (congr_fun hzero k)).symm
+  exact Real.eq_of_negMulLog_eq_neg_mul_log_add_sub (hP0 k) (hQ k)
+    (sub_eq_zero.1 (congr_fun hzero k)).symm
 
 /-- **Eq. (A4)** (`peixoto2017:eqA4`). Under the canonical distribution with `λ > 0`, the degree
 of node `i` is `d` with probability `(1 - e^{-λ}) e^{-λd}`. -/

@@ -5,16 +5,19 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-! # Integrals over `(0, ∞)` and series
 
 Integrals over `(0, ∞)` against series: `(0, ∞)` is the disjoint union of the intervals
 `(k, k + 1]`, `k ∈ ℕ`, so that an integrable function has the sum of its integrals over them as
-its integral, and bounds on each interval compare the integral with a series. -/
+its integral, and bounds on each interval compare the integral with a series. The Gamma integral
+of `t^m e^{-at}` against an exponential density. -/
 
 @[expose] public section
 
 open Set
+open scoped Nat
 
 namespace Real
 
@@ -45,6 +48,29 @@ theorem pairwise_disjoint_Ioc_natCast :
   rcases lt_or_gt_of_ne hjk with h | h
   · exact key j k h
   · exact (key k j h).symm
+
+open MeasureTheory in
+/-- The Gamma integral against an exponential density:
+`∫_0^∞ t^m e^{-a t} e^{-t/β}/β dt = m! β^m / (a β + 1)^{m+1}`. -/
+theorem integral_pow_mul_exp_neg_mul_exp_density (m : ℕ) {a β : ℝ} (ha : 0 ≤ a) (hβ : 0 < β) :
+    ∫ t in Set.Ioi (0 : ℝ), t ^ m * Real.exp (-(t * a)) * (Real.exp (-t / β) / β) =
+      (m ! : ℝ) * β ^ m / (a * β + 1) ^ (m + 1) := by
+  have hr : 0 < a + 1 / β := by positivity
+  have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := (m : ℝ) + 1) (r := a + 1 / β)
+    (by positivity) hr
+  have e : ∀ t : ℝ, t ^ m * Real.exp (-(t * a)) * (Real.exp (-t / β) / β) =
+      1 / β * (t ^ ((m : ℝ) + 1 - 1) * Real.exp (-((a + 1 / β) * t))) := by
+    intro t
+    rw [add_sub_cancel_right, Real.rpow_natCast,
+      show -((a + 1 / β) * t) = -(t * a) + -t / β by ring, Real.exp_add]
+    ring
+  simp_rw [e]
+  rw [integral_const_mul, h, Real.Gamma_nat_eq_factorial,
+    show (m : ℝ) + 1 = ((m + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast, div_pow]
+  have : a + 1 / β = (a * β + 1) / β := by field_simp
+  rw [this, div_pow, one_pow]
+  field_simp
+  ring
 
 end Real
 

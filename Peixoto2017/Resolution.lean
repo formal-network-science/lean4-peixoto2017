@@ -12,6 +12,8 @@ import Mathlib.Topology.Order.IntermediateValue
 import NetworkScience.Partition.Basic
 import Peixoto2017.Model
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import Peixoto2017.Basic.Algebra.BigOperators
+import Peixoto2017.Basic.Data.Finset
 
 /-! # Peixoto 2017, Sec. V: the planted partition model (exact parts)
 
@@ -133,44 +135,15 @@ def mergeGroups (B q : ℕ) [NeZero q] (r : Fin B) : Fin q :=
     lt_of_lt_of_le (Nat.sub_lt (Nat.mul_pos r.val.succ_pos (NeZero.pos q)) Nat.one_pos)
       (Nat.mul_le_mul_right q r.isLt)⟩
 
-/-- Merging groups by `f`: the sum over the merged group `t` of the sums over the groups `r`
-is the sum over the nodes of `t`. -/
-private theorem sum_fiber_comp {n m q : ℕ} (b : Fin n → Fin m) (f : Fin m → Fin q) (t : Fin q)
-    (g : Fin n → ℕ) : ∑ r with f r = t, ∑ i with b i = r, g i = ∑ i with f (b i) = t, g i := by
-  rw [← sum_fiberwise_of_maps_to (s := {i | f (b i) = t}) (t := {r | f r = t}) (g := b)
-    (fun i hi => by simpa using hi)]
-  refine sum_congr rfl fun r hr => ?_
-  congr 1
-  ext i
-  simp only [mem_filter, mem_univ, true_and] at hr ⊢
-  constructor
-  · rintro rfl
-    exact ⟨hr, rfl⟩
-  · exact fun h => h.2
-
 /-- Merging the groups of `b` by `f` adds up their edge counts: `ê(A, f ∘ b) = ê(ê(A, b), f)`. -/
 private theorem blockEdges_comp {n m q : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m)
     (f : Fin m → Fin q) : blockEdges A (f ∘ b) = blockEdges (blockEdges A b) f := by
   funext t u
   simp only [blockEdges, Function.comp_apply]
-  rw [← sum_fiber_comp b f t (fun i => ∑ j with f (b j) = u, A i j)]
+  rw [← Finset.sum_filter_sum_filter_comp b f t (fun i => ∑ j with f (b j) = u, A i j)]
   refine sum_congr rfl fun r _ => ?_
   conv_rhs => rw [sum_comm]
-  exact sum_congr rfl fun i _ => (sum_fiber_comp b f u (A i)).symm
-
-/-- The groups `r` of `Fin (q d)` with `⌊r/d⌋ = t` are `d` in number. -/
-private theorem card_filter_div_eq {n q d : ℕ} (hn : n = q * d) (t : Fin q) :
-    #{r : Fin n | (r : ℕ) / d = t} = d := by
-  subst hn
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact Nat.le_zero.1 ((card_filter_le _ _).trans (by simp))
-  rw [card_filter, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
-  have h : ∀ (t' : Fin q) (j : Fin d), ((finProdFinEquiv (t', j) : Fin (q * d)) : ℕ) / d = t' :=
-    fun t' j => by
-      rw [finProdFinEquiv_apply_val, Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt j.isLt,
-        zero_add]
-  simp only [h, Fin.val_inj]
-  simp
+  exact sum_congr rfl fun i _ => (Finset.sum_filter_sum_filter_comp b f u (A i)).symm
 
 /-- The planted edge counts of `n = q d` groups, merged by a map `f` with `d` groups in each
 fiber, are the planted edge counts of `q` groups, when `n` divides `2E`. -/
@@ -236,7 +209,7 @@ theorem sec5_rescale (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (E q : 
   -- each merged group is made of `d` planted groups
   have hfib : ∀ t : Fin q, #{r : Fin (q * d) | mergeGroups (q * d) q r = t} = d := by
     intro t
-    refine Eq.trans ?_ (card_filter_div_eq rfl t)
+    refine Eq.trans ?_ (Fin.card_filter_div_eq rfl t)
     congr 1
     ext r
     simp [Fin.ext_iff, mergeGroups_val]
@@ -520,7 +493,7 @@ private theorem uniform_level (σ : ℕ) (hσ : 2 ≤ σ) (L E : ℕ) (hE : σ ^
   have hpow : 0 < σ ^ L := pow_pos hσ0 L
   have hfib : ∀ t, #{r | c r = t} = σ := by
     intro t
-    refine Eq.trans ?_ (card_filter_div_eq (pow_succ σ L) t)
+    refine Eq.trans ?_ (Fin.card_filter_div_eq (pow_succ σ L) t)
     congr 1
     ext r
     simp [Fin.ext_iff, hc]

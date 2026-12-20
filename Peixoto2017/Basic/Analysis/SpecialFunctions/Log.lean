@@ -14,9 +14,10 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Inequalities and limits for the logarithm: `t - t²/2 ≤ ln(1 + t) ≤ t` and
 `1/(B + 1) < ln(1 + 1/B) ≤ 1/B`; `x ln x - x` between its tangents; `x ln(t/x) ≤ t/e`;
 `(ln y)² ≤ 4y`; the monotonicity of `u ln(1 + c/u)`; `ln n‼` for even `n`;
-`n H = n ln n - ∑ f_i ln f_i` for the entropy `H` of counts `f`; and the limits of `ln x/√x`, `ln(1 + x)/√x`, `(c + ln x)/x`,
-`ln(ln x)/ln x` and `ln(A ln x + c)/ln x` at infinity, with the eventual inequalities between
-`x √N`, `N/2`, `√N` and `N/ln N` that follow. -/
+`n H = n ln n - ∑ f_i ln f_i` for the entropy `H` of counts `f`; the elementary Gibbs inequality
+`-x ln x ≤ -x ln y + y - x`, with equality only at `x = y`; and the limits of `ln x/√x`,
+`ln(1 + x)/√x`, `(c + ln x)/x`, `ln(ln x)/ln x` and `ln(A ln x + c)/ln x` at infinity, with the
+eventual inequalities between `x √N`, `N/2`, `√N` and `N/ln N` that follow. -/
 
 @[expose] public section
 
@@ -291,5 +292,32 @@ theorem tendsto_div_sqrt_div_log_atTop {ι : Type*} {l : Filter ι} {N q : ι �
   have h3 : 0 < Real.sqrt (Real.log (N i)) := Real.sqrt_pos.2 h1
   rw [Real.sqrt_div' _ h1.le]
   field_simp
+
+/-- The elementary form of the Gibbs inequality: for `x ≥ 0` and `y > 0`,
+`-x ln x ≤ -x ln y + y - x`, from `ln t ≤ t - 1` at `t = y/x`. -/
+theorem negMulLog_le_neg_mul_log_add_sub {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) :
+    Real.negMulLog x ≤ -x * Real.log y + y - x := by
+  rcases hx.eq_or_lt with rfl | hx
+  · simp [hy.le]
+  · have h := Real.log_le_sub_one_of_pos (div_pos hy hx)
+    rw [Real.log_div hy.ne' hx.ne'] at h
+    have h' := mul_le_mul_of_nonneg_left h hx.le
+    rw [Real.negMulLog]
+    have : x * (y / x - 1) = y - x := by field_simp
+    nlinarith
+
+/-- The equality case of `Real.negMulLog_le_neg_mul_log_add_sub`: equality only for `x = y`. -/
+theorem eq_of_negMulLog_eq_neg_mul_log_add_sub {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
+    (h : Real.negMulLog x = -x * Real.log y + y - x) : x = y := by
+  rcases hx.eq_or_lt with rfl | hx
+  · simp at h; linarith
+  · by_contra hne
+    have h1 : y / x ≠ 1 := fun h1 => hne ((div_eq_one_iff_eq hx.ne').1 h1).symm
+    have h2 := Real.log_lt_sub_one_of_pos (div_pos hy hx) h1
+    rw [Real.log_div hy.ne' hx.ne'] at h2
+    have h' := mul_lt_mul_of_pos_left h2 hx
+    rw [Real.negMulLog] at h
+    have : x * (y / x - 1) = y - x := by field_simp
+    nlinarith
 
 end Real
