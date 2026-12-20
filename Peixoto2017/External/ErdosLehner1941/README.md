@@ -1,0 +1,42 @@
+# Erdős and Lehner: the number of parts of the partitions of an integer
+
+## Source
+
+P. Erdős, J. Lehner, *The distribution of the number of summands in the partitions of a positive
+integer*, Duke Math. J. 8 (1941), 335-345.
+
+## Statement
+
+Let `q(m, n)` be the number of partitions of `m` into at most `n` parts and `p(m)` the number of
+partitions of `m`.
+
+* Theorem 4.1 (`External.ErdosLehner1941.fewParts`): `q(m, n) ~ C(m - 1, n - 1)/n!` uniformly for
+  `n = o(m^(1/3))`: for every `ε > 0` there are `δ > 0` and `M` such that the ratio is within `ε`
+  of `1` for `m ≥ M`, `n ≥ 1` and `n³ ≤ δ m`.
+* Theorem 1.1 (`External.ErdosLehner1941.limitLaw`): with `C = π √(2/3)`, along any `n(m)` with
+  `(n(m) - C⁻¹ √m log m)/√m → x`, `q(m, n(m))/p(m) → exp(-(2/C) e^{-C x/2})`.
+
+## Use in Peixoto 2017
+
+Eq. (35) quotes Theorem 4.1 to compute `q(m, n)` for few parts, with a misprint (`m!` for `n!`);
+the paper's restatement is `Peixoto2017.equation35`, with the printed form refuted by
+`Peixoto2017.equation35_printed`. Eq. (36) quotes Theorem 1.1 as
+`q(m, n) ≈ p(m) exp(-(√(6m)/π) e^{-π n/√(6m)})` "as long as `n ≫ √m`"; the source proves it at
+the scale `n = (√(6m)/(2π)) log m + x √m`, which is the form of the paper's restatement,
+`Peixoto2017.equation36`; at `n = ⌊√m⌋` the ratio of the two sides tends to `0`
+(`Peixoto2017.equation36_printed`). The paper uses Eq. (36), with Eq. (38), to estimate
+`log q(e_r, n_r)` in Eq. (39), where `n_r` is proportional to `e_r`.
+
+## Proof
+
+From the package IntegerPartitions: `Nat.erdosLehner_fewParts` and
+`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`, each by the argument of the source, with
+the departures that the package records:
+
+* the limit law splits the sums of the sieve at `⌈√m log² m⌉` instead of the source's `m^(3/4)`,
+  where the error of the expansion `√(m - k - r) ≈ √m - (k + r)/(2√m)` is `O(1)`, not `o(1)`; the
+  tail past the split uses `p(j) ≤ e^{C√j}`, since the source's (1.1) does not cover small
+  arguments; and the source's "`S_ν` similarly" is written out for every `ν`;
+* in the few-parts theorem, the case `s = n/2` of (4.43), which the source omits, is bounded by
+  the injection of (4.44); Lemma 4.2 is stated with the constant its proof gives (`1/4`, not
+  `1/2`); and the uniformity of footnote 6 has its own `δ` for `n³/m`.

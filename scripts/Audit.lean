@@ -14,6 +14,7 @@ public meta import Lean.DocString
 import all IntegerPartitions
 import all IntegerPartitions.Basic
 import all IntegerPartitions.Conjugation.Basic
+import all IntegerPartitions.Defs
 import all IntegerPartitions.Dilogarithm.Basic
 import all IntegerPartitions.ErdosLehner.Bonferroni
 import all IntegerPartitions.ErdosLehner.Compositions
@@ -32,7 +33,17 @@ import all IntegerPartitions.HardyRamanujan.GenFun
 import all IntegerPartitions.HardyRamanujan.Modular
 import all IntegerPartitions.HardyRamanujan.Tails
 import all IntegerPartitions.Recurrence.Basic
+import all IntegerPartitions.Szekeres.BaseCase
 import all IntegerPartitions.Szekeres.Basic
+import all IntegerPartitions.Szekeres.Compositions
+import all IntegerPartitions.Szekeres.Derivatives
+import all IntegerPartitions.Szekeres.Equation
+import all IntegerPartitions.Szekeres.Estimates
+import all IntegerPartitions.Szekeres.Formula
+import all IntegerPartitions.Szekeres.Induction
+import all IntegerPartitions.Szekeres.LargeParts
+import all IntegerPartitions.Szekeres.Reversion
+import all IntegerPartitions.Szekeres.Taylor
 import all IntegerPartitions.UpperBound.Basic
 import all NetSciCommunityDetection
 import all NetworkScience
@@ -55,11 +66,19 @@ import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all Peixoto2017.AppendixA
 import all Peixoto2017.AppendixB
+import all Peixoto2017.Asymptotics.AppendixA
+import all Peixoto2017.Asymptotics.Equivalence
+import all Peixoto2017.Asymptotics.Ergodicity
+import all Peixoto2017.Asymptotics.Model
+import all Peixoto2017.Asymptotics.Resolution
 import all Peixoto2017.Bridges
 import all Peixoto2017.Comparison
 import all Peixoto2017.Defs
 import all Peixoto2017.DegreePrior
 import all Peixoto2017.Equivalence
+import all Peixoto2017.External.ErdosLehner1941.Basic
+import all Peixoto2017.External.HardyRamanujan1918.Basic
+import all Peixoto2017.External.Szekeres1951.Basic
 import all Peixoto2017.GraphTool
 import all Peixoto2017.Hierarchy
 import all Peixoto2017.Inference
@@ -115,7 +134,12 @@ meta def externalResults : List (String × Name) :=
    ("Maps with given fibre sizes (NetworkScience)", ``ProbabilityTheory.card_countVec_eq),
    ("Recurrence of q(m, n) (IntegerPartitions)", ``Nat.partitionNumberAtMost_eq_add),
    ("Euler's recurrence (IntegerPartitions)", ``Nat.partitionNumber_eq_sum_pentagonal),
-   ("Real dilogarithm series (IntegerPartitions)", ``Real.hasSum_dilog)]
+   ("Real dilogarithm series (IntegerPartitions)", ``Real.hasSum_dilog),
+   ("Szekeres 1951, asymptotic formula for q(m, n)", ``External.Szekeres1951.szekeres),
+   ("Erdős and Lehner 1941, partitions into few parts", ``External.ErdosLehner1941.fewParts),
+   ("Erdős and Lehner 1941, limit law of the largest part", ``External.ErdosLehner1941.limitLaw),
+   ("Hardy and Ramanujan 1918, asymptotic formula for p(m)", ``External.HardyRamanujan1918.partitionNumber_isEquivalent),
+   ("Fréchet 1938, convergence of regular finite chains (hypothesis)", ``Peixoto2017.Frechet1938Convergence)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
@@ -262,7 +286,96 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:eq80", ``Peixoto2017.equation80_noNeighbours),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_increase),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_decrease),
-   ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_concentration)]
+   ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_concentration),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_selfLoops),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_parallelPairs),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_perEdge),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_cubic),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_star),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_twoSingletons),
+   ("peixoto2017:sec2:multiedge", ``Peixoto2017.sec2_multiedge_pairedSingletons),
+   ("peixoto2017:eq18", ``Peixoto2017.equation18),
+   ("peixoto2017:sec3b:marginal", ``Peixoto2017.sec3b_marginal),
+   ("peixoto2017:sec3c:poisson", ``Peixoto2017.sec3c_poisson_exact),
+   ("peixoto2017:sec3c:poisson", ``Peixoto2017.sec3c_poisson),
+   ("peixoto2017:sec3c:poisson", ``Peixoto2017.sec3c_poisson_moments),
+   ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric_exact),
+   ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric),
+   ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric_moments),
+   ("peixoto2017:sec3c:geometric", ``Peixoto2017.sec3c_geometric_sd),
+   ("peixoto2017:eq:k_dist_asym", ``Peixoto2017.equation39_log_q),
+   ("peixoto2017:eq:k_dist_asym", ``Peixoto2017.equation39),
+   ("peixoto2017:eq:k_dist_asym", ``Peixoto2017.equation39_trueCounts),
+   ("peixoto2017:eq:v", ``Peixoto2017.equation34),
+   ("peixoto2017:eq32", ``Peixoto2017.equation32),
+   ("peixoto2017:eq33", ``Peixoto2017.equation33),
+   ("peixoto2017:eq:q-approx", ``Peixoto2017.equation31),
+   ("peixoto2017:eq:erdos-lehner", ``Peixoto2017.equation35),
+   ("peixoto2017:eq:erdos-lehner", ``Peixoto2017.equation35_printed),
+   ("peixoto2017:eq36", ``Peixoto2017.equation36),
+   ("peixoto2017:eq36", ``Peixoto2017.equation36_printed),
+   ("peixoto2017:eq:hardy-ramanujan", ``Peixoto2017.equation38),
+   ("peixoto2017:sec4:stirling", ``Peixoto2017.sec4_stirling_remainder),
+   ("peixoto2017:sec4:stirling", ``Peixoto2017.stirlingRemainder_bounds),
+   ("peixoto2017:sec4:stirling", ``Peixoto2017.stirlingRemainder_isLittleO),
+   ("peixoto2017:eq60", ``Peixoto2017.equation60),
+   ("peixoto2017:sec4:threshold", ``Peixoto2017.sec4_threshold_limit),
+   ("peixoto2017:sec4:orderB2", ``Peixoto2017.sec4_orderB2_limit),
+   ("peixoto2017:sec5:costPe", ``Peixoto2017.neg_log_edgePriorUniform),
+   ("peixoto2017:sec5:costPe", ``Peixoto2017.sec5_costPe),
+   ("peixoto2017:sec5:costPe", ``Peixoto2017.sec5_costPe_largeB),
+   ("peixoto2017:sec5:costPe", ``Peixoto2017.sec5_costPe_manyGroups),
+   ("peixoto2017:sec5:costPe", ``Peixoto2017.sec5_costPe_printed),
+   ("peixoto2017:sec5:rescale", ``Peixoto2017.log_flatJoint_planted),
+   ("peixoto2017:sec5:rescale", ``Peixoto2017.sec5_rescale_log),
+   ("peixoto2017:eq71", ``Peixoto2017.log_nestedJoint_planted),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.log_marginalOption1_planted),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.log_marginalOption2_planted),
+   ("peixoto2017:eq67", ``Peixoto2017.plantedFlatLogJoint_exists_isMaxOn),
+   ("peixoto2017:eq67", ``Peixoto2017.plantedNestedLogJoint_exists_isMaxOn),
+   ("peixoto2017:eq67", ``Peixoto2017.plantedCanonical1LogJoint_exists_isMaxOn),
+   ("peixoto2017:eq67", ``Peixoto2017.plantedCanonical2LogJoint_exists_isMaxOn),
+   ("peixoto2017:eq:asymp_l", ``Peixoto2017.equation68),
+   ("peixoto2017:sec5:sqrtN", ``Peixoto2017.sec5_sqrtN),
+   ("peixoto2017:sec5:sqrtN", ``Peixoto2017.sec5_sqrtN_atTop),
+   ("peixoto2017:sec5:sqrtN", ``Peixoto2017.sec5_sqrtN_small),
+   ("peixoto2017:eq69", ``Peixoto2017.equation69),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_expansion51),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_expansion55),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_equation51),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_canonical51),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_canonical55),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_printed51),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_printed55),
+   ("peixoto2017:sec5:variants", ``Peixoto2017.sec5_variants_regular),
+   ("peixoto2017:eq72", ``Peixoto2017.equation72_expansion),
+   ("peixoto2017:eq72", ``Peixoto2017.equation72),
+   ("peixoto2017:eq72", ``Peixoto2017.equation72_printed),
+   ("peixoto2017:eq73", ``Peixoto2017.equation73),
+   ("peixoto2017:eq73", ``Peixoto2017.equation73_printed),
+   ("peixoto2017:sec6:constraint", ``Peixoto2017.sec6_constraint),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.mhMatrix_isReversible),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_irreducible),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_stay),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_primitive),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_stationary),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic),
+   ("peixoto2017:eqA9", ``Peixoto2017.appA_constraints_existsUnique),
+   ("peixoto2017:appA:solve", ``Peixoto2017.appA_mu_sqrt_tendsto),
+   ("peixoto2017:appA:solve", ``Peixoto2017.appA_condensation),
+   ("peixoto2017:appA:solve", ``Peixoto2017.appA_lam_mul_tendsto),
+   ("peixoto2017:appA:solve", ``Peixoto2017.appA_integral_route_false),
+   ("peixoto2017:eq:lambda", ``Peixoto2017.appA_integral_count_false),
+   ("peixoto2017:eq:bose-einstein", ``Peixoto2017.equationA13),
+   ("peixoto2017:eqA14", ``Peixoto2017.appA_secondMoment_isEquivalent),
+   ("peixoto2017:eqA15", ``Peixoto2017.equationA15),
+   ("peixoto2017:eqA15", ``Peixoto2017.equationA15_tendsto_atTop),
+   ("peixoto2017:eqA15", ``Peixoto2017.equationA15_printed_false),
+   ("peixoto2017:eqA16", ``Peixoto2017.equationA16_small),
+   ("peixoto2017:eqA16", ``Peixoto2017.equationA16_large),
+   ("peixoto2017:eqA16", ``Peixoto2017.equationA16_occupation_small),
+   ("peixoto2017:eqA16", ``Peixoto2017.equationA16_occupation_large)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/Peixoto2017/comparator.json`), as the Solution restates them. -/

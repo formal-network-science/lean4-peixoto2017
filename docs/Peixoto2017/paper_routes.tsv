@@ -8,7 +8,6 @@
 # uses it as a result. The counts of Peixoto 2012 that Eqs. (42) and (B2) use are NetworkScience's
 # (NetworkScience.Count), which carry no label of this paper.
 # (eq:omega_multi is its Eq. (23), eq:omega_multi_dir its Eq. (27)).
-# Only the exact claims are listed; the asymptotic claims are added when they are stated.
 peixoto2017:eq:omega	equation	1	
 peixoto2017:eq:xi	equation	1	
 peixoto2017:eq:model_dc	equation	1	peixoto2017:eq:omega,peixoto2017:eq:xi
@@ -104,3 +103,31 @@ peixoto2017:eqB3	equation	1
 peixoto2017:eqB5	equation	1	
 peixoto2017:eqB6	equation	1	
 peixoto2017:eqB7	equation	1	peixoto2017:eqB1
+# The asymptotic claims, each under the precise reading of its Lean statement.
+peixoto2017:sec2:multiedge	text	0	
+peixoto2017:eq18	equation	1	
+peixoto2017:sec3b:marginal	text	1	peixoto2017:eq18
+peixoto2017:sec3c:poisson	text	0	
+peixoto2017:sec3c:geometric	text	0	
+peixoto2017:eq:q-approx	equation	0	
+peixoto2017:eq32	equation	0	
+peixoto2017:eq33	equation	0	
+peixoto2017:eq:v	equation	0	
+peixoto2017:eq:erdos-lehner	equation	0	
+peixoto2017:eq36	equation	0	
+peixoto2017:eq:hardy-ramanujan	equation	0	
+peixoto2017:eq:k_dist_asym	equation	1	peixoto2017:eq36,peixoto2017:eq:hardy-ramanujan
+peixoto2017:sec5:costPe	text	0	
+peixoto2017:eq67	equation	1	
+peixoto2017:eq:asymp_l	equation	1	
+peixoto2017:eq69	equation	1	peixoto2017:eq:asymp_l,peixoto2017:eq70
+peixoto2017:sec5:sqrtN	text	1	peixoto2017:eq69
+peixoto2017:sec5:variants	text	1	peixoto2017:eq:canonical,peixoto2017:eq:canonical_alt
+peixoto2017:eq72	equation	1	peixoto2017:eq71
+peixoto2017:eq73	equation	1	peixoto2017:eq72,peixoto2017:eq:asymp_l
+peixoto2017:sec6:constraint	text	0	
+peixoto2017:appA:approach	text	0	
+peixoto2017:eqA9	equation	1	
+peixoto2017:eq:bose-einstein	equation	1	peixoto2017:eq:lambda,peixoto2017:eq:mu
+peixoto2017:eqA15	equation	1	peixoto2017:eqA14
+peixoto2017:eqA16	equation	1	peixoto2017:eq:bose-einstein

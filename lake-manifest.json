@@ -7,10 +7,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "a83a4682fa9d9e8c75035d10e27fba97e1530620",
+   "rev": "3f3387bbeafa44dcc5dac4aeae4ee41ef4868048",
    "name": "IntegerPartitions",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "a83a4682fa9d9e8c75035d10e27fba97e1530620",
+   "inputRev": "3f3387bbeafa44dcc5dac4aeae4ee41ef4868048",
    "inherited": false,
    "configFile": "lakefile.toml"
   },
