@@ -45,7 +45,7 @@ peixoto2017:eq:full_joint	equation	1	peixoto2017:eq:model_dc,peixoto2017:eq:k_di
 peixoto2017:eq:full_joint_big	equation	1	peixoto2017:eq:model_dc
 peixoto2017:sec3e:locality	text	1	
 peixoto2017:eq:canonical_dcsbm	equation	1	
-peixoto2017:sec4:stirling	text	1	peixoto2017:eq:canonical_dcsbm
+peixoto2017:sec4:stirling	text	1	peixoto2017:eq:omega,peixoto2017:eq:xi,peixoto2017:eq:model_dc,peixoto2017:eq:canonical_dcsbm
 peixoto2017:sec4:scale	text	1	
 peixoto2017:eq:lambda_prior_1	equation	1	
 peixoto2017:eq50	equation	1	
@@ -70,7 +70,7 @@ peixoto2017:eq:pp_b	equation	1
 peixoto2017:eq:pp_e	equation	1	
 peixoto2017:eq:pp_k	equation	1	
 peixoto2017:sec5:sufficient	text	1	
-peixoto2017:sec5:rescale	text	1	
+peixoto2017:sec5:rescale	text	1	peixoto2017:eq:pp_l,peixoto2017:eq:pp_b,peixoto2017:eq:pp_e,peixoto2017:eq:pp_k
 peixoto2017:eq70	equation	1	
 peixoto2017:eq71	equation	1	
 peixoto2017:eq75	equation	1	
@@ -96,7 +96,7 @@ peixoto2017:appA:polylog	text	0
 peixoto2017:eq:lambda	equation	1	peixoto2017:appA:polylog
 peixoto2017:eq:mu	equation	1	peixoto2017:appA:polylog
 peixoto2017:eqA14	equation	1	peixoto2017:appA:polylog
-peixoto2017:appA:solve	text	1	peixoto2017:eq:lambda
+peixoto2017:appA:solve	text	1	peixoto2017:eq:lambda,peixoto2017:eq:mu
 peixoto2017:eqB1	equation	1	
 peixoto2017:eqB2	equation	1	
 peixoto2017:eqB3	equation	1	

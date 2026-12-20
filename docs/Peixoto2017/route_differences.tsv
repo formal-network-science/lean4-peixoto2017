@@ -18,3 +18,16 @@ peixoto2017:eq56	-peixoto2017:eq58	Eq. (58) is stated after Eq. (56) in the file
 peixoto2017:eq75	+peixoto2017:eq:model_dc	the factorization also covers the networks off the support of the likelihood, where Eq. (3) gives zero
 peixoto2017:eq75	+peixoto2017:eq:omega	the value of the likelihood off its support uses Omega(e) of Eq. (1) through Eq. (3)
 peixoto2017:eq:l_posterior	+peixoto2017:eq:model_dc	the conditional is computed on the networks where Eq. (3) gives a positive likelihood
+peixoto2017:eq:k_dist_asym	-peixoto2017:eq36	departure from the paper: Eqs. (36) and (38) are limits, which bound q(m, n) at no given m, and the statement holds for every group size; the proof uses the inequalities they stand for, q(m, n) <= p(m) <= exp(pi sqrt(2m/3))
+peixoto2017:eq:k_dist_asym	-peixoto2017:eq:hardy-ramanujan	departure from the paper, as for Eq. (36): the bound p(m) <= exp(pi sqrt(2m/3)) for every m (the generating-function bound) in place of the limit of Eq. (38)
+peixoto2017:eq73	-peixoto2017:eq72	departure from the paper: the maximizer ranges over real q, and the leading form of Eq. (72) holds at q = sigma^L only; the proof uses the bound on the uniform hierarchy's prior at real q that Eq. (72)'s expansion comes from
+peixoto2017:eq73	-peixoto2017:eq:asymp_l	departure from the paper: the error O(q ln N) of Eq. (68) is of order N at q ~ N/ln N, the size of the terms that fix the maximizer; the proof uses the sharper error O(q ln((N + E)/q + 2) + ln(N + E)) of the same Stirling expansion
+peixoto2017:eq71	+peixoto2017:eq:pp_l	the nested log-joint at the planted partition keeps the likelihood of Eq. (63), which the paper leaves implicit
+peixoto2017:eq71	+peixoto2017:eq:pp_b	the nested log-joint at the planted partition keeps the partition prior of Eq. (64), which the paper leaves implicit
+peixoto2017:eq71	+peixoto2017:eq:pp_k	the nested log-joint at the planted partition keeps the degree prior of Eq. (66), which the paper leaves implicit
+peixoto2017:sec5:sqrtN	+peixoto2017:eq67	for B/sqrt N -> beta > x the maximizers over [1, min(B, N/2)] are compared with maximizers over [1, N/2], whose existence (Eq. (67)) the paper leaves implicit
+peixoto2017:sec5:variants	+peixoto2017:eq70	the variants' limits are stated with x(<k>), the root of Eq. (70), against which the paper compares them
+peixoto2017:sec5:variants	+peixoto2017:eq:pp_b	the variants change the edge and degree priors only, and keep the partition prior of Eq. (64), which the paper leaves implicit
+peixoto2017:eq:lambda	+peixoto2017:eq:mu	the counterexample to the use of Eq. (A11)'s solution as the lambda of the constraints bounds 1/mu through the mean, Eq. (A12)
+peixoto2017:eqA14	+peixoto2017:appA:solve	the second moment is stated as an asymptotic equivalence in the thermodynamic limit, which takes lambda -> 0 and mu^2 E -> zeta(2) from the solution of the constraints
+peixoto2017:eqA15	+peixoto2017:appA:solve	"which leads to": Eq. (A15) substitutes the values of lambda and mu that the solution of the constraints gives, which the paper leaves implicit

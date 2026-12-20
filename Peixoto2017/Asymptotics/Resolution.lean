@@ -5218,7 +5218,12 @@ hierarchy is `-(σ/(σ - 1)) q ln q` up to `O(q ln(E/q + σ²) + q + ln(E + σ²
 `q = t N/ln N` the log-joint less `C + (E - N) ln(N/ln N)`, divided by `N`, converges uniformly on
 the compact sets of `t > 0` to `(⟨k⟩/2 - 1) ln t - (σ/(σ - 1)) t`, whose maximizer is
 `(σ - 1)(⟨k⟩ - 2)/(2σ)`; it is below that maximum by a margin for `t` small and, since `ln q ≥ (ln N)/2`
-there, for `t` large. -/
+there, for `t` large.
+
+Departure from the paper: the paper maximizes the leading forms of Eqs. (68) and (72). At
+`q ~ N/ln N` the error `O(q ln N)` of Eq. (68) is of order `N`, the size of the terms that fix the
+maximizer, and the leading form of Eq. (72) holds at `q = σ^L` only and is wrong there (the printed
+constant); the proof uses the sharper forms of the same two expansions above. -/
 theorem equation73 {σ : ℕ} (hσ : 2 ≤ σ) {ι : Type*} {l : Filter ι} {kbar : ℝ} (hk : 2 < kbar)
     {N E q : ι → ℝ} (hN : Tendsto N l atTop)
     (hE : Tendsto (fun i => E i / N i) l (𝓝 (kbar / 2)))
