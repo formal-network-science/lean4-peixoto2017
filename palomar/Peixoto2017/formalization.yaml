@@ -1,0 +1,396 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Peixoto 2017: nonparametric Bayesian inference of the microcanonical stochastic block model"
+  description: >-
+    A Lean 4 formalization of Peixoto, "Nonparametric Bayesian inference of the microcanonical
+    stochastic block model" (Phys. Rev. E 95, 012317, 2017), conditional in one statement: that
+    the Markov chain of Sec. VI samples the posterior in the limit assumes the convergence theorem
+    for regular finite chains (Frechet 1938), as a named hypothesis.
+
+
+    Proved: the microcanonical degree-corrected block model and its counts of pairings; the
+    priors of the partition, the degrees (with the restricted partitions q(m, n)) and the edge
+    counts, flat and hierarchical, and their normalizations; the joint as graph-tool's description
+    length; the canonical marginal likelihoods and their relation to the microcanonical model; the
+    resolution limits, B_max proportional to sqrt N for the flat priors and to N/ln N for the
+    hierarchical one, with the constants; the Metropolis-Hastings sampler, its proposals and the
+    conditionals of each level; the decomposition of the evidence and the exact content of its
+    mean-field and Bethe approximations; the maximum-entropy degree laws of Appendix A and the
+    directed variants of Appendix B; and the paper's claims on running times, in a step-counting
+    model. The approximate claims are stated in precise forms, with explicit errors or limits.
+    The claims that are false as printed are proved in corrected form, most of them with a
+    theorem that refutes the printed form. The asymptotics of restricted partitions that the paper
+    cites (Hardy and Ramanujan, Szekeres, Erdos and Lehner) are proved in the package
+    IntegerPartitions.
+
+
+    The results on data (Sec. VIII) are not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["physics.data-an", "stat.ML"]
+  msc2020: ["62F15", "05C80", "62H30", "05A17", "11P82", "60J10", "94A17", "68W40"]
+
+sources:
+  - title: "Nonparametric Bayesian inference of the microcanonical stochastic block model"
+    authors:
+      - "Tiago P. Peixoto"
+    id: "doi:10.1103/PhysRevE.95.012317"
+    type: "article"
+    location: "Physical Review E 95, 012317 (2017); arXiv:1610.02703"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Asymptotic formulae in combinatory analysis"
+    authors:
+      - "G. H. Hardy"
+      - "S. Ramanujan"
+    id: "doi:10.1112/plms/s2-17.1.75"
+    type: "article"
+    location: "Proceedings of the London Mathematical Society (2) 17, 75-115 (1918)"
+    relationship: "background"
+    note: >-
+      Eq. (38) quotes its formula (1.41); proved in the package IntegerPartitions by Flajolet and
+      Sedgewick's saddle-point method, not by Hardy and Ramanujan's argument, and restated in
+      Peixoto2017/External/HardyRamanujan1918.
+  - title: "Analytic Combinatorics"
+    authors:
+      - "Philippe Flajolet"
+      - "Robert Sedgewick"
+    id: "doi:10.1017/CBO9780511801655"
+    type: "book"
+    location: "Cambridge University Press (2009), Section VIII.6 and Appendix B.7"
+    relationship: "background"
+    note: >-
+      Not cited by the paper; its saddle-point argument for the Hardy-Ramanujan formula, with the
+      Mellin expansion of log P(e^{-t}) on its circle, is the argument of the package's proof.
+  - title: "Some asymptotic formulae in the theory of partitions (II)"
+    authors:
+      - "G. Szekeres"
+    id: "doi:10.1093/qmath/4.1.96"
+    type: "article"
+    location: "Quarterly Journal of Mathematics 4, 96-111 (1953); and part I, 2, 85-108 (1951)"
+    relationship: "background"
+    note: >-
+      Eqs. (31)-(34) quote Szekeres's formula for q(m, n); proved in the package by Canfield's
+      argument and restated in Peixoto2017/External/Szekeres1951.
+  - title: "From recursions to asymptotics: on Szekeres' formula for the number of partitions"
+    authors:
+      - "E. Rodney Canfield"
+    id: "doi:10.37236/1321"
+    type: "article"
+    location: "Electronic Journal of Combinatorics 4(2), R6 (1997)"
+    relationship: "background"
+    note: "Its proof of Szekeres's formula is the argument of the package's proof."
+  - title: "On the distribution of the number of parts of a partition of n"
+    authors:
+      - "Paul Erdos"
+      - "Joseph Lehner"
+    id: "doi:10.1215/S0012-7094-41-00826-8"
+    type: "article"
+    location: "Duke Mathematical Journal 8, 335-345 (1941)"
+    relationship: "background"
+    note: >-
+      Eqs. (35)-(36) quote its results; proved in the package by their own arguments and restated
+      in Peixoto2017/External/ErdosLehner1941.
+  - title: "Recherches theoriques modernes sur la theorie des probabilites, livre II"
+    authors:
+      - "Maurice Frechet"
+    type: "book"
+    location: "Gauthier-Villars, Paris (1938)"
+    relationship: "background"
+    note: >-
+      Assumed, by the maintainer's decision: the convergence theorem for regular finite chains, the
+      named hypothesis External.Frechet1938.Convergence of sec6_ergodic, the only statement that
+      takes it.
+  - title: "Stochastic blockmodels and community structure in networks"
+    authors:
+      - "Brian Karrer"
+      - "M. E. J. Newman"
+    id: "doi:10.1103/PhysRevE.83.016107"
+    type: "article"
+    location: "Physical Review E 83, 016107 (2011)"
+    relationship: "background"
+    note: >-
+      The canonical degree-corrected model of Sec. IV, which the paper restates; proved here in
+      the paper's terms.
+  - title: "Entropy of stochastic blockmodel ensembles"
+    authors:
+      - "Tiago P. Peixoto"
+    id: "doi:10.1103/PhysRevE.85.056122"
+    type: "article"
+    location: "Physical Review E 85, 056122 (2012)"
+    relationship: "background"
+    note: >-
+      Its counts of multigraphs with given block counts, used by Eqs. (42) and (B2), from the
+      collection's root library NetworkScience (NetworkScience.Count).
+  - title: "A probabilistic proof of an asymptotic formula for the number of labelled regular graphs"
+    authors:
+      - "Bela Bollobas"
+    id: "doi:10.1016/S0195-6698(80)80030-8"
+    type: "article"
+    location: "European Journal of Combinatorics 1, 311-316 (1980)"
+    relationship: "background"
+    note: >-
+      The configuration model of Sec. II; its limit 1 - e^{-2} for 3-regular degrees is cited in
+      the counterexample to the claim on multiple edges, not formalized.
+
+related_formalizations:
+  - id: "https://www.isa-afp.org/entries/Rademacher_Series.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL: Rademacher's series for the partition function and, from it, the
+      Hardy-Ramanujan formula that Eq. (38) quotes. Not consulted.
+  - id: "https://www.isa-afp.org/entries/Pentagonal_Number_Theorem.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL: the pentagonal number theorem and the recurrence of p(n) of Eq. (37). Not
+      consulted.
+  - id: "https://github.com/shubhamphal/oeis-a403226"
+    relationship: "independent"
+    note: >-
+      Lean 4: its README claims the Hardy-Ramanujan asymptotic; not built and not consulted.
+
+status:
+  scope: >-
+    Conditional in one statement: sec6_ergodic, that the Metropolis-Hastings chain of Sec. VI
+    samples the posterior in the limit, assumes the convergence theorem for regular finite chains
+    (Frechet 1938) as the named hypothesis External.Frechet1938.Convergence, by the maintainer's
+    decision. Every other mathematical claim of arXiv:1610.02703v4 is formalized and proved with
+    no assumption: the exact claims as printed or in corrected form, the approximate claims in
+    precise forms, the exact content of the evidence's approximation of Sec. VII, and the claims
+    on running times in a step-counting model, for the moves that keep the number of groups (for
+    the others the claim is false, E9). The cited asymptotics of restricted partitions are proved
+    in the package IntegerPartitions. Not formalized: the results on data (Sec. VIII), the
+    discussion (Sec. IX), numerical observations, heuristics and the complexity of other
+    algorithms (the report's Section 9).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.353 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.1
+        (https://github.com/vltanh/formalize-math-paper): a main session that wrote the
+        inventory and coordinated sub-agents of the same model (64 in all, at most
+        11 at once): statement writers and independent statement reviewers, provers working
+        in parallel by sections and in the package's worktrees, independent reviewers of the
+        proofs against the paper and of the package against its sources, a literature search, the
+        writers and independent checkers of the report.
+      cost:
+        wall_time: "19.4 h elapsed; 85.9 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper
+        skill and decided: the shared core in NetworkScience first; the cited partition asymptotics
+        proved in a package of their own, with Flajolet and Sedgewick's Mellin expansion in the
+        central step of the Hardy-Ramanujan formula; every claim formalized, approximate ones in
+        precise forms, including Sec. VII's approximation and the running times; the false claims
+        in corrected form with refutations; Frechet's theorem as a named hypothesis.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper and the decisions above; Claude Code with Claude Opus 5.5 wrote
+    the formalization, the package IntegerPartitions and the documents, with independent agent
+    reviews of the statements, the proofs, the package's fidelity to its sources, the findings and
+    the literature. Another session of the same system, which maintains the collection, built the
+    shared core in NetworkScience. No person has reviewed the proofs. See
+    docs/Peixoto2017/CREDITS.md in the repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Corrections, with a theorem refuting the printed form where it is short (the report's Sections
+    3 and 4): multiple edges (E1-E3); the boundary of Eq. (30) (E5); the range of Eq. (36) (E6);
+    Euler's recurrence (37) (E7); the levels of the hierarchy (E8); the cost of a move, O(k_i) only
+    for the moves that keep the number of groups (E9); ln Lambda at the fully random network (E10);
+    the rescaled partition (E11); <k> > 2 in Eqs. (69)-(70) (E12); the cost of the edge prior
+    (E13); sqrt N for the canonical variants (E14); Eqs. (71)-(73) and the constant of B_max (E15,
+    E16); the product form of Eq. (75) (E17); Eq. (80) without neighbours (E18); Appendix A (E20-E22);
+    the directed conditioned prior (E23); misprints (E24); gaps repaired (E4, E19). Departures from
+    the paper's proofs (the report's Section 7): the geometric law of Sec. III C by its direct limit
+    (the approach is asserted in Appendix A); the table of q from q(0, 0) = 1; Eq. (39) with
+    q(m, n) <= p(m) in place of Eq. (36), whose source proves it in a window that excludes n
+    proportional to m; Eq. (73) with the sharp form of Eq. (68) and the hierarchy's prior at real
+    q; Eq. (76) from the factorization by levels, since the second equality of Eq. (75) is false;
+    Eq. (A1)'s maximality by the Gibbs inequality; lambda -> 0 from the condensate at degree 0.
+    Readings: networks as symmetric matrices of edge counts with even diagonal; "approximately"
+    as explicit errors or limits; the resolution limits as limits of the exact maximizers of the
+    exact joint; the Bethe form exact on simple forests; running times as step counts on a model
+    with unit-cost arithmetic and array accesses and exact precomputed tables.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 sub-agents: the statements of the exact claims, of the approximate claims and of Sec. VII and the running times, against the TeX source, before the proofs"
+    - "Claude Opus 5.5 sub-agents: the proofs against the paper's derivations (exact claims, approximate claims, Sec. VII and running times) and the package IntegerPartitions against its sources"
+    - "Claude Opus 5.5 sub-agents: the report's findings, recomputed, and its account of the literature"
+  notes: >-
+    Independent agents checked every statement against the TeX source before it was proved,
+    compared every proof with the paper's derivation and the package's proofs with their sources,
+    and checked the report's findings (recomputed by script) and its literature against the
+    sources. No person has reviewed the work.
+
+alignment:
+  namespace: "Peixoto2017Challenge"
+  statements:
+    - source: "Eq. (1)"
+      lean: "Peixoto2017Challenge.equation1"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the number of pairings of the half-edges with given block counts, Omega(e)"
+    - source: "Eq. (2)"
+      lean: "Peixoto2017Challenge.equation2"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "Xi(A), the number of pairings whose multigraph is A"
+    - source: "Eq. (3)"
+      lean: "Peixoto2017Challenge.equation3"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the microcanonical likelihood is Xi(A)/Omega(e) on the networks with the hard constraints, zero elsewhere"
+    - source: "Eq. (3)"
+      lean: "Peixoto2017Challenge.equation3_hasSum"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the microcanonical likelihood is a probability distribution of the multigraphs"
+    - source: "Eqs. (7)-(10)"
+      lean: "Peixoto2017Challenge.equation7"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the joint summed over the parameters is the marginal of the network and partition"
+    - source: "Eq. (19)"
+      lean: "Peixoto2017Challenge.equation19"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the canonical prior of the partition integrated against the uniform density on the simplex"
+    - source: "Eq. (23)"
+      lean: "Peixoto2017Challenge.equation23_sum"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the prior of the partitions into nonempty groups is a probability distribution"
+    - source: "Eqs. (24), (26), (27)-(29)"
+      lean: "Peixoto2017Challenge.degreePrior_hasSum"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "each prior of the degrees is a probability distribution"
+    - source: "Eq. (29)"
+      lean: "Peixoto2017Challenge.equation29"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "q(m, n) counts the degree counts of n nodes with degree sum m"
+    - source: "Eq. (30)"
+      lean: "Peixoto2017Challenge.equation30"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the recurrence of q(m, n)"
+    - source: "Eq. (30)"
+      lean: "Peixoto2017Challenge.equation30_boundary"
+      module: "Peixoto2017.Challenge"
+      status: "proved, corrected"
+      note: "the boundary values of q(m, n), corrected (E5)"
+    - source: "Eq. (37)"
+      lean: "Peixoto2017Challenge.equation37"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "Euler's recurrence for p(m)"
+    - source: "Eq. (40)"
+      lean: "Peixoto2017Challenge.equation40_hasSum"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the uniform prior of the edge counts is a probability distribution"
+    - source: "Eq. (4)"
+      lean: "Peixoto2017Challenge.equation4_hasSum"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the flat model is a probability distribution"
+    - source: "Eq. (44)"
+      lean: "Peixoto2017Challenge.equation44_hasSum"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the hierarchical model is a probability distribution"
+    - source: "Sec. III D"
+      lean: "Peixoto2017Challenge.sec3d_telescope"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the levels generated by Eq. (3) telescope to Xi(A)/Omega(e_L)"
+    - source: "Sec. III D"
+      lean: "Peixoto2017Challenge.sec3d_oneLevel"
+      module: "Peixoto2017.Challenge"
+      status: "proved, corrected"
+      note: "one level above the groups gives the flat model with the factor 1/B, corrected (E8)"
+    - source: "Sec. III D"
+      lean: "Peixoto2017Challenge.sec3d_oneGroup"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "with one group the hierarchical and flat models coincide"
+    - source: "Eq. (51)"
+      lean: "Peixoto2017Challenge.equation51"
+      module: "Peixoto2017.Challenge"
+      status: "proved, corrected"
+      note: "the marginal likelihood of option 1, corrected"
+    - source: "Eq. (55)"
+      lean: "Peixoto2017Challenge.equation55"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the marginal likelihood of option 2"
+    - source: "Eq. (56)"
+      lean: "Peixoto2017Challenge.equation56"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "option 2 equals the microcanonical likelihood times the uniform degree prior and the geometric edge prior"
+    - source: "Sec. VI"
+      lean: "Peixoto2017Challenge.sec6_detailedBalance"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the Metropolis-Hastings step satisfies detailed balance"
+    - source: "Eq. (80)"
+      lean: "Peixoto2017Challenge.equation80_sum"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the proposal is a probability distribution"
+    - source: "Eq. (80)"
+      lean: "Peixoto2017Challenge.equation80_pos"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "every group, the new one included, is proposed with positive probability"
+    - source: "Sec. VI"
+      lean: "Peixoto2017Challenge.sec6_steps"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "steps 1-3 sample the proposal of Eq. (80)"
+    - source: "Eqs. (84)-(86)"
+      lean: "Peixoto2017Challenge.equation84"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "the log-evidence is the average log-joint plus the entropy of the posterior"
+    - source: "Sec. III C"
+      lean: "Peixoto2017Challenge.restrictedPartitionCount_six_three"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "compared theorem: q(6, 3) = 7"
+    - source: "Sec. III C"
+      lean: "Peixoto2017Challenge.card_partition_five"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "compared theorem: p(5) = 7"
+    - source: "Eq. (3)"
+      lean: "Peixoto2017Challenge.likelihood_doubleEdge"
+      module: "Peixoto2017.Challenge"
+      status: "proved"
+      note: "compared theorem: the likelihood of the double edge between two nodes of degree 2 is 2/3"
+
+acknowledgements: >-
+  Mathlib (partitions and their generating function, Stirling's formula, the Gamma and zeta
+  functions, Mellin transforms, measure theory, finite combinatorics). The multigraphs,
+  partitions and pairing counts of the collection's root library, lean4-netsci (NetworkScience),
+  and the library of the community-detection hub. The package IntegerPartitions for the
+  asymptotics of restricted partitions.

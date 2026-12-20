@@ -31,7 +31,7 @@ How this formalization was made, from the run log and the session transcripts.
   sources, and checked the report's findings (recomputed by script) and its account of the
   literature against the TeX source, the published article and the sources.
 
-## First formalization (2026-12-19 to 2026-12-20, in progress)
+## First formalization (2026-12-19 to 2026-12-20)
 
 How it was made:
 
@@ -57,18 +57,24 @@ How it was made:
 - A sub-agent cleaned up the library: duplicates merged, general lemmas moved to
   [`Peixoto2017/Basic/`](../../Peixoto2017/Basic). The main session ran the audit of the axioms, the route check and
   Comparator after each round.
-- A sub-agent searched the literature; another wrote the report and the README, and an independent
-  one checked them against the TeX source and the sources.
+- A sub-agent wrote the statements of Sec. VII's approximation of the evidence and of the claims
+  on running times, with their step-counting model; an independent sub-agent checked them twice
+  against the TeX source (one statement it found false was corrected, with a Lean counterexample);
+  two sub-agents proved them in parallel, and an independent one compared the proofs with the
+  paper.
+- A sub-agent checked the package's analytic lemmas against Mathlib, one declaration at a time.
+- A sub-agent searched the literature; others wrote the report and the README, and independent
+  ones checked them against the TeX source and the sources.
 
-Figures, from 2026-12-19 16:18 PST (2026-12-20 00:18 UTC) to 2026-12-20 09:52 PST (17:52 UTC), from
-the session transcript:
+Figures, from 2026-12-19 16:18 PST (2026-12-20 00:18 UTC) to the commit that completes the report,
+2026-12-20 11:43 PST (19:43 UTC), from the session transcript:
 
-- elapsed time: 17.6 h;
-- sub-agents: 59, at most 11 running at once, 79.1 h of work in total;
-- tool calls: 5,435 by the sub-agents, 497 by the main session;
-- tokens, sub-agents: 9.87M output, 22.71M input, 1,497M cache reads; main session: 0.70M output,
-  2.28M input, 251M cache reads;
-- model calls: Claude Opus 5.5, 5,208 by the sub-agents and 515 by the main session.
+- elapsed time: 19.4 h;
+- sub-agents: 64, at most 11 running at once, 85.9 h of work in total;
+- tool calls: 6,125 by the sub-agents, 571 by the main session;
+- tokens, sub-agents: 11.00M output, 27.36M input, 1,741M cache reads; main session: 0.77M output,
+  2.42M input, 302M cache reads;
+- model calls: Claude Opus 5.5, 5,860 by the sub-agents and 597 by the main session.
 
 The figures leave out the session that maintains the collection (its work on the shared core and
 the check of the package against Mathlib), and the pauses between the maintainer's answers.
