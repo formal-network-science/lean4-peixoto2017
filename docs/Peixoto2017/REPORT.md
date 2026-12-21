@@ -146,7 +146,7 @@ balance ([`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.le
 | Hardy and Ramanujan (1917, 1918) | Eq. (38), used in Eq. (39) | Correct |
 | Peixoto (2012): the uniform multigraph SBM | Eq. (42) | Correct |
 | Metropolis et al. (1953), Hastings (1970) | Eqs. (77)-(78), Sec. VI | Detailed balance applied correctly. The convergence needs aperiodicity beyond the "ergodicity" the paper names; the paper's proposals give it, since they include the current group (Section 6) |
-| Peixoto (2014, efficient MCMC): the proposal | Eq. (80) | Correct for nodes with neighbours; undefined for `k_i = 0` (E18). The procedure of steps 1-3 draws it, in a bounded number of steps ([`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3746), [`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3534)) |
+| Peixoto (2014, efficient MCMC): the proposal | Eq. (80) | Correct for nodes with neighbours; undefined for `k_i = 0` (E18). The procedure of steps 1-3 draws it, in a bounded number of steps ([`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3774), [`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3562)) |
 | Mézard and Montanari (2009): the Bethe approximation | Eqs. (91), (95) | Used as an approximation, as the paper writes it (`≈`). The source's identities, the Bethe form of consistent marginals being the distribution with entropy `H_1`, hold on trees, and the formalization proves them on forests ([`equation91`](../../Peixoto2017/Evidence.lean#L710), [`equation95`](../../Peixoto2017/Evidence.lean#L744)); on a network with a cycle, a double edge or a self-loop, the form as printed need not be a distribution ([`equation91_not_forest`](../../Peixoto2017/Evidence.lean#L888)) |
 
 The other citations give context and are not used in proofs: the surveys and the work on
@@ -379,7 +379,7 @@ the total number of groups", because the terms needed are "proportional only to 
 (l.1286-1292), and drawing the proposals of Eq. (80) "does not affect the overall `O(E)` time
 complexity" (l.1343-1346). The formal sweeps make only the moves that keep the number of groups
 (a proposal of the new group, or a move of a node alone in its group, is rejected), and for these
-moves both claims are proved ([`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3139), [`sec6_sweepEq80_steps`](../../Peixoto2017/Costs.lean#L3464), [`sec6_sweepDraw_steps`](../../Peixoto2017/Costs.lean#L3994);
+moves both claims are proved ([`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3167), [`sec6_sweepEq80_steps`](../../Peixoto2017/Costs.lean#L3492), [`sec6_sweepDraw_steps`](../../Peixoto2017/Costs.lean#L4022);
 Section 6). The paper's sweep also creates and empties groups. The edge counts of level 2 stay the
 same through a sweep of the bottom level, and each attempt that offers the new group to a node not
 alone in its group changes the factors of level 2 between `R` and the groups that share an edge
@@ -791,7 +791,9 @@ Representation:
   only (l.676-678): for larger arguments the paper computes `q(m, n)` by the approximations
   (31)-(35), which these bounds do not cover (Section 9). The random
   inputs of a sweep (the proposed groups or the draws that give them, and the thresholds of
-  acceptance) are inputs too, with laws that do not depend on the state.
+  acceptance) are inputs too, with laws that do not depend on the state. A threshold `θ = ln u`,
+  with `u` uniform on `(0, 1)`, accepts a move with the probability `min{1, e^Δ ρ}` of Eq. (77)
+  ([`sec6_threshold_accept`](../../Peixoto2017/Costs.lean#L2735)).
 - The mean-field form of Sec. VII presupposes hierarchical partitions of a fixed shape: a depth, and
   numbers of labels `B_1, …, B_L` of the levels, each level labelling the labels of the level below,
   with groups allowed to be empty ([`NestedConfig`](../../Peixoto2017/Evidence.lean#L149)), as when the chain of Sec. VI runs at a fixed
@@ -860,14 +862,14 @@ Readings of the approximate claims:
     the change of the joint of Eq. (44) for each of the three priors of the degrees
     ([`sec3e_moveDelta_correct`](../../Peixoto2017/Costs.lean#L1487), [`sec3e_moveDelta_steps`](../../Peixoto2017/Costs.lean#L1516));
   - the forward and reverse probabilities of Eq. (80), in at most `3(k_i + 1)` steps
-    ([`sec6_moveProposals_correct`](../../Peixoto2017/Costs.lean#L3349), [`sec6_moveProposals_steps`](../../Peixoto2017/Costs.lean#L3376)), and a draw of Eq. (80) by the steps
+    ([`sec6_moveProposals_correct`](../../Peixoto2017/Costs.lean#L3377), [`sec6_moveProposals_steps`](../../Peixoto2017/Costs.lean#L3404)), and a draw of Eq. (80) by the steps
     1-3 of Sec. VI, in at most seven steps from uniform random inputs, with the law of Eq. (80)
-    ([`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3534), [`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3746));
+    ([`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3562), [`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3774));
   - a sweep of the bottom level, in at most `21(N + E)` steps, `23(N + E)` with the proposal ratio
-    of Eq. (80) in the acceptance and `31(N + E)` with drawn proposals ([`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3139),
-    [`sec6_sweepEq80_steps`](../../Peixoto2017/Costs.lean#L3464), [`sec6_sweepDraw_steps`](../../Peixoto2017/Costs.lean#L3994)), and in at most `58E`, `64E` and `80E` steps
-    when no node is isolated ([`sec6_sweep_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3162),
-    [`sec6_sweepEq80_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3486), [`sec6_sweepDraw_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L4015)). The paper's `O(E)`
+    of Eq. (80) in the acceptance and `31(N + E)` with drawn proposals ([`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3167),
+    [`sec6_sweepEq80_steps`](../../Peixoto2017/Costs.lean#L3492), [`sec6_sweepDraw_steps`](../../Peixoto2017/Costs.lean#L4022)), and in at most `58E`, `64E` and `80E` steps
+    when no node is isolated ([`sec6_sweep_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3190),
+    [`sec6_sweepEq80_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3514), [`sec6_sweepDraw_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L4043)). The paper's `O(E)`
     needs the nodes to have neighbours, since a sweep visits every node.
 
   The moves are the sampler's moves that keep the number of groups: node `i`, not alone in its
@@ -875,8 +877,8 @@ Readings of the approximate claims:
   of Eqs. (79)-(80), and a move of a node alone in its group, are rejected; the cost of the paper's
   sweep, which also creates and empties groups, is the subject of E9. A sweep attempts one move for
   each node, in a fixed order, and reaches the partition that the Metropolis-Hastings decisions on
-  the joint give, with arrays that hold it ([`sec6_sweep_correct`](../../Peixoto2017/Costs.lean#L3115), [`sec6_sweepEq80_correct`](../../Peixoto2017/Costs.lean#L3435); with drawn proposals, attempt by
-  attempt, [`sec6_sweepDrawStep_correct`](../../Peixoto2017/Costs.lean#L3940)).
+  the joint give, with arrays that hold it ([`sec6_sweep_correct`](../../Peixoto2017/Costs.lean#L3143), [`sec6_sweepEq80_correct`](../../Peixoto2017/Costs.lean#L3463); with drawn proposals, attempt by
+  attempt, [`sec6_sweepDrawStep_correct`](../../Peixoto2017/Costs.lean#L3968)).
 - Sec. VII: Eq. (84) is stated for countable families with a posterior of finite entropy
   ([`equation84_tsum`](../../Peixoto2017/Comparison.lean#L141)), since the nested states are infinitely many; [`equation84`](../../Peixoto2017/Comparison.lean#L163) is its finite
   case.
@@ -1162,11 +1164,11 @@ is a hypothesis, not a theorem.
 | Eq. (76) | [`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (76) | [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Sec. VI, constrained moves | [`sec6_constraint`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L598) | none |
-| Sec. VI, cost of a sweep | [`sec6_sweepWith_correct`](../../Peixoto2017/Costs.lean#L3054) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Sec. VI, cost of a sweep | [`sec6_sweepWith_steps`](../../Peixoto2017/Costs.lean#L2848) | none |
-| Sec. VI, cost of a sweep | [`sec6_sweep_correct`](../../Peixoto2017/Costs.lean#L3115) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Sec. VI, cost of a sweep | [`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3139) | none |
-| Sec. VI, cost of a sweep | [`sec6_sweep_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3162) | none |
+| Sec. VI, cost of a sweep | [`sec6_sweepWith_correct`](../../Peixoto2017/Costs.lean#L3082) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, cost of a sweep | [`sec6_sweepWith_steps`](../../Peixoto2017/Costs.lean#L2876) | none |
+| Sec. VI, cost of a sweep | [`sec6_sweep_correct`](../../Peixoto2017/Costs.lean#L3143) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, cost of a sweep | [`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3167) | none |
+| Sec. VI, cost of a sweep | [`sec6_sweep_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3190) | none |
 | Sec. VI, detailed balance and convergence | [`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642) | none |
 | Sec. VI, detailed balance and convergence | [`mhMatrix_isReversible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L858) | none |
 | Sec. VI, detailed balance and convergence | [`sec6_ergodic_irreducible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L907) | none |
@@ -1181,16 +1183,16 @@ is a hypothesis, not a theorem.
 | Eq. (80) | [`equation80_zeroWeights`](../../Peixoto2017/Sampling.lean#L748) | none |
 | Eq. (80) | [`equation80_noNeighbours`](../../Peixoto2017/Sampling.lean#L755) | none |
 | Sec. VI, sampling Eq. (80) | [`sec6_steps`](../../Peixoto2017/Sampling.lean#L712) | none |
-| Sec. VI, cost of the proposals | [`sec6_moveProposals_correct`](../../Peixoto2017/Costs.lean#L3349) | none |
-| Sec. VI, cost of the proposals | [`sec6_moveProposals_steps`](../../Peixoto2017/Costs.lean#L3376) | none |
-| Sec. VI, cost of the proposals | [`sec6_sweepEq80_correct`](../../Peixoto2017/Costs.lean#L3435) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Sec. VI, cost of the proposals | [`sec6_sweepEq80_steps`](../../Peixoto2017/Costs.lean#L3464) | none |
-| Sec. VI, cost of the proposals | [`sec6_sweepEq80_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3486) | none |
-| Sec. VI, cost of the proposals | [`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3534) | none |
-| Sec. VI, cost of the proposals | [`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3746) | none |
-| Sec. VI, cost of the proposals | [`sec6_sweepDrawStep_correct`](../../Peixoto2017/Costs.lean#L3940) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Sec. VI, cost of the proposals | [`sec6_sweepDraw_steps`](../../Peixoto2017/Costs.lean#L3994) | none |
-| Sec. VI, cost of the proposals | [`sec6_sweepDraw_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L4015) | none |
+| Sec. VI, cost of the proposals | [`sec6_moveProposals_correct`](../../Peixoto2017/Costs.lean#L3377) | none |
+| Sec. VI, cost of the proposals | [`sec6_moveProposals_steps`](../../Peixoto2017/Costs.lean#L3404) | none |
+| Sec. VI, cost of the proposals | [`sec6_sweepEq80_correct`](../../Peixoto2017/Costs.lean#L3463) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, cost of the proposals | [`sec6_sweepEq80_steps`](../../Peixoto2017/Costs.lean#L3492) | none |
+| Sec. VI, cost of the proposals | [`sec6_sweepEq80_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3514) | none |
+| Sec. VI, cost of the proposals | [`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3562) | none |
+| Sec. VI, cost of the proposals | [`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3774) | none |
+| Sec. VI, cost of the proposals | [`sec6_sweepDrawStep_correct`](../../Peixoto2017/Costs.lean#L3968) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, cost of the proposals | [`sec6_sweepDraw_steps`](../../Peixoto2017/Costs.lean#L4022) | none |
+| Sec. VI, cost of the proposals | [`sec6_sweepDraw_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L4043) | none |
 | Sec. VI, inverse temperature | [`sec6_beta_increase`](../../Peixoto2017/Sampling.lean#L775) | none |
 | Sec. VI, inverse temperature | [`sec6_beta_decrease`](../../Peixoto2017/Sampling.lean#L785) | none |
 | Sec. VI, inverse temperature | [`sec6_beta_detailedBalance`](../../Peixoto2017/Sampling.lean#L800) | none |
@@ -1543,7 +1545,7 @@ from the formalization.
   the algorithm (l.1284-1286, Section 9) needs `∑_{l≥2} B_{l-1} B_l = O(E)`. With
   `B_l = B_{l-1}/σ` this is `B_1² = O(σE)`, which holds at the scale `√N` of the flat model but not
   when `B_1` is of the order of `N/ln N`, the largest number of groups that Eq. (73) allows. The
-  extension of [`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3139) is the cost of a sweep of every level.
+  extension of [`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3167) is the cost of a sweep of every level.
 - **The directed prior on joint degree counts.** The normalized form that keeps Eq. (B4) divides by
   the number of joint (in, out)-degree count tables of each group
   ([`equationB5_jointCorrected_hasSum`](../../Peixoto2017/AppendixB.lean#L977)). The analogue of Eq. (39) for it, that the hyperprior costs

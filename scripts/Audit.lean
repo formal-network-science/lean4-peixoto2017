@@ -342,6 +342,7 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_decrease),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_detailedBalance),
    ("peixoto2017:sec6:beta", ``Peixoto2017.sec6_beta_concentration),
+   ("peixoto2017:sec6:sweep", ``Peixoto2017.sec6_threshold_accept),
    ("peixoto2017:sec6:sweep", ``Peixoto2017.sec6_sweepWith_correct),
    ("peixoto2017:sec6:sweep", ``Peixoto2017.sec6_sweepWith_steps),
    ("peixoto2017:sec6:sweep", ``Peixoto2017.sec6_sweep_correct),

@@ -2723,6 +2723,34 @@ private theorem applyMove_represents (A : Fin N → Fin N → ℕ) (hA : IsAdj A
   · exact hstubs.1
   · exact hstubs.2
 
+/-- **Sec. VI** (`peixoto2017:sec6:sweep`). The threshold of the sweeps accepts a move with the
+probability of Eq. (77): for `u` uniform on `(0, 1)`, the event `ln u < Δ + ln ρ`, where `Δ` is the
+change of the log-probability (Eq. (78)) and `ρ = P(s → r)/P(r → s)` the ratio of the proposal
+probabilities, has probability `min{1, e^Δ ρ}`, the acceptance `temperedAcceptance 1 Δ ρ` of
+Eq. (77). So a sweep whose thresholds are `θ_i = ln u_i`, with independent uniform `u_i`, makes
+each move it attempts with the probability of the Metropolis-Hastings step.
+
+Proof: for `u > 0`, `ln u < c` if and only if `u < e^c`, so the event is the interval
+`(0, min{1, e^{Δ + ln ρ}})`, whose length is `min{1, e^Δ ρ}`. -/
+theorem sec6_threshold_accept (Δ ρ : ℝ) (hρ : 0 < ρ) :
+    MeasureTheory.volume.real {u : ℝ | u ∈ Set.Ioo 0 1 ∧ Real.log u < Δ + Real.log ρ} =
+      temperedAcceptance 1 Δ ρ := by
+  have hset : {u : ℝ | u ∈ Set.Ioo 0 1 ∧ Real.log u < Δ + Real.log ρ} =
+      Set.Ioo 0 (min 1 (Real.exp Δ * ρ)) := by
+    ext u
+    simp only [Set.mem_ofPred_eq, Set.mem_Ioo, lt_min_iff]
+    constructor
+    · rintro ⟨⟨h0, h1⟩, h⟩
+      refine ⟨h0, h1, ?_⟩
+      rw [Real.log_lt_iff_lt_exp h0, Real.exp_add, Real.exp_log hρ] at h
+      exact h
+    · rintro ⟨h0, h1, h⟩
+      refine ⟨⟨h0, h1⟩, ?_⟩
+      rw [Real.log_lt_iff_lt_exp h0, Real.exp_add, Real.exp_log hρ]
+      exact h
+  rw [hset, Real.volume_real_Ioo_of_le (le_min zero_le_one (by positivity)), sub_zero,
+    temperedAcceptance, one_mul]
+
 /-- One move attempt of a sweep at node `i`, from the partition `b` and its arrays `st`, with the
 logarithm of the ratio of the proposal probabilities of the reverse and the forward move computed
 by `ratio` from the arrays, the two groups and the scan of `i`. The proposed group `s = prop i` is
