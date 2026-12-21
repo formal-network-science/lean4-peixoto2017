@@ -31,7 +31,7 @@ How this formalization was made, from the run log and the session transcripts.
   sources, and checked the report's findings (recomputed by script) and its account of the
   literature against the TeX source, the published article and the sources.
 
-## First formalization (2026-12-19 to 2026-12-20)
+## First formalization (2026-12-19 to 2026-12-21)
 
 How it was made:
 
@@ -65,16 +65,26 @@ How it was made:
 - A sub-agent checked the package's analytic lemmas against Mathlib, one declaration at a time.
 - A sub-agent searched the literature; others wrote the report and the README, and independent
   ones checked them against the TeX source and the sources.
+- With the maintainer away, who asked for the recommended choices and the closest fidelity to
+  the sources: a sub-agent made the central step of the Hardy-Ramanujan formula use Flajolet and
+  Sedgewick's expansion (68) in their own variable; the main session proved that the threshold of
+  the sweeps accepts with the probability of Eq. (77).
+- An independent check found that the chain of Sec. VI as printed does not sample the posterior of
+  Eq. (74) (E17). A sub-agent wrote its statements, an independent one reviewed them, the writer
+  proved them, another compared the proofs with the paper, and the report was updated and checked
+  independently.
 
 Figures, from 2026-12-19 16:18 PST (2026-12-20 00:18 UTC) to the commit that completes the report,
-2026-12-20 11:43 PST (19:43 UTC), from the session transcript:
+2026-12-21 15:43 PST (23:43 UTC), from the session transcript:
 
-- elapsed time: 19.4 h;
-- sub-agents: 64, at most 11 running at once, 85.9 h of work in total;
-- tool calls: 6,125 by the sub-agents, 571 by the main session;
-- tokens, sub-agents: 11.00M output, 27.36M input, 1,741M cache reads; main session: 0.77M output,
-  2.42M input, 302M cache reads;
-- model calls: Claude Opus 5.5, 5,860 by the sub-agents and 597 by the main session.
+- elapsed time: 47.4 h;
+- sub-agents: 72, at most 11 running at once, 171.4 h of work in total;
+- tool calls: 6,908 by the sub-agents, 659 by the main session;
+- tokens, sub-agents: 12.27M output, 31.62M input, 1,949M cache reads; main session: 0.85M output,
+  3.29M input, 376M cache reads;
+- model calls: Claude Opus 5.5, 6,585 by the sub-agents and 693 by the main session.
 
 The figures leave out the session that maintains the collection (its work on the shared core and
-the check of the package against Mathlib), and the pauses between the maintainer's answers.
+the check of the package against Mathlib). The elapsed time includes the hours in which the work
+waited for the maintainer's answers and for the account's weekly usage limit to reset, and the
+sub-agents' working time includes the time a stopped sub-agent waited for that reset.

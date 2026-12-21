@@ -186,13 +186,13 @@ automation:
       tool_setup: >-
         The formalize-math-paper skill, version 4.8.1
         (https://github.com/vltanh/formalize-math-paper): a main session that wrote the
-        inventory and coordinated sub-agents of the same model (64 in all, at most
+        inventory and coordinated sub-agents of the same model (72 in all, at most
         11 at once): statement writers and independent statement reviewers, provers working
         in parallel by sections and in the package's worktrees, independent reviewers of the
         proofs against the paper and of the package against its sources, a literature search, the
         writers and independent checkers of the report.
       cost:
-        wall_time: "19.4 h elapsed; 85.9 h of sub-agent work"
+        wall_time: "47.4 h elapsed, waits included; 171.4 h of sub-agent work"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
