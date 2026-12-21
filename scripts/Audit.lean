@@ -80,6 +80,7 @@ import all NetworkScience.Partition.Basic
 import all Peixoto2017.AppendixA
 import all Peixoto2017.AppendixB
 import all Peixoto2017.Asymptotics.AppendixA
+import all Peixoto2017.Asymptotics.Chain
 import all Peixoto2017.Asymptotics.Equivalence
 import all Peixoto2017.Asymptotics.Ergodicity
 import all Peixoto2017.Asymptotics.Model
@@ -437,6 +438,17 @@ meta def paperResults : List (String × Name) :=
    ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_primitive),
    ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_stationary),
    ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic),
+   ("peixoto2017:eq79", ``Peixoto2017.MoveProposal.uniform_equivariant),
+   ("peixoto2017:eq79", ``Peixoto2017.MoveProposal.uniform_pos_sum),
+   ("peixoto2017:eq80", ``Peixoto2017.MoveProposal.smart_equivariant),
+   ("peixoto2017:eq80", ``Peixoto2017.MoveProposal.smart_pos_sum),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_printedChain),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_printedChain_tendsto),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.printedLabelledKernel_lump),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_printed_false),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_printed_false_labelled),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_correctedChain),
+   ("peixoto2017:sec6:ergodic", ``Peixoto2017.sec6_ergodic_corrected),
    ("peixoto2017:eqA9", ``Peixoto2017.appA_constraints_existsUnique),
    ("peixoto2017:appA:solve", ``Peixoto2017.appA_mu_sqrt_tendsto),
    ("peixoto2017:appA:solve", ``Peixoto2017.appA_condensation),
