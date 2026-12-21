@@ -32,9 +32,14 @@ Status of the formalization:
   collection, `NetworkScience`; the marginal likelihood that the paper takes from Newman and
   Reinert (2016) in this library.
 - One result is assumed, by the maintainer's decision: the convergence theorem for regular finite
-  Markov chains (Fréchet 1938), the hypothesis [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L32) of
-  [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L979), the statement that the chain of Sec. VI samples the posterior eventually. That
-  statement is conditional on it; nothing else uses it.
+  Markov chains (Fréchet 1938), the hypothesis [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L33). The statements
+  that a chain of Sec. VI converges are conditional on it, and nothing else uses it:
+  - [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993), for the chain on the labelled hierarchies whose acceptance uses the
+    probabilities of the labelled moves, which converges to the posterior (74);
+  - [`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L909), for the chain as printed, which converges to another law
+    (E17);
+  - [`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2066), for the chain with the corrected acceptance of E17, which converges to
+    the posterior.
 - There is no `sorry` outside the Challenge and no `axiom`. [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that
   every declaration of the library, and of the libraries it requires, depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext),
   [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and writes the routes that
@@ -46,10 +51,10 @@ Status of the formalization:
   the proposal (80) and Eq. (84). Comparator accepts the Solution, with Lean's kernel and NanoDa.
 - The statements of the paper that are false as printed are formalized in corrected form
   (Section 6, second list), most of them with a theorem that refutes the printed form; for E1, E2,
-  E6, E8, E9, E10, E14, E16, E17 and E23, the corrected form and the refutation are the
+  E6, E8, E9, E10, E14, E16, E17, E18 and E24, the corrected form and the refutation are the
   maintainer's decision.
 - The proofs follow the paper's derivations, with the departures of Section 7: each replaces a
-  step of the paper that is wrong or unproved (E4, E5, E16, E17, E19, E20, E21) or, in Eq. (39), the
+  step of the paper that is wrong or unproved (E4, E5, E16, E18, E20, E21, E22) or, in Eq. (39), the
   paper's use of Eq. (36) at `n` proportional to `m`, outside the window where its source proves
   it (E6), by `q(m, n) ≤ p(m)`.
 
@@ -57,12 +62,12 @@ Status of the formalization:
 
 | Kind | Findings |
 | --- | --- |
-| Errors | E1: "the probability of multiple edges will decrease with 1/N" is false read as a probability. E5: the boundary conditions of Eq. (30) give `q(2, 2) = 1`. E6: Eq. (36) is stated "as long as `n ≫ √m`", outside the window of the theorem it quotes, and fails at `n = c√m`. E7: Euler's recurrence (37) runs over `k > 0` only. E8: the indices of the levels of the hierarchy are inconsistent, and `L = 1` does not give the flat model. E9: the change of the joint under a move of one node involves `O(k_i)` terms, independently of `B_1`, only for the moves that keep the number of groups; a move into a new group, which the sampler of Sec. VI proposes, changes at least `B_2 - 1` factors of level 2 when the multigraph of level 2 is dense, whatever `k_i`, and the bound `O(E)` on a sweep of Sec. VI, derived from it, fails as a bound on every sweep. E10: at the fully random network `ln Λ` is `-B (ln 2 - 1/2) + O(1)`, not `-B ln 2`. E13: the cost `(B²/2) ln E` of the edge prior holds for `ln B = o(ln E)`, not "for `B² ≫ E`". E14: the canonical variants have `B_max ∝ √N`, not `√(N/ln N)`. E15: Eq. (71) has `2Eσ^l/B` for `Eσ^l/B` and omits the factors `1/B_{l-1}`. E16: the leading form of `ln P(e)` before Eq. (72) and the constant of Eq. (73) are wrong; the constant is `(σ - 1)(⟨k⟩ - 2)/(2σ)`. E17: the second equality of Eq. (75) is false. E20: replacing the sums of Eqs. (A9)-(A10) by integrals drops the nodes of degree `0`, which carry almost all the nodes; the solution for `λ` is wrong, the results for degrees `k ≥ 1` stand. E21: Eq. (A11) is solved as `e^{-λ} = 1 - exp(-N/μ)` for `1 - exp(-Nμ)`. E22: Eqs. (A14)-(A15) are off by a factor `4`. E23: the directed conditioned prior (B4)-(B5) is not normalized |
-| Gaps | E4: the approach of the degree law under Eq. (26) to the geometric law is asserted, not shown. E19: the saddle point of Eq. (A1) is not shown to be the maximum, and the Lagrangian has no multiplier for the normalization |
-| Missing hypotheses | E2: the per-edge rate of multiple edges needs bounded degrees (or `∑ k_i(k_i - 1) = O(E)`), not only `E ∝ N`. E3: with more than one group it needs assumptions on the groups. E11: the rescaling of Sec. V needs `q` to divide `B`. E12: Eqs. (69)-(70) need `⟨k⟩ > 2`. E18: the proposal (80) needs `k_i > 0` |
+| Errors | E1: "the probability of multiple edges will decrease with 1/N" is false read as a probability. E5: the boundary conditions of Eq. (30) give `q(2, 2) = 1`. E6: Eq. (36) is stated "as long as `n ≫ √m`", outside the window of the theorem it quotes, and fails at `n = c√m`. E7: Euler's recurrence (37) runs over `k > 0` only. E8: the indices of the levels of the hierarchy are inconsistent, and `L = 1` does not give the flat model. E9: the change of the joint under a move of one node involves `O(k_i)` terms, independently of `B_1`, only for the moves that keep the number of groups; a move into a new group, which the sampler of Sec. VI proposes, changes at least `B_2 - 1` factors of level 2 when the multigraph of level 2 is dense, whatever `k_i`, and the bound `O(E)` on a sweep of Sec. VI, derived from it, fails as a bound on every sweep. E10: at the fully random network `ln Λ` is `-B (ln 2 - 1/2) + O(1)`, not `-B ln 2`. E13: the cost `(B²/2) ln E` of the edge prior holds for `ln B = o(ln E)`, not "for `B² ≫ E`". E14: the canonical variants have `B_max ∝ √N`, not `√(N/ln N)`. E15: Eq. (71) has `2Eσ^l/B` for `Eσ^l/B` and omits the factors `1/B_{l-1}`. E16: the leading form of `ln P(e)` before Eq. (72) and the constant of Eq. (73) are wrong; the constant is `(σ - 1)(⟨k⟩ - 2)/(2σ)`. E17: the chain of Eqs. (77)-(80), as printed, does not sample the posterior (74) but the unlabelled partitions with the joint of one labelling, Eq. (74) with the partition prior divided by `B!`; with the factor `B'!/B!` in the acceptance it samples Eq. (74). E18: the second equality of Eq. (75) is false. E21: replacing the sums of Eqs. (A9)-(A10) by integrals drops the nodes of degree `0`, which carry almost all the nodes; the solution for `λ` is wrong, the results for degrees `k ≥ 1` stand. E22: Eq. (A11) is solved as `e^{-λ} = 1 - exp(-N/μ)` for `1 - exp(-Nμ)`. E23: Eqs. (A14)-(A15) are off by a factor `4`. E24: the directed conditioned prior (B4)-(B5) is not normalized |
+| Gaps | E4: the approach of the degree law under Eq. (26) to the geometric law is asserted, not shown. E20: the saddle point of Eq. (A1) is not shown to be the maximum, and the Lagrangian has no multiplier for the normalization |
+| Missing hypotheses | E2: the per-edge rate of multiple edges needs bounded degrees (or `∑ k_i(k_i - 1) = O(E)`), not only `E ∝ N`. E3: with more than one group it needs assumptions on the groups. E11: the rescaling of Sec. V needs `q` to divide `B`. E12: Eqs. (69)-(70) need `⟨k⟩ > 2`. E19: the proposal (80) needs `k_i > 0` |
 | Redundant hypotheses | Section 5: `B ≫ 1` and `N ≫ B` in Sec. V, `B ≪ N` and large groups in Eq. (18), `n_r ≫ 1` in Eq. (39), `B ≫ 1` in the threshold of Sec. IV, `N ≫ B²` in Eq. (60) |
-| Use of cited results | E1: the configuration model of Bollobás (1980) does not have the vanishing probability of multiple edges that the paper attributes to it. E6: Erdős and Lehner's limit law is stated outside its window. E24: Erdős and Lehner's `n!` is misprinted `m!`. Every other citation is used correctly (Section 2) |
-| Typos | E24 |
+| Use of cited results | E1: the configuration model of Bollobás (1980) does not have the vanishing probability of multiple edges that the paper attributes to it. E6: Erdős and Lehner's limit law is stated outside its window. E17: the Metropolis-Hastings criterion of Metropolis et al. (1953) and Hastings (1970) is applied with the probabilities of moves between unlabelled partitions, for a target on labelled ones. E25: Erdős and Lehner's `n!` is misprinted `m!`. Every other citation is used correctly (Section 2) |
+| Typos | E25 |
 
 ## 2. Results from prior work and how the paper uses them
 
@@ -100,18 +105,22 @@ which bears on E1, is cited in the docstring of [`sec2_multiedge_cubic`](../../P
 
 | Result | Where the paper uses it | Source | Hypothesis in the formalization | Why it is still assumed |
 | --- | --- | --- | --- | --- |
-| A finite Markov chain with a primitive (regular) transition matrix `P` has `(P^n)_{ij} → π_j` for its stationary law `π` | Sec. VI, l.1295-1299: positive proposals and the Metropolis-Hastings acceptance "are sufficient to guarantee that hierarchical partitions are eventually sampled from the correct posterior distribution" (the paper cites only Metropolis et al. 1953 and Hastings 1970) | Fréchet (1938) | [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L32), the hypothesis `hconv` of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L979) | the maintainer's decision, until a library that proves it can be required |
+| A finite Markov chain with a primitive (regular) transition matrix `P` has `(P^n)_{ij} → π_j` for its stationary law `π` | Sec. VI, l.1295-1299: positive proposals and the Metropolis-Hastings acceptance "are sufficient to guarantee that hierarchical partitions are eventually sampled from the correct posterior distribution" (the paper cites only Metropolis et al. 1953 and Hastings 1970) | Fréchet (1938) | [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L33), the hypothesis `hconv` of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993), [`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L909) and [`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2066) (E17) | the maintainer's decision, until a library that proves it can be required |
 
 The hypothesis states the convergence for every row-stochastic primitive matrix on a finite
 nonempty set of states and every stationary law of it. This is the classical theorem (a primitive
 stochastic matrix has a unique stationary law, and its powers converge to the matrix whose rows
 are that law), so the hypothesis assumes nothing beyond its source and is satisfiable; its only
-user is [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L979), and it is not in the Challenge. The source itself could not be read; the
-statement was compared with the standard form of the theorem (Levin, Peres and Wilmer, *Markov
-Chains and Mixing Times*, 2nd ed., 2017, Theorem 4.9). Every other step of the claim is
-proved: the matrix is row-stochastic, irreducible ([`sec6_constraint`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L598)), with a positive diagonal,
-hence primitive ([`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L946)), and the posterior is a stationary law by detailed
-balance ([`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L953)).
+users are the statements of convergence in the row above, and it is not in the Challenge. The
+source itself could not be read; the statement was compared with the standard form of the theorem
+(Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., 2017, Theorem 4.9). The
+other steps are proved. For the chain of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993), on the labelled hierarchies with the
+acceptance that uses the probabilities of the labelled moves, the matrix is row-stochastic,
+irreducible ([`sec6_constraint`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L604)), with a positive diagonal, hence primitive
+([`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L952)), and the posterior is a stationary law by detailed balance
+([`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L959)). For the chain as printed and the corrected chain of E17 the same steps
+give their own stationary laws ([`sec6_ergodic_printedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L749), [`sec6_ergodic_correctedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L2033)), and
+for the chain as printed this law is not the posterior.
 
 ### Standard facts used without citation
 
@@ -137,16 +146,16 @@ balance ([`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.le
 | Cited result | Where | Verdict |
 | --- | --- | --- |
 | Bollobás (1980), Fosdick et al. (2016): the configuration model | Sec. II, l.196-232 | The model is used correctly. The sentence on multiple edges attributes to "the traditional configuration model" a vanishing probability of multiple edges, which the configuration model does not have (E1); the per-edge statement holds for bounded degrees (E2) |
-| Karrer and Newman (2011): the canonical DC-SBM | Eq. (46) | Correct, up to the misprint `A_ij/2` for `A_ii/2` (E24) |
-| Newman and Reinert (2016): the marginal likelihood | Eq. (51) | Correct, up to the misprint `e_rs/2 + 1` for `e_rr/2 + 1` (E24); the formalization computes the integral ([`equation51`](../../Peixoto2017/Equivalence.lean#L908)) |
+| Karrer and Newman (2011): the canonical DC-SBM | Eq. (46) | Correct, up to the misprint `A_ij/2` for `A_ii/2` (E25) |
+| Newman and Reinert (2016): the marginal likelihood | Eq. (51) | Correct, up to the misprint `e_rs/2 + 1` for `e_rr/2 + 1` (E25); the formalization computes the integral ([`equation51`](../../Peixoto2017/Equivalence.lean#L908)) |
 | Andrews (1984): restricted partitions | Eqs. (29)-(30) | Correct as a definition; the boundary conditions printed with the recurrence are wrong (E5) |
 | Szekeres (1951, 1953), Canfield (1996): Eqs. (31)-(34) | Sec. III C | Correct, with the source's range `n ≥ m^{1/6}`; used for computation only |
-| Erdős and Lehner (1941), Theorem 4.1 | Eq. (35) | Applied correctly, misprinted (`m!` for `n!`, E24) |
+| Erdős and Lehner (1941), Theorem 4.1 | Eq. (35) | Applied correctly, misprinted (`m!` for `n!`, E25) |
 | Erdős and Lehner (1941), Theorem 1.1 | Eq. (36), used in Eq. (39) | Stated wrongly: the paper gives the range "`n ≫ √m`", while the theorem holds at `n = (√(6m)/(2π)) ln m + x√m`, and the approximation fails at `n = c√m` (E6). The use in Eq. (39), with `n` proportional to `m`, is outside that window too; what Eq. (39) needs is `q(m, n) ≤ p(m)`, the inequality that Eq. (36) refines, and its conclusion is correct (Section 7) |
 | Hardy and Ramanujan (1917, 1918) | Eq. (38), used in Eq. (39) | Correct |
 | Peixoto (2012): the uniform multigraph SBM | Eq. (42) | Correct |
-| Metropolis et al. (1953), Hastings (1970) | Eqs. (77)-(78), Sec. VI | Detailed balance applied correctly. The convergence needs aperiodicity beyond the "ergodicity" the paper names; the paper's proposals give it, since they include the current group (Section 6) |
-| Peixoto (2014, efficient MCMC): the proposal | Eq. (80) | Correct for nodes with neighbours; undefined for `k_i = 0` (E18). The procedure of steps 1-3 draws it, in a bounded number of steps ([`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3774), [`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3562)) |
+| Metropolis et al. (1953), Hastings (1970) | Eqs. (77)-(78), Sec. VI | Applied wrongly: Eq. (77) takes the probabilities of Eqs. (79)-(80), moves between unlabelled partitions, while the target (74) is a law on labelled ones, so the chain is in detailed balance with the joint of one labelling, not with Eq. (74); the factor `B'!/B!` in the acceptance corrects it (E17). The convergence needs aperiodicity beyond the "ergodicity" the paper names; the paper's proposals give it, since they include the current group (Section 6) |
+| Peixoto (2014, efficient MCMC): the proposal | Eq. (80) | Correct for nodes with neighbours; undefined for `k_i = 0` (E19). The procedure of steps 1-3 draws it, in a bounded number of steps ([`sec6_drawEq80_law`](../../Peixoto2017/Costs.lean#L3774), [`sec6_drawEq80_steps`](../../Peixoto2017/Costs.lean#L3562)) |
 | Mézard and Montanari (2009): the Bethe approximation | Eqs. (91), (95) | Used as an approximation, as the paper writes it (`≈`). The source's identities, the Bethe form of consistent marginals being the distribution with entropy `H_1`, hold on trees, and the formalization proves them on forests ([`equation91`](../../Peixoto2017/Evidence.lean#L710), [`equation95`](../../Peixoto2017/Evidence.lean#L744)); on a network with a cycle, a double edge or a self-loop, the form as printed need not be a distribution ([`equation91_not_forest`](../../Peixoto2017/Evidence.lean#L888)) |
 
 The other citations give context and are not used in proofs: the surveys and the work on
@@ -546,7 +555,136 @@ exact planted log-joint approach them slowly: at `σ = 2`, `⟨k⟩ = 10`, `q* l
 `N/ln N` scaling stands; the constant is wrong. By the maintainer's decision the corrected
 constant is formalized with the refutation.
 
-### E17. Eq. (75): the posterior as a product of per-level posteriors
+### E17. Sec. VI, l.1230-1236, l.1251-1255 and l.1295-1299: the law that the chain samples
+
+```tex
+The approach we will take is based on a Markov chain Monte Carlo
+importance sampling for the partitions at all hierarchy levels. The
+algorithm will revolve around moving the membership of nodes in
+different hierarchical levels at random, and accepting or rejecting
+those moves, so that after a sufficiently long equilibration time, the
+hierarchical partitions are sampled according to
+Eq.~\ref{eq:mcmc_posterior}.
+```
+
+```tex
+If we
+sample from each level in this manner we can guarantee ergodicity, and
+if the moves at the individual levels are reversible, the overall
+distribution will correspond to the desired full posterior of
+Eq.~\ref{eq:mcmc_posterior}.
+```
+
+```tex
+Any choice with nonzero probability for all
+values of $s$ will preserve ergodicity, and --- coupled with the
+Metropolis-Hastings criterion --- also detailed balance. These two
+ingredients are sufficient to guarantee that hierarchical partitions are
+eventually sampled from the correct posterior distribution.
+```
+
+Sec. VII takes the chain's samples for the posterior: the `q` of Eq. (87) is "precisely the
+posterior distribution of for the hierarchical partition that we obtain from with the MCMC
+algorithm used above" (l.1482-1483).
+
+Eq. (74) is a law on labelled partitions. The prior (23) sums to one over the numbers `B` from `1`
+to `N` and the maps of the nodes onto `B` labels, each labelling of a partition counted apart, and
+Eq. (74) is the joint normalized over these labelled partitions
+([`hierarchyPosterior_eq_labelledLaw`](../../Peixoto2017/Asymptotics/Chain.lean#L1468)). The joint does not depend on the labels
+([`depthTwoJoint_relabelInvariant`](../../Peixoto2017/Asymptotics/Chain.lean#L1382)), and a partition into `B` groups has `B!` labellings
+([`UnlabelledPartition.card_labellings`](../../Peixoto2017/Asymptotics/Chain.lean#L226)), so Eq. (74) gives an unlabelled partition into `B`
+groups `B!` times the joint of one labelling, over `P(A)` ([`labelledLawImage_eq`](../../Peixoto2017/Asymptotics/Chain.lean#L721),
+[`depthTwoPosterior_eq`](../../Peixoto2017/Asymptotics/Chain.lean#L1481)).
+
+The chain of Eqs. (77)-(80) offers node `i` the `B` groups and one new group, and accepts the move
+with the ratio of the joints at the current labelling (Eq. (78)) times the ratio of the
+probabilities that Eqs. (79)-(80) give to the reverse move and to the move. For every proposal that
+is a distribution over the `B` groups and the new one, the move of each node, and the chain that
+moves a node chosen at random, are in detailed balance with the law on the unlabelled partitions
+proportional to the joint of one labelling ([`sec6_ergodic_printedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L749)). For a positive
+proposal, such as Eq. (79), or Eq. (80) on a network without isolated nodes
+([`MoveProposal.uniform_pos_sum`](../../Peixoto2017/Asymptotics/Chain.lean#L344), [`MoveProposal.smart_pos_sum`](../../Peixoto2017/Asymptotics/Chain.lean#L354)), the chain converges to that law
+([`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L909), under Fréchet's theorem, as [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993)). That law is
+Eq. (74) with the joint of a partition into `B` groups divided by `B!`, that is with the partition
+prior (23) divided by `B!` ([`oneLabellingLaw_eq`](../../Peixoto2017/Asymptotics/Chain.lean#L732)). The paper does not say which label the new
+group takes, nor how the labels change when a group empties. For every deterministic rule for the
+labels ([`LabelRule`](../../Peixoto2017/Asymptotics/Chain.lean#L928)), the chain on the labelled partitions lumps onto the chain on the
+unlabelled ones: the joint and the proposals of Eqs. (79)-(80) do not depend on the labels
+([`MoveProposal.uniform_equivariant`](../../Peixoto2017/Asymptotics/Chain.lean#L290), [`MoveProposal.smart_equivariant`](../../Peixoto2017/Asymptotics/Chain.lean#L334)), so the probability that a move leads
+from a labelled partition to the labellings of an unlabelled one depends only on the two unlabelled
+partitions, for the move of each node and for the chain that moves a node at random
+([`printedLabelledKernel_lump`](../../Peixoto2017/Asymptotics/Chain.lean#L1017), [`printedLabelledChain_lump`](../../Peixoto2017/Asymptotics/Chain.lean#L1039)).
+
+The claim fails for two nodes joined by one edge, at depth two (the bottom partition, and above it
+the top level with one group). The partition into one group has the joint `d/2`, where `d` is the
+prior of the degrees `(1, 1)` in one group of two nodes: `1/2` without degree correction and with
+the prior conditioned on the degree counts, `1/3` with the uniform prior. Each of the two
+labellings of the partition into two groups has the joint `1/24`: likelihood `1`, prior of the
+degrees `1`, partition prior `1/4`, prior of the edge counts between the two groups `1/3` (Eq. (42)
+under the top group) and partition prior of the top level `1/2`. The odds of the partition into two
+groups are `1/(12d)` under the law of the chain and `1/(6d)` under Eq. (74), which counts both
+labellings: its probability is `1/7` against `1/4`, and `1/5` against `1/3` with the uniform prior
+of the degrees. Eq. (74) is a stationary law neither of the move of either node nor of the chain
+that moves a node at random, on the unlabelled partitions for every positive proposal
+([`sec6_ergodic_printed_false`](../../Peixoto2017/Asymptotics/Chain.lean#L1690)), and on the labelled ones for every deterministic rule for the
+labels and every positive proposal that does not depend on the labels
+([`sec6_ergodic_printed_false_labelled`](../../Peixoto2017/Asymptotics/Chain.lean#L1794)). The paper's sweeps, which attempt the moves of the nodes in
+turn, are covered at two nodes only: for every positive proposal that is a distribution, no
+composition of the moves of the nodes, in any order, has Eq. (74) as a stationary law, on the
+unlabelled partitions and, for a proposal that does not depend on the labels, on the labelled ones
+for every deterministic rule for the labels ([`sec6_ergodic_printed_false_sweep`](../../Peixoto2017/Asymptotics/Chain.lean#L1900)).
+
+The chain is a correct sampler of another law; the claim of which law it samples is wrong.
+Multiplying the ratio of Eq. (77) by `B'!/B!`, where `B` and `B'` are the numbers of groups before
+and after the move (the factor `B + 1` for a move into the new group that creates a group, `1/B`
+for a move that empties a group, `1` otherwise), gives a chain in detailed balance with Eq. (74) on
+the unlabelled partitions ([`correctedKernel_apply_of_ne`](../../Peixoto2017/Asymptotics/Chain.lean#L2013), [`sec6_ergodic_correctedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L2033)), which
+converges to it, under the same hypothesis as [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993) ([`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2066)).
+
+[`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993) states another reading: a Metropolis-Hastings chain on the labelled hierarchies,
+in which the new group takes the last label and the labels above an emptied group decrease, and
+whose acceptance uses the probabilities of these labelled moves. Its stationary law is Eq. (74),
+but its acceptance is not that of Eq. (77) with the probabilities of Eqs. (79)-(80): a move that
+empties a group other than the last is in general undone by no single labelled move, and a
+proposal of moves only gives it the acceptance `0`, where Eq. (79) gives the reverse move, into the
+new group, a positive probability. At depth two its moves are those of this rule for the labels
+([`LabelRule.library_move_iff`](../../Peixoto2017/Asymptotics/Chain.lean#L1254)), and with the printed acceptance the same moves do not sample Eq. (74)
+([`sec6_ergodic_printed_false_labelled`](../../Peixoto2017/Asymptotics/Chain.lean#L1794)).
+
+The statements cover a level whose moves are not constrained, every group and the new one being a
+possible target, with the other levels fixed and a joint that does not depend on the labels of that
+level: for the model, the bottom level at depth two, under a top level with one group. A level
+below a level with several groups is not covered, since its moves are constrained and relabelling
+it relabels the level above. The chain picks a node uniformly at random. At any depth an
+unlabelled hierarchy has `∏_l B_l!` labellings, and the same argument at each level gives as the
+law of the chain Eq. (74) with the partition prior of each level divided by `B_l!`, and as the
+correction the factor `B_l'!/B_l!` at the level that moves (argued on paper, not stated in Lean).
+
+Consequences, not stated in Lean:
+
+- The maximization of the posterior, and the description lengths that Sec. VII compares through
+  `Λ_1`, concern the joint of one labelled partition and are unaffected.
+- Averages over the chain's samples are averages under its law, whose weights are those of
+  Eq. (74) divided by `B_l!` at each level, up to normalization, and not under Eq. (74). This bears
+  on the average log-joint that Sec. VII takes from "the partitions we obtain with the MCMC above"
+  (l.1485-1487), and on Table I's `⟨B_1⟩` and `σ_{B_1}`, "averaged from the posterior distribution"
+  (l.1741-1746), as far as they come from the chain of Sec. VI, the paper's sampling algorithm.
+  Eq. (84) is the identity for the posterior `q` of Eq. (74) ([`equation84`](../../Peixoto2017/Comparison.lean#L163)), and the chain's samples
+  are not draws from it. The size of the difference on the paper's networks is not examined here.
+- graph-tool, the reference implementation that the paper names (l.1391-1394), treats the new
+  group as Eq. (79) does, as one target without a label, in the version 2.98 read here. In its
+  single-node sweep, `sample_block` proposes a new group with probability `d` and takes its label
+  among the empty groups; `get_move_prob` gives this move, and the reverse of a move that empties a
+  group, the probability `d` whatever the label; and the acceptance (`metropolis_accept`) is
+  `min{1, e^{-βΔS} p_b/p_f}`, where `ΔS` is the change of the description length, whose partition
+  term (`get_partition_dl`) is `ln C(N - 1, B - 1) + ln N! - ∑_r ln n_r! + ln N`, minus the
+  logarithm of Eq. (23), with no term in `B!`. The formal statements do not cover graph-tool's
+  code.
+
+By the maintainer's decision this is recorded as an error, with the counterexample and the
+corrected chain.
+
+### E18. Eq. (75): the posterior as a product of per-level posteriors
 
 ```tex
 \begin{align}
@@ -565,11 +703,12 @@ allows, the products are not even summable over the nested states ([`equation75_
 What the algorithm of Sec. VI needs is true: the conditional distribution of one level given the
 others, over the partitions that keep the level above, is proportional to
 `P(e_{l-1} | e_l, b_l) P(b_l)` ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614); Section 7).
-The algorithm is right; the product formula is not. Peixoto's merge-split paper (2020) samples each
+The conditionals that the algorithm uses are right; the product formula is not (the law that the
+chain samples is E17). Peixoto's merge-split paper (2020) samples each
 level from its full conditional without Eq. (75) (Section 10). By the maintainer's decision this
 is recorded as an error, with the counterexamples.
 
-### E18. Eq. (80): nodes without neighbours
+### E19. Eq. (80): nodes without neighbours
 
 ```tex
 where $P(t|i,l) = \sum_jA_{ij}^{(l)}\delta({b_j^{(l)},t})/k_i^{(l)}$ is the
@@ -584,7 +723,7 @@ that is when `k_i ≥ 1` ([`equation80_sum`](../../Peixoto2017/Sampling.lean#L68
 neighbours needs another proposal, such as Eq. (79), for the chain to reach every state. Missing
 hypothesis (Section 4).
 
-### E19. Eqs. (A1)-(A3): the saddle point
+### E20. Eqs. (A1)-(A3): the saddle point
 
 ```tex
 \begin{equation}
@@ -606,7 +745,7 @@ with mean `E` has entropy at most `λE + ln Z`, the entropy of the canonical law
 ([`equationA1_maxEntropy_unique`](../../Peixoto2017/AppendixA.lean#L431)). This is the concavity argument that makes the stationary point
 the maximum (Section 7).
 
-### E20. Eqs. (A9)-(A12): the nodes of degree `0`
+### E21. Eqs. (A9)-(A12): the nodes of degree `0`
 
 ```tex
 For sufficiently large $E$ and $N$, the sums may be approximated by
@@ -627,11 +766,11 @@ of Eq. (A11) is a vanishing fraction of `N` ([`appA_integral_count_false`](../..
 a nonzero degree, `N - ⟨n_0⟩ = 1490.5`, is of the order of the number of parts of a uniformly
 random partition of `E`, `(√(6E)/(2π)) ln E ≈ 1419` (Erdős and Lehner's Theorem 1.1). The results
 for degrees `k ≥ 1` stand: `μ√E → √ζ(2)` (`μ = 0.004052` against `√(ζ(2)/E) = 0.004056`;
-[`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265)), Eq. (A13) ([`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1410)), Eq. (A15) with the factor of E22
+[`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265)), Eq. (A13) ([`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1410)), Eq. (A15) with the factor of E23
 ([`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1601)) and Eq. (A16) ([`equationA16_occupation_small`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1725), [`equationA16_occupation_large`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1756)).
 The derivation of `λ → 0` is wrong; the conclusion `λ → 0` holds, for another reason (Section 7).
 
-### E21. Appendix A, l.1978-1981: the solution of Eq. (A11)
+### E22. Appendix A, l.1978-1981: the solution of Eq. (A11)
 
 ```tex
 Eq.~\ref{eq:lambda} can be solved for $\lambda$ as
@@ -643,10 +782,10 @@ $\lambda \to 0$,
 `Li_1(z) = -ln(1 - z)`, so Eq. (A11) holds exactly when `e^{-λ} = 1 - e^{-Nμ}` ([`appA_solve`](../../Peixoto2017/AppendixA.lean#L888)), and
 the condition for `λ → 0` is `Nμ ≫ 1`, not `N ≫ μ`. At `μ = 2` and `N = 1`, the value
 `e^{-λ} = 1 - e^{-2} = 0.865` satisfies Eq. (A11), while `1 - e^{-N/μ} = 0.393`
-([`appA_solve_printed_false`](../../Peixoto2017/AppendixA.lean#L908)). By E20 the solution of Eq. (A11) is not the `λ` of the constraints
+([`appA_solve_printed_false`](../../Peixoto2017/AppendixA.lean#L908)). By E21 the solution of Eq. (A11) is not the `λ` of the constraints
 in any case.
 
-### E22. Eqs. (A14)-(A15): the second moment
+### E23. Eqs. (A14)-(A15): the second moment
 
 ```tex
 \begin{equation}
@@ -665,7 +804,7 @@ quadrature gives `4.8541`, `2 Li_3/μ³ = 4.8541`, the printed form `1.2135`). T
 printed value ([`equationA15_printed_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1650)). The divergence `∝ √N` stands
 ([`equationA15_tendsto_atTop`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1633)).
 
-### E23. Eqs. (B4)-(B5): the directed conditioned prior
+### E24. Eqs. (B4)-(B5): the directed conditioned prior
 
 ```tex
 Analogously for the conditioned degree prior we need to account for the
@@ -689,7 +828,7 @@ and out-degree counts with the hyperprior (B5), which is graph-tool's form and t
 undirected priors ([`equationB5_hasSum`](../../Peixoto2017/AppendixB.lean#L758)). By the maintainer's decision this is recorded as an
 error, with the counterexample.
 
-### E24. Typos
+### E25. Typos
 
 - l.628-632, Eq. (29): `q(m, n)` is "the number of different degree counts with the sum of degrees
   being exactly `m` and that have at most `n` non-zero counts". Read literally this counts too
@@ -724,7 +863,7 @@ formalization states them.
 | Sec. II, l.229-232 (E3) | assumptions on the groups, for the model of Eq. (3) with `B > 1` | `N` groups of one node, paired by `e_rs = 2`: half a pair of parallel edges per edge ([`sec2_multiedge_pairedSingletons`](../../Peixoto2017/Asymptotics/Model.lean#L1036)) | the per-edge statement is proved for the configuration model (`B = 1`) |
 | Eq. (67), Sec. V (E11) | `q` divides `B` (and `B` divides `E`), for the merged partition to be the planted model with `q` groups | `B = 3`, `q = 2`: merged groups of one and two planted groups | [`sec5_rescale`](../../Peixoto2017/Resolution.lean#L202), [`sec5_rescale_log`](../../Peixoto2017/Asymptotics/Resolution.lean#L437) assume `q ∣ B` |
 | Eqs. (69)-(70) (E12) | `⟨k⟩ > 2` | `⟨k⟩ ≤ 2`: the right-hand side of Eq. (68) decreases in `q`, and Eq. (70) has no positive solution | [`equation70`](../../Peixoto2017/Resolution.lean#L393) assumes `E > N`; [`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1948), [`sec5_sqrtN`](../../Peixoto2017/Asymptotics/Resolution.lean#L2158) and the variants assume `⟨k⟩ > 2` |
-| Eq. (80) (E18) | `k_i > 0` | a node without neighbours: `P(t \| i, l)` is `0/0`, and Eq. (80) adds up to `0` ([`equation80_noNeighbours`](../../Peixoto2017/Sampling.lean#L755)) | [`equation80_sum`](../../Peixoto2017/Sampling.lean#L689), [`equation80_pos`](../../Peixoto2017/Sampling.lean#L700), [`sec6_steps`](../../Peixoto2017/Sampling.lean#L712) take weights that add up to `1` |
+| Eq. (80) (E19) | `k_i > 0` | a node without neighbours: `P(t \| i, l)` is `0/0`, and Eq. (80) adds up to `0` ([`equation80_noNeighbours`](../../Peixoto2017/Sampling.lean#L755)) | [`equation80_sum`](../../Peixoto2017/Sampling.lean#L689), [`equation80_pos`](../../Peixoto2017/Sampling.lean#L700), [`sec6_steps`](../../Peixoto2017/Sampling.lean#L712) take weights that add up to `1` |
 
 ## 5. Redundant hypotheses
 
@@ -741,7 +880,7 @@ The Lean statements leave them out.
 | `B* = min(B, B_max)`, Sec. V | `B ≫ 1` | [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2228) covers `B/√N → 0`, bounded `B` included: the error of Eq. (68), `O(B ln N)`, is `o(N)` there |
 
 Among the other statements, [`plantedFlatLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1165) (Eq. (67)) assumes of `N` only
-that the range `[1, b]` of `q` lies in `[1, N/2]`, and [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L939) (Sec. VI) assumes no
+that the range `[1, b]` of `q` lies in `[1, N/2]`, and [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L945) (Sec. VI) assumes no
 positivity of the target. [`equation96`](../../Peixoto2017/Evidence.lean#L170) (Eq. (96)) assumes only that the label distributions
 `q_i^l` of the nodes sum to `1`: the entropy of their product is `H_l` without their nonnegativity.
 The count of [`sec3e_locality_newGroup`](../../Peixoto2017/Costs.lean#L1620) (E9) holds for every bottom partition, with empty groups or
@@ -760,7 +899,9 @@ Representation:
   with `A_ii` twice the number of self-loops at `i`, as in the paper. A partition is a map
   `b : Fin N → Fin B` (labelled groups); the groups are nonempty when `b` is surjective, and the
   prior (23) is zero otherwise. Bridges in [`Peixoto2017/Bridges.lean`](../../Peixoto2017/Bridges.lean) identify these with the
-  multigraphs, block counts and pairings of `NetworkScience`.
+  multigraphs, block counts and pairings of `NetworkScience`. The unlabelled partitions of E17 are
+  Mathlib's partitions of the finite set of nodes ([`UnlabelledPartition`](../../Peixoto2017/Asymptotics/Chain.lean#L110), a `Finpartition`), and
+  [`forgetLabels`](../../Peixoto2017/Asymptotics/Chain.lean#L116) maps a labelled partition to its groups.
 - Probabilities are real numbers, and a distribution is a family with `HasSum … 1`. The likelihood
   (3) is defined as the law of the multigraph of a uniformly random pairing of the half-edges
   among the pairings with the given block counts, and Eqs. (1)-(3) are theorems about it. The
@@ -844,13 +985,25 @@ Readings of the approximate claims:
   `N` the proofs use the sharp error of Eq. (68), [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1382). The uniform hyperprior of the
   degrees is read for regular degree sequences ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3361)), since its value at the
   merged groups depends on degree counts that the planted model leaves free.
-- Sec. VI: the states are labelled hierarchies of a fixed depth `L` (with levels of one group below
-  the top allowed), and the chain is one Metropolis-Hastings kernel whose proposal ranges over all
-  levels, objects and target groups ([`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L979)). The paper's sweeps, level by level, compose
-  such kernels; their convergence is not covered, and their cost at the bottom level is (the
-  running times, below). The paper's "ergodicity" is irreducibility; the convergence
-  needs aperiodicity too, which the proposal of the current group (`s = r`) gives
-  ([`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L939)). "The proposals do not bias the partitions" is detailed balance for any
+- Sec. VI: [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993) reads the chain on the labelled hierarchies of a fixed depth `L` (with
+  levels of one group below the top allowed), as one Metropolis-Hastings kernel whose proposal
+  ranges over all levels, objects and target groups, and whose acceptance uses the probabilities of
+  the labelled moves, in which the new group takes the last label. Its stationary law is the
+  posterior (74), but its acceptance is not the printed one, which takes the probabilities that
+  Eqs. (79)-(80) give to a move and to its reverse; with the printed acceptance the chain samples
+  another law (E17). The chain as printed, and the chain with the factor `B'!/B!` that samples
+  Eq. (74), are stated on the unlabelled partitions of a level whose moves are not constrained,
+  with the other levels fixed
+  ([`sec6_ergodic_printedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L749), [`sec6_ergodic_correctedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L2033)), and for the model at depth two
+  ([`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2066)); the chain as printed on the labelled
+  partitions is stated for every deterministic rule for the labels after a move, which the paper
+  does not fix ([`LabelRule`](../../Peixoto2017/Asymptotics/Chain.lean#L928), [`printedLabelledKernel_lump`](../../Peixoto2017/Asymptotics/Chain.lean#L1017)). The paper's sweeps, level by level,
+  compose such kernels. Their convergence is not covered; at two nodes no sweep of the chain as
+  printed has Eq. (74) as a stationary law (E17, [`sec6_ergodic_printed_false_sweep`](../../Peixoto2017/Asymptotics/Chain.lean#L1900)), and their
+  cost at the bottom level is covered by the running times, below. The paper's "ergodicity" is
+  irreducibility; the convergence needs aperiodicity too, which the proposal of the current group
+  (`s = r`) gives
+  ([`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L945)). "The proposals do not bias the partitions" is detailed balance for any
   positive proposal ([`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642)). The greedy limit `β → ∞` is the Metropolis-Hastings
   chain of `π^β`, whose law concentrates on the maximizers ([`sec6_beta_detailedBalance`](../../Peixoto2017/Sampling.lean#L800),
   [`sec6_beta_concentration`](../../Peixoto2017/Sampling.lean#L821)).
@@ -910,7 +1063,7 @@ Readings of the approximate claims:
   a fixed `B > N` every partition has an empty group.
 - Appendix B: the directed priors are products of two undirected ones, as the paper says; the
   conditioned prior is read with separate in- and out-degree counts, and the joint-count version
-  with its corrected hyperprior (E23).
+  with its corrected hyperprior (E24).
 - Beyond the paper: graph-tool's description lengths (`BlockState.entropy()`,
   `NestedBlockState.entropy()`, version 2.98) are minus the logarithms of the flat and hierarchical
   joints (`GraphTool.flatEntropy_eq_neg_log_flatJoint`, `GraphTool.nestedEntropy_eq_neg_log_nestedJoint`),
@@ -921,9 +1074,9 @@ Corrected statements (Section 3):
 - Sec. II (E1-E3): the per-edge reading, for the configuration model with bounded degrees; the
   printed reading refuted ([`sec2_multiedge_cubic`](../../Peixoto2017/Asymptotics/Model.lean#L869), [`sec2_multiedge_star`](../../Peixoto2017/Asymptotics/Model.lean#L971),
   [`sec2_multiedge_pairedSingletons`](../../Peixoto2017/Asymptotics/Model.lean#L1036)).
-- Eq. (29) (E24): the degree counts of `n` nodes ([`equation29`](../../Peixoto2017/DegreePrior.lean#L366)).
+- Eq. (29) (E25): the degree counts of `n` nodes ([`equation29`](../../Peixoto2017/DegreePrior.lean#L366)).
 - Eq. (30) (E5): `q(0, n) = 1` ([`equation30_boundary`](../../Peixoto2017/DegreePrior.lean#L449)).
-- Eq. (35) (E24): `n!` ([`equation35`](../../Peixoto2017/Asymptotics/Equivalence.lean#L125)).
+- Eq. (35) (E25): `n!` ([`equation35`](../../Peixoto2017/Asymptotics/Equivalence.lean#L125)).
 - Eq. (36) (E6): at the window of Erdős and Lehner's theorem ([`equation36`](../../Peixoto2017/Asymptotics/Equivalence.lean#L163)); the printed range
   refuted ([`equation36_printed`](../../Peixoto2017/Asymptotics/Equivalence.lean#L453)).
 - Eq. (37) (E7): the sum over all nonzero `k` ([`equation37`](../../Peixoto2017/DegreePrior.lean#L482)).
@@ -932,10 +1085,10 @@ Corrected statements (Section 3):
 - Sec. III E, the terms that a move changes (E9): `O(k_i)` for the moves that keep the number of
   groups ([`sec3e_moveDelta_correct`](../../Peixoto2017/Costs.lean#L1487), [`sec3e_moveDelta_steps`](../../Peixoto2017/Costs.lean#L1516)); the printed claim refuted for a move
   into a new group ([`sec3e_locality_newGroup`](../../Peixoto2017/Costs.lean#L1620), [`sec3e_locality_newGroup_unbounded`](../../Peixoto2017/Costs.lean#L1699)).
-- Eqs. (46), (51), (57) (E24): `A_ii/2`, `e_rr/2 + 1`, edge counts with geometric laws.
+- Eqs. (46), (51), (57) (E25): `A_ii/2`, `e_rr/2 + 1`, edge counts with geometric laws.
 - Sec. IV (E10): `ln Λ = -B ln 2 + (B(B+1)/2) ln(1 + 1/B)` at the fully random network
   ([`sec4_random`](../../Peixoto2017/Equivalence.lean#L1702)).
-- Eq. (65) (E24): the exponent `-1` ([`equation65`](../../Peixoto2017/Resolution.lean#L106)).
+- Eq. (65) (E25): the exponent `-1` ([`equation65`](../../Peixoto2017/Resolution.lean#L106)).
 - Eq. (67) (E11): `q ∣ B` ([`sec5_rescale`](../../Peixoto2017/Resolution.lean#L202)).
 - Eqs. (69)-(70) (E12): `⟨k⟩ > 2` ([`equation70`](../../Peixoto2017/Resolution.lean#L393)).
 - Sec. V, cost of `P(e)` (E13): the regime `ln B = o(ln E)` ([`sec5_costPe_largeB`](../../Peixoto2017/Asymptotics/Equivalence.lean#L990)).
@@ -944,21 +1097,26 @@ Corrected statements (Section 3):
 - Eq. (71) (E15): the argument `Eσ^l/B` and the factors `1/B_{l-1}` ([`equation71`](../../Peixoto2017/Resolution.lean#L575)).
 - Eqs. (72)-(73) (E16): the coefficient `(σ + 2)/2` and the constant `(σ - 1)(⟨k⟩ - 2)/(2σ)`
   ([`equation72`](../../Peixoto2017/Asymptotics/Resolution.lean#L3786), [`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4830)).
-- Eq. (75) (E17): the first equality only ([`equation75`](../../Peixoto2017/Sampling.lean#L101)); the conditionals of the levels
+- Sec. VI, the law of the chain (E17): the law that the chain as printed samples, Eq. (74) with the
+  partition prior divided by `B!` ([`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L909), [`oneLabellingLaw_eq`](../../Peixoto2017/Asymptotics/Chain.lean#L732)), and
+  the chain with the factor `B'!/B!` in the acceptance, which samples Eq. (74)
+  ([`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2066)); the printed claim refuted ([`sec6_ergodic_printed_false`](../../Peixoto2017/Asymptotics/Chain.lean#L1690),
+  [`sec6_ergodic_printed_false_labelled`](../../Peixoto2017/Asymptotics/Chain.lean#L1794), [`sec6_ergodic_printed_false_sweep`](../../Peixoto2017/Asymptotics/Chain.lean#L1900)).
+- Eq. (75) (E18): the first equality only ([`equation75`](../../Peixoto2017/Sampling.lean#L101)); the conditionals of the levels
   ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614)).
-- Eq. (80) (E18): for `k_i > 0` ([`equation80_sum`](../../Peixoto2017/Sampling.lean#L689)).
-- Eq. (90) (E24): `q^1(b_1)` for the first level ([`equation90`](../../Peixoto2017/Evidence.lean#L189)).
-- Appendix A (E20-E22, E24): the mean `p/(1 - p)`, `e^{-λ} = 1 - e^{-Nμ}`, the factor `2ζ(3)`, and
+- Eq. (80) (E19): for `k_i > 0` ([`equation80_sum`](../../Peixoto2017/Sampling.lean#L689)).
+- Eq. (90) (E25): `q^1(b_1)` for the first level ([`equation90`](../../Peixoto2017/Evidence.lean#L189)).
+- Appendix A (E21-E23, E25): the mean `p/(1 - p)`, `e^{-λ} = 1 - e^{-Nμ}`, the factor `2ζ(3)`, and
   the limits at the exact constraints with the condensate at degree `0` ([`equationA5_mean`](../../Peixoto2017/AppendixA.lean#L475),
   [`appA_solve`](../../Peixoto2017/AppendixA.lean#L888), [`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1601), [`appA_condensation`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1279)).
-- Eqs. (B4)-(B5) (E23): separate in- and out-degree counts, or the joint counts with their own
+- Eqs. (B4)-(B5) (E24): separate in- and out-degree counts, or the joint counts with their own
   hyperprior ([`equationB5_hasSum`](../../Peixoto2017/AppendixB.lean#L758), [`equationB5_jointCorrected_hasSum`](../../Peixoto2017/AppendixB.lean#L977)).
 
 ## 7. Departures from the paper's proofs
 
 Every other proof makes the paper's argument, or, where the paper states a result without
 derivation, the standard one. Where a proof follows the paper's argument and corrects a wrong step
-of it (E10, E15, E16 for Eq. (72), E22), or makes it for the cases where the claim holds (E9, the
+of it (E10, E15, E16 for Eq. (72), E17, E23), or makes it for the cases where the claim holds (E9, the
 moves that keep the number of groups), the correction is the finding of Section 3. The
 docstrings of the proofs below state each departure ("Departure from the paper"), and
 [`route_differences.tsv`](route_differences.tsv) records the routes that differ.
@@ -969,15 +1127,15 @@ docstrings of the proofs below state each departure ("Departure from the paper")
 | Sec. III C, the table of `q(m, n)` ([`sec3c_table_correct`](../../Peixoto2017/Costs.lean#L329), [`sec3c_table_steps`](../../Peixoto2017/Costs.lean#L342)) | the recurrence (30) with its printed boundary conditions, `q(m, 1) = 1` for `m > 0` and `q(m, n) = 0` for `m ≤ 0` or `n ≤ 0` | the recurrence (30) from `q(0, 0) = 1` and `q(m, 0) = 0` for `m ≥ 1`, with `q(m - n, n)` read at `q(m - n, min(n, m - n))`, inside the table | the printed boundary conditions give wrong values, `q(2, 2) = 1` | E5 |
 | Eq. (39) ([`equation39_log_q_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2432), [`equation39_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2709), [`equation39_trueCounts_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2778)) | `ln q(e_r, n_r) = O(√n_r)` read off Eqs. (36) and (38) | `q(m, n) ≤ q(m, m) = p(m)` and Eq. (38), without Eq. (36); the constant is not explicit. The forms with explicit constants ([`equation39_log_q`](../../Peixoto2017/Asymptotics/Model.lean#L2511), [`equation39`](../../Peixoto2017/Asymptotics/Model.lean#L2724), [`equation39_trueCounts`](../../Peixoto2017/Asymptotics/Model.lean#L2794)) use the elementary generating-function bound `p(m) ≤ e^{π√(2m/3)}` ([`Nat.partitionNumberAtMost_le_exp`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/UpperBound/Basic.lean#L207)) in place of Eq. (38), an alternative to the paper's route that no proof of a result of the paper uses | the formal reading of Eq. (36) ([`equation36`](../../Peixoto2017/Asymptotics/Equivalence.lean#L163)) is a limit in Erdős and Lehner's window `n ≈ (√(6m)/(2π)) ln m`, which excludes `n ∝ m`; `q(m, n) ≤ p(m)` is the inequality that Eq. (36) refines | E6 |
 | Eq. (73) ([`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4830)) | the maximum of `(E - N) ln q - c q ln E`, with the leading form of `ln P(e)` before Eq. (72) | the maximum of the joint with the sharp form of Eq. (68) ([`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1382)) and the expansion of `ln P(e)` at real `q`, whose leading term is the partition priors of the upper levels ([`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4204)) | the paper's leading form fails at the maximizer `q ~ N/ln N`, and the coarse error of Eq. (68) is of the order of the terms that fix the maximizer | E16 |
-| Eq. (76) ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614)) | the per-level posteriors read off the second equality of Eq. (75) | the conditional of one level computed from the factorization of the joint by levels, the numerator of the first equality of Eq. (75) | the second equality of Eq. (75) is false | E17 |
-| Eqs. (A1)-(A2), maximum entropy ([`equationA1_maxEntropy`](../../Peixoto2017/AppendixA.lean#L414), [`equationA1_maxEntropy_unique`](../../Peixoto2017/AppendixA.lean#L431)) | the saddle point of the Lagrangian (A1) | the Gibbs inequality summed with the constraints | a stationary point is not shown to be the maximum | E19 |
-| Appendix A, `μ ≈ √(ζ(2)/E)` ([`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265), and through it Eqs. (A13), (A15)) | `λ → 0` from the solution of Eq. (A11), then Eq. (A12) | `λ → 0` from the term `k = 0` of the exact count constraint (the condensate), with Eqs. (A11)-(A12) and explicit errors between the sums and the integrals | the solution of Eq. (A11) is not the `λ` of the constraints | E20, E21 |
+| Eq. (76) ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614)) | the per-level posteriors read off the second equality of Eq. (75) | the conditional of one level computed from the factorization of the joint by levels, the numerator of the first equality of Eq. (75) | the second equality of Eq. (75) is false | E18 |
+| Eqs. (A1)-(A2), maximum entropy ([`equationA1_maxEntropy`](../../Peixoto2017/AppendixA.lean#L414), [`equationA1_maxEntropy_unique`](../../Peixoto2017/AppendixA.lean#L431)) | the saddle point of the Lagrangian (A1) | the Gibbs inequality summed with the constraints | a stationary point is not shown to be the maximum | E20 |
+| Appendix A, `μ ≈ √(ζ(2)/E)` ([`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265), and through it Eqs. (A13), (A15)) | `λ → 0` from the solution of Eq. (A11), then Eq. (A12) | `λ → 0` from the term `k = 0` of the exact count constraint (the condensate), with Eqs. (A11)-(A12) and explicit errors between the sums and the integrals | the solution of Eq. (A11) is not the `λ` of the constraints | E21, E22 |
 
 ## 8. What each result depends on
 
 Generated from the output of [`scripts/Audit.lean`](../../scripts/Audit.lean), in the order of the paper. Every result listed
 depends only on the axioms [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound); the last column lists
-the results from prior work (Section 2) that its proof reaches. [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L32)
+the results from prior work (Section 2) that its proof reaches. [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L33)
 is a hypothesis, not a theorem.
 
 | Result | Lean | Results from prior work used |
@@ -1163,25 +1321,39 @@ is a hypothesis, not a theorem.
 | Eq. (75) | [`equation75_not_summable`](../../Peixoto2017/Sampling.lean#L440) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (76) | [`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (76) | [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Sec. VI, constrained moves | [`sec6_constraint`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L598) | none |
+| Sec. VI, constrained moves | [`sec6_constraint`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L604) | none |
+| Sec. VI, cost of a sweep | [`sec6_threshold_accept`](../../Peixoto2017/Costs.lean#L2735) | none |
 | Sec. VI, cost of a sweep | [`sec6_sweepWith_correct`](../../Peixoto2017/Costs.lean#L3082) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Sec. VI, cost of a sweep | [`sec6_sweepWith_steps`](../../Peixoto2017/Costs.lean#L2876) | none |
 | Sec. VI, cost of a sweep | [`sec6_sweep_correct`](../../Peixoto2017/Costs.lean#L3143) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Sec. VI, cost of a sweep | [`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3167) | none |
 | Sec. VI, cost of a sweep | [`sec6_sweep_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3190) | none |
 | Sec. VI, detailed balance and convergence | [`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642) | none |
-| Sec. VI, detailed balance and convergence | [`mhMatrix_isReversible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L858) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_irreducible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L907) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L939) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L946) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L953) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L979) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L32) |
+| Sec. VI, detailed balance and convergence | [`mhMatrix_isReversible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L864) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_irreducible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L913) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L945) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L952) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L959) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L33) |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_printedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L749) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L909) | [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L33) |
+| Sec. VI, detailed balance and convergence | [`printedLabelledKernel_lump`](../../Peixoto2017/Asymptotics/Chain.lean#L1017) | none |
+| Sec. VI, detailed balance and convergence | [`printedLabelledChain_lump`](../../Peixoto2017/Asymptotics/Chain.lean#L1039) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_printed_false`](../../Peixoto2017/Asymptotics/Chain.lean#L1690) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_printed_false_labelled`](../../Peixoto2017/Asymptotics/Chain.lean#L1794) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_printed_false_sweep`](../../Peixoto2017/Asymptotics/Chain.lean#L1900) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_correctedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L2033) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2066) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L33) |
 | Eq. (79) | [`equation79_sum`](../../Peixoto2017/Sampling.lean#L667) | none |
 | Eq. (79) | [`equation79_pos`](../../Peixoto2017/Sampling.lean#L674) | none |
+| Eq. (79) | [`MoveProposal.uniform_equivariant`](../../Peixoto2017/Asymptotics/Chain.lean#L290) | none |
+| Eq. (79) | [`MoveProposal.uniform_pos_sum`](../../Peixoto2017/Asymptotics/Chain.lean#L344) | none |
 | Eq. (80) | [`equation80_sum`](../../Peixoto2017/Sampling.lean#L689) | none |
 | Eq. (80) | [`equation80_pos`](../../Peixoto2017/Sampling.lean#L700) | none |
 | Eq. (80) | [`equation80_zeroWeights`](../../Peixoto2017/Sampling.lean#L748) | none |
 | Eq. (80) | [`equation80_noNeighbours`](../../Peixoto2017/Sampling.lean#L755) | none |
+| Eq. (80) | [`MoveProposal.smart_equivariant`](../../Peixoto2017/Asymptotics/Chain.lean#L334) | none |
+| Eq. (80) | [`MoveProposal.smart_pos_sum`](../../Peixoto2017/Asymptotics/Chain.lean#L354) | none |
 | Sec. VI, sampling Eq. (80) | [`sec6_steps`](../../Peixoto2017/Sampling.lean#L712) | none |
 | Sec. VI, cost of the proposals | [`sec6_moveProposals_correct`](../../Peixoto2017/Costs.lean#L3377) | none |
 | Sec. VI, cost of the proposals | [`sec6_moveProposals_steps`](../../Peixoto2017/Costs.lean#L3404) | none |
@@ -1384,7 +1556,7 @@ found.
 - **Restricted partitions.** Hardy and Ramanujan
   ([Proc. London Math. Soc. (2) 17, 75 (1918)](https://doi.org/10.1112/plms/s2-17.1.75)) proved
   Eq. (38). Erdős and Lehner ([Duke Math. J. 8, 335 (1941)](https://doi.org/10.1215/S0012-7094-41-00826-8))
-  proved the asymptotics for few parts, their (1.5) with `k!` in the denominator (E24), and the
+  proved the asymptotics for few parts, their (1.5) with `k!` in the denominator (E25), and the
   limit law of the number of parts at `k = C⁻¹√n log n + x√n` (E6). Szekeres
   ([1951](https://doi.org/10.1093/qmath/2.1.85), [1953](https://doi.org/10.1093/qmath/4.1.96))
   proved the formula (31)-(34), and Canfield
@@ -1427,7 +1599,7 @@ criteria, and do not compare with the microcanonical model.
   and Reinert's model among them; the `√(N/ln N)` of the paper's Sec. V is not repeated (E14). It
   gives `B_max ∝ N/log N` for the nested model, without a constant (E16). Its prior of the edge
   counts and its multigraph SBM of the upper levels write `e_rs` for `e_rr` in their diagonal
-  factors, the slip of Eq. (51) (E24).
+  factors, the slip of Eq. (51) (E25).
 - **The number of groups.** Riolo, Cantwell, Reinert and Newman
   ([Phys. Rev. E 96, 032310 (2017)](https://doi.org/10.1103/PhysRevE.96.032310), arXiv June 2017)
   derive the paper's prior for nonempty groups, `P(g | k) = C(n - 1, k - 1)⁻¹ ∏_r n_r!/n!`, and cite
@@ -1449,7 +1621,7 @@ criteria, and do not compare with the microcanonical model.
   nested SBM it samples, at a level chosen uniformly at random, from the conditional posterior of
   that level, the joint posterior divided by its sum over the partitions of the level (its
   Eq. (44)): the conditional that the formalization proves in place of Eq. (75)'s second equality
-  (E17), obtained from the joint as the first equality of Eq. (75) allows, without reference to
+  (E18), obtained from the joint as the first equality of Eq. (75) allows, without reference to
   Eq. (75).
 - **Multigraphs and sparsity.** Peixoto ([Phys. Rev. E 102, 012309 (2020)](https://doi.org/10.1103/PhysRevE.102.012309))
   notes that in networks with `E ∼ O(N)` multiple edges stop being rare when some expected degrees
@@ -1473,8 +1645,9 @@ criteria, and do not compare with the microcanonical model.
   (55), where a block between two groups costs `O(1)` at `q ~ √N` (E14); in their experiments the
   paper's microcanonical prior resolves more groups than that limit.
 - **The reference implementation.** graph-tool (version 2.98) computes `q(m, n)` with `q(0, 0) = 1`
-  (E5), divides by `n!` in the approximation for few parts (E24), and uses separate in- and
-  out-degree counts for directed networks (E23).
+  (E5), divides by `n!` in the approximation for few parts (E25), and uses separate in- and
+  out-degree counts for directed networks (E24). Its single-node sweep proposes the new group as one
+  target and accepts with no factor `B'!/B!`, as Eqs. (77)-(79) print (E17).
 
 ### Formalizations
 
@@ -1518,8 +1691,9 @@ from the formalization.
 ### Open directions
 
 - **The sweeps of Sec. VI.** The paper's algorithm samples one level at a time from its conditional
-  given the others (Eq. (76)) and attempts the moves in sweeps. Each such kernel keeps the posterior
-  stationary ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614), [`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642)); the
+  given the others (Eq. (76)) and attempts the moves in sweeps. Each such kernel, with the
+  acceptance of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993) or with the factor `B'!/B!` of E17, keeps the posterior stationary
+  ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614), [`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642)); the
   composed kernel need not be reversible, and its convergence needs the composition to be primitive, a
   statement about which states the composed moves join.
 - **Moves that change the number of groups.** The claim of l.862-869 holds for the moves that keep
@@ -1575,7 +1749,7 @@ from the formalization.
   `√(2πn)` factor (`Stirling.tendsto_stirlingSeq_sqrt_pi`); stated in the docstring of
   [`equation18`](../../Peixoto2017/Asymptotics/Model.lean#L1326), not proved.
 - **Appendix A and the number of parts.** At the exact constraints almost all the nodes have degree
-  `0` (E20), and the number of nodes of positive degree is
+  `0` (E21), and the number of nodes of positive degree is
   `∑_{k ≥ 1} ⟨n_k⟩ ≈ μ⁻¹ ln(1/μ) ≈ (√(6E)/(2π)) ln E`, the number of parts of a typical partition
   of `E` in Erdős and Lehner's Theorem 1.1. A theorem relating the canonical ensemble of
   Appendix A to the limit law would need the expansion of the sum to second order, which also gives
@@ -1645,14 +1819,15 @@ from the formalization.
     and `List.foldlM` ([`Peixoto2017/Costs.lean`](../../Peixoto2017/Costs.lean)), which any analysis of running times can use. It is
     in the paper's namespace, and goes to `NetworkScience/ForMathlib/` once a second repository of
     the collection uses it.
-- **The convergence of the chain without a hypothesis.** [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L979) needs the convergence
-  theorem only for its Metropolis-Hastings matrix `P`, which is reversible with respect to the
-  positive posterior `π` and has a positive diagonal. The textbook argument for reversible chains
+- **The convergence of the chains without a hypothesis.** [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993),
+  [`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L909) and [`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2066) need the convergence theorem
+  only for their Metropolis-Hastings matrices `P`, each reversible with respect to a positive law
+  `π` and with a positive diagonal. The textbook argument for reversible chains
   (Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., 2017, Lemmas 12.1 and 12.2)
   applies: with `D = diag(π)`, `D^{1/2} P D^{-1/2}` is symmetric, so its eigenvalues are real;
   irreducibility makes the eigenvalue `1` simple, and a diagonal bounded below by `δ > 0` keeps
   the others above `-1 + 2δ`, so that `P^n → 1 πᵀ`. Formalized with Mathlib's spectral theorem for
-  Hermitian matrices, it discharges [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L32) for this chain; what Mathlib
+  Hermitian matrices, it discharges [`External.Frechet1938.Convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L33) for these chains; what Mathlib
   lacks is the link between the spectrum of a stochastic matrix and the convergence of its powers.
 - **[`Peixoto2017/External/`](../../Peixoto2017/External)** holds Szekeres's formula, the theorems of Erdős and Lehner on few
   parts and on the number of parts, and the Hardy-Ramanujan formula in their sources' terms, proved from IntegerPartitions, and Fréchet's

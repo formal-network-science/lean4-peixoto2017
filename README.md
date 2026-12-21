@@ -15,7 +15,7 @@ groups. Priors on the partition, the degrees and the edge counts, the last one a
 models, make the model nonparametric, so that the number of groups is inferred. The paper shows
 that a canonical (Poisson) model, its parameters integrated against suitable priors, is the same
 model, finds how many groups can be resolved (`√N` with flat priors, `N/ln N` with the
-hierarchy), and samples the posterior with a Markov chain.
+hierarchy), and gives a Markov chain to sample the posterior.
 
 Every mathematical claim of the paper is formalized and proved, the claims on running times in a
 model of computation that counts steps. The approximate claims are proved in precise forms with
@@ -23,8 +23,8 @@ explicit errors or limits, the approximation of the evidence (Sec. VII) as ident
 forms of the posterior that it assumes, and the claims that are false as printed in corrected
 form, most of them with a theorem that refutes the printed form. The results from prior work that
 its derivations use are proved too, except the convergence theorem for regular finite chains (Fréchet
-1938): the statement that the Markov chain samples the posterior eventually, [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L979), is
-conditional on it, as the named hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L32). The results on
+1938): the statements that the Markov chains of Sec. VI converge, [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993) among them,
+are conditional on it, as the named hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L33). The results on
 data (Sec. VIII) are not formalized ([`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 9).
 
 ## Status
@@ -37,12 +37,12 @@ data (Sec. VIII) are not formalized ([`REPORT.md`](docs/Peixoto2017/REPORT.md), 
 | Sec. III D-E: the hierarchical model, Eqs. (40)-(45) | proved, with the levels read as in Eq. (43) (E8); the change of the joint under a move in `O(k_i)` steps for the moves that keep the number of groups, the printed claim refuted for a move into a new group (E9) |
 | Sec. IV: ensemble equivalence, Eqs. (46)-(62) | proved; the limit of `ln Λ` at the fully random network corrected (E10) |
 | Sec. V: how many groups, Eqs. (63)-(73) | proved; Eqs. (69)-(70) with `⟨k⟩ > 2` (E12), the variants `∝ √N` (E14), Eqs. (71)-(73) corrected (E15, E16) |
-| Sec. VI: the algorithm, Eqs. (74)-(80) | proved, the second equality of Eq. (75) refuted (E17); sweeps in `O(N + E)` steps and the proposals (80) in `O(k_i)`, for the moves that keep the number of groups (E9); the convergence of the chain conditional on Fréchet's theorem |
+| Sec. VI: the algorithm, Eqs. (74)-(80) | proved; the claim that the chain samples the posterior (74) refuted, the law it samples proved, and the chain with the factor `B'!/B!` in the acceptance, which samples Eq. (74), proved (E17); the second equality of Eq. (75) refuted (E18); sweeps in `O(N + E)` steps and the proposals (80) in `O(k_i)`, for the moves that keep the number of groups (E9); the convergence of the chains conditional on Fréchet's theorem |
 | Sec. VII: model comparison, Eqs. (81)-(96) | proved; Eqs. (90)-(96) as identities under the assumed form of the posterior, the Bethe form (91) on forests |
 | Sec. VIII: empirical networks | not formalized (results on data) |
 | Sec. IX: discussion | restates the earlier claims |
-| Appendix A: degree distributions | proved; Eqs. (A5), (A11), (A14)-(A15) corrected and the condensate at degree `0` proved (E20-E22, E24) |
-| Appendix B: directed networks | proved; Eq. (B5) corrected (E23) |
+| Appendix A: degree distributions | proved; Eqs. (A5), (A11), (A14)-(A15) corrected and the condensate at degree `0` proved (E21-E23, E25) |
+| Appendix B: directed networks | proved; Eq. (B5) corrected (E24) |
 | graph-tool, beyond the paper | its description lengths are minus the logarithms of the paper's joints |
 
 ## Main results
@@ -68,7 +68,8 @@ The theorems marked ★ are in the Challenge,
 | Eq. (73) | [`equation73`](Peixoto2017/Asymptotics/Resolution.lean#L4830) | with the uniform hierarchy, `q* ln N/N → (σ - 1)(⟨k⟩ - 2)/(2σ)` |
 | Eqs. (75)-(76) | [`equation75`](Peixoto2017/Sampling.lean#L101), [`sec6_levelConditional`](Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](Peixoto2017/Sampling.lean#L614) | the posterior factorizes by levels, and each level given the others is proportional to `P(e_{l-1} \| e_l, b_l) P(b_l)` |
 | Sec. VI | [`sec6_detailedBalance`](Peixoto2017/Sampling.lean#L642) ★, [`equation80_sum`](Peixoto2017/Sampling.lean#L689) ★, [`equation80_pos`](Peixoto2017/Sampling.lean#L700) ★, [`sec6_steps`](Peixoto2017/Sampling.lean#L712) ★ | Metropolis-Hastings detailed balance; the proposal (80) and the procedure that samples it |
-| Sec. VI | [`sec6_constraint`](Peixoto2017/Asymptotics/Ergodicity.lean#L598), [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L979) | the constrained moves join any two hierarchies; the chain converges to the posterior (under Fréchet's theorem) |
+| Sec. VI | [`sec6_constraint`](Peixoto2017/Asymptotics/Ergodicity.lean#L604), [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993) | the constrained moves join any two hierarchies; the chain whose acceptance uses the probabilities of the labelled moves converges to the posterior (under Fréchet's theorem) |
+| Sec. VI | [`sec6_ergodic_printedChain`](Peixoto2017/Asymptotics/Chain.lean#L749), [`oneLabellingLaw_eq`](Peixoto2017/Asymptotics/Chain.lean#L732), [`sec6_ergodic_corrected`](Peixoto2017/Asymptotics/Chain.lean#L2066) | the chain as printed is reversible with respect to Eq. (74) with the partition prior divided by `B!`; with the factor `B'!/B!` in the acceptance it converges to Eq. (74) (under Fréchet's theorem) |
 | Secs. III E, VI, running times | [`sec3e_moveDelta_correct`](Peixoto2017/Costs.lean#L1487), [`sec3e_moveDelta_steps`](Peixoto2017/Costs.lean#L1516), [`sec6_sweep_steps`](Peixoto2017/Costs.lean#L3167), [`sec6_drawEq80_law`](Peixoto2017/Costs.lean#L3774) | for the moves that keep the number of groups, the change of the log-joint takes at most `8(k_i + 1)` steps and a sweep at most `21(N + E)`, whatever `B`; the proposal (80) is drawn in at most seven steps, with its law |
 | Eqs. (84)-(86) | [`equation84`](Peixoto2017/Comparison.lean#L163) ★, [`equation84_tsum`](Peixoto2017/Comparison.lean#L141) | the log-evidence is the average log-joint plus the posterior entropy |
 | Eqs. (91), (94)-(95) | [`equation91`](Peixoto2017/Evidence.lean#L710), [`equation95`](Peixoto2017/Evidence.lean#L744), [`equation94`](Peixoto2017/Evidence.lean#L974) | on a forest, the Bethe form of consistent marginals is a distribution with entropy `H_1`; Eq. (94) holds with equality when the posterior has the assumed form |
@@ -84,12 +85,15 @@ in [`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 8.
 
 The paper states that positive proposals with the Metropolis-Hastings acceptance "guarantee that
 hierarchical partitions are eventually sampled from the correct posterior distribution". The
-formalization proves that the chain's matrix is row-stochastic, irreducible under the paper's
-constrained moves, aperiodic and in detailed balance with the posterior; the convergence of its
-powers is the classical theorem for regular finite chains, which [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L979) takes as the
-hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L32), by the maintainer's decision. It is a hypothesis of
-that one statement, not an axiom, and is discharged once a library proves the theorem; a short
-route for this reversible chain is in [`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 11.
+formalization proves, for the chain on the labelled hierarchies whose acceptance uses the
+probabilities of the labelled moves ([`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993)), that its matrix is row-stochastic, irreducible
+under the paper's constrained moves, aperiodic and in detailed balance with the posterior. With the
+printed acceptance, which takes the probabilities of Eqs. (79)-(80), the chain is in detailed
+balance with another law (E17). The convergence of the powers of these matrices is the classical
+theorem for regular finite chains, which [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993) and the statements of convergence of E17
+take as the hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L33), by the maintainer's decision. It is a hypothesis of
+these statements, not an axiom, and is discharged once a library proves the theorem; a short route
+for these reversible chains is in [`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 11.
 
 ## What the audit found
 
@@ -97,15 +101,16 @@ route for this reversible chain is in [`REPORT.md`](docs/Peixoto2017/REPORT.md),
 | --- | --- |
 | E16 | The constant of `B_max = c N/ln N` for the hierarchical prior, Eq. (73), is `(σ - 1)(⟨k⟩ - 2)/(2σ)`, not `(σ - 1)(⟨k⟩ - 2)/(σ(σ + 1))`: at the maximizer the partition priors of the upper levels lead the cost of the hierarchy |
 | E14 | The canonical variants have `B_max ∝ √N`, not `√(N/ln N)` |
-| E17 | The second equality of Eq. (75), the posterior as a product of per-level posteriors, is false; the per-level conditionals the algorithm uses are right |
+| E17 | The Markov chain of Sec. VI, as printed, does not sample the posterior (74), a law on labelled partitions: it samples the unlabelled partitions with the law of Eq. (74) whose partition prior is divided by `B!` (for two nodes joined by one edge, without degree correction, the partition into two groups has probability `1/7`, against `1/4` under Eq. (74)); the factor `B'!/B!` in the acceptance makes it sample Eq. (74) |
+| E18 | The second equality of Eq. (75), the posterior as a product of per-level posteriors, is false; the per-level conditionals the algorithm uses are right |
 | E9 | A move into a new group, which the sampler proposes, changes at least `B_2 - 1` factors of the joint when the multigraph of level 2 is dense, whatever `k_i`: the `O(k_i)` cost of a move, and the `O(E)` sweep built on it, hold for the moves that keep the number of groups |
 | E10 | At the fully random network `ln Λ ≈ -B (ln 2 - 1/2)`, not `-B ln 2`; option 1 is still favoured |
 | E6 | Eq. (36) is stated "as long as `n ≫ √m`" and fails at `n = c√m`; it holds in the window of Erdős and Lehner's theorem |
 | E5, E7 | The boundary conditions of the recurrence (30) give `q(2, 2) = 1`; Euler's recurrence (37) needs all `k ≠ 0` |
 | E1 | The probability of a multiple edge does not vanish (about `0.865` for `3`-regular degrees); the expected number per edge does |
 | E8 | The level indices of the hierarchy are inconsistent, and `L = 1` gives the flat joint times `1/B` |
-| E20, E22 | In Appendix A the integrals miss the nodes of degree `0`, which carry almost all the nodes, and Eqs. (A14)-(A15) are off by a factor `4`; the results for degrees `k ≥ 1` stand |
-| E23 | The directed conditioned prior (B4)-(B5) is not normalized |
+| E21, E23 | In Appendix A the integrals miss the nodes of degree `0`, which carry almost all the nodes, and Eqs. (A14)-(A15) are off by a factor `4`; the results for degrees `k ≥ 1` stand |
+| E24 | The directed conditioned prior (B4)-(B5) is not normalized |
 | E2, E3, E12 | Missing hypotheses: bounded degrees and conditions on the groups for the rate of multiple edges, `⟨k⟩ > 2` for Eqs. (69)-(70) |
 
 The full list is in [`REPORT.md`](docs/Peixoto2017/REPORT.md), Sections 3-5. The proofs follow the

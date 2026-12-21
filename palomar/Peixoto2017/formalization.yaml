@@ -5,9 +5,9 @@ project:
   name: "Peixoto 2017: nonparametric Bayesian inference of the microcanonical stochastic block model"
   description: >-
     A Lean 4 formalization of Peixoto, "Nonparametric Bayesian inference of the microcanonical
-    stochastic block model" (Phys. Rev. E 95, 012317, 2017), conditional in one statement: that
-    the Markov chain of Sec. VI samples the posterior in the limit assumes the convergence theorem
-    for regular finite chains (Frechet 1938), as a named hypothesis.
+    stochastic block model" (Phys. Rev. E 95, 012317, 2017), conditional only in the limits of the
+    Markov chains of Sec. VI: the convergence theorem for regular finite chains (Frechet 1938) is
+    a named hypothesis of the statements that a chain converges to its stationary law.
 
 
     Proved: the microcanonical degree-corrected block model and its counts of pairings; the
@@ -106,8 +106,8 @@ sources:
     relationship: "background"
     note: >-
       Assumed, by the maintainer's decision: the convergence theorem for regular finite chains, the
-      named hypothesis External.Frechet1938.Convergence of sec6_ergodic, the only statement that
-      takes it.
+      named hypothesis External.Frechet1938.Convergence of the statements on the limits of the
+      chains of Sec. VI (sec6_ergodic, sec6_ergodic_printedChain_tendsto, sec6_ergodic_corrected).
   - title: "Stochastic blockmodels and community structure in networks"
     authors:
       - "Brian Karrer"
@@ -158,11 +158,16 @@ related_formalizations:
 
 status:
   scope: >-
-    Conditional in one statement: sec6_ergodic, that the Metropolis-Hastings chain of Sec. VI
-    samples the posterior in the limit, assumes the convergence theorem for regular finite chains
-    (Frechet 1938) as the named hypothesis External.Frechet1938.Convergence, by the maintainer's
-    decision. Every other mathematical claim of arXiv:1610.02703v4 is formalized and proved with
-    no assumption: the exact claims as printed or in corrected form, the approximate claims in
+    Conditional only in the limits of the Markov chains of Sec. VI: sec6_ergodic (a
+    Metropolis-Hastings chain on the labelled hierarchies, whose acceptance uses the probabilities
+    of the labelled moves, converges to the posterior), sec6_ergodic_printedChain_tendsto (the
+    chain as printed converges to Eq. (74) with the partition prior divided by B!, E17) and
+    sec6_ergodic_corrected (the chain with the factor B'!/B! in the acceptance converges to
+    Eq. (74)) assume the convergence theorem for regular finite chains (Frechet 1938) as the named
+    hypothesis External.Frechet1938.Convergence, by the maintainer's decision; their detailed
+    balance and stationarity are proved, and so is the counterexample to the printed claim.
+    Every other mathematical claim of arXiv:1610.02703v4 is formalized and proved with no
+    assumption: the exact claims as printed or in corrected form, the approximate claims in
     precise forms, the exact content of the evidence's approximation of Sec. VII, and the claims
     on running times in a step-counting model, for the moves that keep the number of groups (for
     the others the claim is false, E9). The cited asymptotics of restricted partitions are proved
@@ -214,8 +219,10 @@ fidelity:
     for the moves that keep the number of groups (E9); ln Lambda at the fully random network (E10);
     the rescaled partition (E11); <k> > 2 in Eqs. (69)-(70) (E12); the cost of the edge prior
     (E13); sqrt N for the canonical variants (E14); Eqs. (71)-(73) and the constant of B_max (E15,
-    E16); the product form of Eq. (75) (E17); Eq. (80) without neighbours (E18); Appendix A (E20-E22);
-    the directed conditioned prior (E23); misprints (E24); gaps repaired (E4, E19). Departures from
+    E16); the law that the chain of Sec. VI samples, Eq. (74) with the partition prior divided by
+    B!, and the factor B'!/B! in the acceptance that makes it sample Eq. (74) (E17); the product
+    form of Eq. (75) (E18); Eq. (80) without neighbours (E19); Appendix A (E21-E23);
+    the directed conditioned prior (E24); misprints (E25); gaps repaired (E4, E20). Departures from
     the paper's proofs (the report's Section 7): the geometric law of Sec. III C by its direct limit
     (the approach is asserted in Appendix A); the table of q from q(0, 0) = 1; Eq. (39) with
     q(m, n) <= p(m) in place of Eq. (36), whose source proves it in a window that excludes n
