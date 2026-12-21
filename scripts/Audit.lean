@@ -37,6 +37,7 @@ import all IntegerPartitions.HardyRamanujan.Circle
 import all IntegerPartitions.HardyRamanujan.Concentration
 import all IntegerPartitions.HardyRamanujan.GenFun
 import all IntegerPartitions.HardyRamanujan.LogGenFun
+import all IntegerPartitions.HardyRamanujan.LogVariable
 import all IntegerPartitions.HardyRamanujan.MellinExpansion
 import all IntegerPartitions.HardyRamanujan.Modular
 import all IntegerPartitions.HardyRamanujan.ModularCentral

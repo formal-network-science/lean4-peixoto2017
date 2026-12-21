@@ -13,9 +13,9 @@ partitions de n*, C. R. Acad. Sci. Paris 164 (1917), 35-38):
 where `p(m)` is the number of partitions of `m`. Proved from the package IntegerPartitions,
 `Nat.isEquivalent_partitionNumber`, by the saddle-point method of P. Flajolet and R. Sedgewick
 (*Analytic Combinatorics*, Cambridge University Press, 2009, Section VIII.6), not by Hardy and
-Ramanujan's argument: Cauchy's formula on their circle `|z| = 1 - π/√(6m)`, the Mellin expansion
-(67) of `log P(e^{-t})` on the central arc, and their step (ii) off it, with the completions that
-the package records. -/
+Ramanujan's argument: Cauchy's formula on their circle `|z| = 1 - π/√(6m)`, the expansion (68)
+of `log P(z)` in `1 - z` on the central arc, from the Mellin expansion (67) of `log P(e^{-t})`, and
+their step (ii) off it, with the repair and the completions that the package records. -/
 
 @[expose] public section
 
@@ -27,7 +27,7 @@ namespace External.HardyRamanujan1918
 
 Proof: the package's `Nat.isEquivalent_partitionNumber`, by the saddle-point method of Flajolet and
 Sedgewick (2009, Section VIII.6): Cauchy's formula on their circle `|z| = 1 - π/√(6m)`, the
-Mellin expansion (67) of `log P(e^{-t})` and a Gaussian integral on the central arc, and their step
+expansion (68) of `log P(z)` in `1 - z` and a Gaussian integral on the central arc, and their step
 (ii) off it; Hardy and Ramanujan's own argument is not followed. -/
 theorem partitionNumber_isEquivalent :
     (fun m : ℕ ↦ (Nat.partitionNumber m : ℝ)) ~[atTop]

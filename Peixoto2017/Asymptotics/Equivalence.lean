@@ -531,7 +531,7 @@ theorem equation36_printed :
 (Hardy and Ramanujan 1918, (1.41); External.HardyRamanujan1918, `partitionNumber_isEquivalent`).
 
 Proof: the cited formula, proved by the saddle-point method of Flajolet and Sedgewick (2009,
-Section VIII.6), the Mellin expansion (67) on their circle, not by Hardy and Ramanujan's argument (`External.HardyRamanujan1918.partitionNumber_isEquivalent`), with
+Section VIII.6), with the expansion (68) on their circle, not by Hardy and Ramanujan's argument (`External.HardyRamanujan1918.partitionNumber_isEquivalent`), with
 `q(m, m) = p(m)`. -/
 theorem equation38 :
     (fun m : ℕ => (restrictedPartitionCount m m : ℝ)) ~[atTop]

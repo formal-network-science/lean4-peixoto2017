@@ -24,7 +24,7 @@ for every `ε > 0`, uniformly for `n ≥ m^(1/6)`,
 `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))` ([`External.Szekeres1951.szekeres`](Basic.lean#L68)).
 
 The theorem takes `v` as any function that solves the equation for every `u > 0`
-([`External.Szekeres1951.eq_szekeresV`](Basic.lean#L51): it is the package's [`Nat.szekeresV`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/Defs.lean#L85) on `(0, ∞)`).
+([`External.Szekeres1951.eq_szekeresV`](Basic.lean#L51): it is the package's [`Nat.szekeresV`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/Defs.lean#L85) on `(0, ∞)`).
 
 ## Use in Peixoto 2017
 
@@ -36,12 +36,12 @@ the source), [`Peixoto2017.equation32`](../../Asymptotics/Equivalence.lean#L84) 
 
 ## Proof
 
-From the package IntegerPartitions: [`Nat.existsUnique_szekeresV`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/Szekeres/Basic.lean#L81), by Canfield's Comment 19, and
-[`Nat.partitionNumberAtMost_szekeres`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/Szekeres/Basic.lean#L159), by Canfield's argument (from the recurrence of `q(m, n)`, an
+From the package IntegerPartitions: [`Nat.existsUnique_szekeresV`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/Szekeres/Basic.lean#L81), by Canfield's Comment 19, and
+[`Nat.partitionNumberAtMost_szekeres`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/Szekeres/Basic.lean#L159), by Canfield's argument (from the recurrence of `q(m, n)`, an
 induction on `m` that controls the error of the formula), with the departures that the package
 records: Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the
 error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^{-v}/m)`; part (iii)
 of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants
 circular; and Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀`. The package's `v`
 solves the equation in the form `v = u √(Li₂(1 - e^{-v}))`, which is this one by Landen's identity
-`Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2` ([`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/Dilogarithm/Basic.lean#L203)).
+`Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2` ([`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/Dilogarithm/Basic.lean#L203)).

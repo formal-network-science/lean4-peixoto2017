@@ -32,8 +32,8 @@ the paper's derivation.
 
 ## Proof
 
-From the package IntegerPartitions: [`Nat.erdosLehner_fewParts`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/ErdosLehner/FewParts.lean#L332) and
-[`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](https://github.com/vltanh/lean4-integer-partitions/blob/998957b24cc8a313fe41cbc8153ffaee3b8eaded/IntegerPartitions/ErdosLehner/LimitLaw.lean#L89), each by the argument of the source. Few
+From the package IntegerPartitions: [`Nat.erdosLehner_fewParts`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/ErdosLehner/FewParts.lean#L332) and
+[`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/ErdosLehner/LimitLaw.lean#L89), each by the argument of the source. Few
 parts: their Lemmas 4.2 to 4.5, with Canfield's count of the compositions with a repeated part
 (Canfield 1997, Comment 5). The limit law: the sieve over the distinct parts larger than `n`, with
 Bonferroni's inequalities, the sieve sums estimated by the Hardy-Ramanujan formula (proved by
