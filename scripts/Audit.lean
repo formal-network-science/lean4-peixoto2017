@@ -8,7 +8,7 @@ public meta import Lean.DocString
 -- Challenge, which holds a copy of the paper's definitions under the library's names, and every
 -- module of the libraries that this repository requires. Generate the lines with
 --   { find Peixoto2017 -name '*.lean'; (cd palomar && find . -name Solution.lean)
---     for p in IntegerPartitions NetworkScience NetSciCommunityDetection; do
+--     for p in IntegerPartitions MarkovChains NetworkScience NetSciCommunityDetection; do
 --       (cd .lake/packages/$p && find $p -name '*.lean' && ls $p.lean); done; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort -u
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find Peixoto2017`
@@ -58,6 +58,16 @@ import all IntegerPartitions.Szekeres.LargeParts
 import all IntegerPartitions.Szekeres.Reversion
 import all IntegerPartitions.Szekeres.Taylor
 import all IntegerPartitions.UpperBound.Basic
+import all MarkovChains
+import all MarkovChains.Basic
+import all MarkovChains.Convergence.Basic
+import all MarkovChains.Convergence.Contraction
+import all MarkovChains.LargeNumbers.SecondMoment
+import all MarkovChains.LargeNumbers.TransitionCount
+import all MarkovChains.Period.Basic
+import all MarkovChains.PerronFrobenius.Basic
+import all MarkovChains.Reversible.Basic
+import all MarkovChains.Stationary.Basic
 import all NetSciCommunityDetection
 import all NetworkScience
 import all NetworkScience.Count.Basic
@@ -510,7 +520,7 @@ the paper's library and the Solution), but not the Challenge. With several paper
 meta def isLibraryModule (m : Name) : Bool :=
   ((`Peixoto2017).isPrefixOf m && m != `Peixoto2017.Challenge) ||
     (`NetworkScience).isPrefixOf m || (`NetSciCommunityDetection).isPrefixOf m ||
-    (`IntegerPartitions).isPrefixOf m
+    (`IntegerPartitions).isPrefixOf m || (`MarkovChains).isPrefixOf m
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

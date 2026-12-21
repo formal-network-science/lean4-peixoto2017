@@ -28,6 +28,13 @@ name = "IntegerPartitions"
 git = "https://github.com/vltanh/lean4-integer-partitions"
 rev = "9b89f6faea7d8b9a3f90796396a93f8319edfe2f"
 
+# The theory of finite Markov chains that Sec. VI uses: the convergence of a regular finite chain to
+# its stationary law (Fréchet 1938), by Doeblin's contraction.
+[[require]]
+name = "MarkovChains"
+git = "https://github.com/vltanh/lean4-markov-chains"
+rev = "603d18726e8967e5b326e56aa240871d9019c531"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

@@ -90,7 +90,8 @@ PRIVATE = ('notes',)
 LIBRARIES = {'NetworkScience': 'https://github.com/formal-network-science/lean4-netsci/blob/',
              'NetSciCommunityDetection':
                  'https://github.com/formal-network-science/lean4-netsci-community-detection/blob/',
-             'IntegerPartitions': 'https://github.com/vltanh/lean4-integer-partitions/blob/'}
+             'IntegerPartitions': 'https://github.com/vltanh/lean4-integer-partitions/blob/',
+             'MarkovChains': 'https://github.com/vltanh/lean4-markov-chains/blob/'}
 # ---------------------------------------------------------------------------------------------
 
 # A configuration block without LIBRARIES links no library.
