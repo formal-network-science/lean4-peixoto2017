@@ -54,8 +54,8 @@ two unlabelled partitions: the move of each node, and the chain that moves a nod
 random, lump onto chains on the unlabelled partitions (`printedLabelledKernel_lump`,
 `printedLabelledChain_lump`; `printedKernel`, `printedChain`, `printedKernel_apply_of_ne`). These
 are Metropolis-Hastings chains of the joint of one labelling, reversible with respect to the law
-proportional to it (`sec6_ergodic_printedChain`), and the chain converges to that law, conditional
-on Fréchet's theorem as `sec6_ergodic` is (`sec6_ergodic_printedChain_tendsto`). That law is the
+proportional to it (`sec6_ergodic_printedChain`), and the chain converges to that law, by
+Fréchet's theorem as in `sec6_ergodic` (`sec6_ergodic_printedChain_tendsto`). That law is the
 one that Eq. (74) gives when the joint of a partition into `B` groups is divided by `B!`
 (`oneLabellingLaw_eq`).
 
@@ -77,8 +77,8 @@ Multiplying the ratio of Eq. (77) by `B'!/B!`, where `B` and `B'` are the number
 and after the move (the factor `B + 1` for a move that creates a group, `1/B` for a move that
 empties one, `1` otherwise), that is running the chain as printed with the joint multiplied by `B!`
 (`correctedKernel_eq_printedKernel`), gives a chain reversible with respect to the law that
-Eq. (74) gives to the unlabelled partitions (`sec6_ergodic_correctedChain`), which converges to it,
-conditional on Fréchet's theorem (`sec6_ergodic_corrected`).
+Eq. (74) gives to the unlabelled partitions (`sec6_ergodic_correctedChain`), which converges to it
+(`sec6_ergodic_corrected`).
 
 ## Scope
 
@@ -898,16 +898,15 @@ a positive probability ("any choice with nonzero probability for all values of `
 Eqs. (79)-(80), `MoveProposal.uniform_pos_sum`, `MoveProposal.smart_pos_sum`), the chain as
 printed converges to the law proportional to the joint of one labelling: from every unlabelled
 partition `P`, the probability of being at `P'` after `n` steps tends to `oneLabellingLaw J P'`.
-Fréchet 1938's convergence theorem for regular finite chains is the hypothesis `hconv`.
 
 Proof: the moves of single nodes join any two unlabelled partitions through the partition into
 one group, and a move whose reverse is proposed with positive probability is accepted with
 positive probability, so the chain is irreducible; the proposal of the current group stays, so its
 diagonal is positive (aperiodicity, which the convergence needs beyond the paper's argument); it
 is primitive, its stationary law is `oneLabellingLaw J`
-(`sec6_ergodic_printedChain`), and Fréchet's theorem gives the convergence. -/
-theorem sec6_ergodic_printedChain_tendsto (hconv : External.Frechet1938.Convergence)
-    (hN : 0 < N) {J : LevelJoint N}
+(`sec6_ergodic_printedChain`), and Fréchet 1938's convergence theorem for regular finite chains
+(`External.Frechet1938.convergence`) gives the convergence. -/
+theorem sec6_ergodic_printedChain_tendsto (hN : 0 < N) {J : LevelJoint N}
     (hJ : ∀ (B : ℕ) (b : Fin N → Fin B), Function.Surjective b → 0 < J B b) {q : MoveProposal N}
     (hqpos : ∀ (B : ℕ) (b : Fin N → Fin B) i s, Function.Surjective b → 0 < q B b i s)
     (hq1 : ∀ (B : ℕ) (b : Fin N → Fin B) i, Function.Surjective b → ∑ s, q B b i s = 1)
@@ -917,7 +916,7 @@ theorem sec6_ergodic_printedChain_tendsto (hconv : External.Frechet1938.Converge
   have hπ : ∀ P : UnlabelledPartition N, 0 < P.joint J := fun P => hJ _ _ P.labelling_surjective
   obtain ⟨-, hC, -, hstat⟩ :=
     sec6_ergodic_printedChain hN hJ (fun B b i s hb => (hqpos B b i s hb).le) hq1
-  exact hconv _ _ hC (randomScan_isPrimitive hN hπ hqpos hq1) hstat P P'
+  exact External.Frechet1938.convergence _ _ hC (randomScan_isPrimitive hN hπ hqpos hq1) hstat P P'
 
 /-! ## The chain as printed, on the labelled partitions -/
 
@@ -2052,8 +2051,7 @@ edges on `N ≥ 1` nodes, at depth two, and a proposal that gives every group an
 positive probability ("any choice with nonzero probability for all values of `s`", such as
 Eqs. (79)-(80), `MoveProposal.uniform_pos_sum`, `MoveProposal.smart_pos_sum`), the corrected chain
 samples Eq. (74) eventually: from every unlabelled partition `P`, the probability of being at `P'`
-after `n` steps tends to the probability that Eq. (74) gives to `P'`. Fréchet 1938's convergence
-theorem for regular finite chains is the hypothesis `hconv`.
+after `n` steps tends to the probability that Eq. (74) gives to `P'`.
 
 At every depth, the chain on the labelled hierarchies whose acceptance uses the probabilities of
 the labelled moves samples Eq. (74) (`sec6_ergodic`).
@@ -2063,8 +2061,8 @@ Proof: the corrected chain is the chain as printed with the joint multiplied by 
 one labelling (`sec6_ergodic_printedChain_tendsto`), which is Eq. (74) on the unlabelled
 partitions (`labelledLawImage_eq`, with `depthTwoJoint_relabelInvariant`, and
 `depthTwoPosterior_eq`). -/
-theorem sec6_ergodic_corrected (hconv : External.Frechet1938.Convergence) (kind : DegreePriorKind)
-    {E : ℕ} {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (hE : numEdges A = E) (hN : 0 < N)
+theorem sec6_ergodic_corrected (kind : DegreePriorKind) {E : ℕ} {A : Fin N → Fin N → ℕ}
+    (hA : IsAdj A) (hE : numEdges A = E) (hN : 0 < N)
     {q : MoveProposal N}
     (hqpos : ∀ (B : ℕ) (b : Fin N → Fin B) i s, Function.Surjective b → 0 < q B b i s)
     (hq1 : ∀ (B : ℕ) (b : Fin N → Fin B) i, Function.Surjective b → ∑ s, q B b i s = 1)
@@ -2074,7 +2072,7 @@ theorem sec6_ergodic_corrected (hconv : External.Frechet1938.Convergence) (kind 
   have hJ := depthTwoJoint_pos kind hA hE hN
   rw [depthTwoPosterior_eq, ← oneLabellingLaw_factorial (depthTwoJoint_relabelInvariant kind E A),
     (correctedKernel_eq_printedKernel (depthTwoJoint kind E A) q ⟨0, hN⟩).2]
-  exact sec6_ergodic_printedChain_tendsto hconv hN
+  exact sec6_ergodic_printedChain_tendsto hN
     (fun B b hb => mul_pos (by positivity) (hJ B b hb)) hqpos hq1 P P'
 
 end Peixoto2017

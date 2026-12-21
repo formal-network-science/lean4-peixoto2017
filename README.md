@@ -22,10 +22,10 @@ model of computation that counts steps. The approximate claims are proved in pre
 explicit errors or limits, the approximation of the evidence (Sec. VII) as identities under the
 forms of the posterior that it assumes, and the claims that are false as printed in corrected
 form, most of them with a theorem that refutes the printed form. The results from prior work that
-its derivations use are proved too, except the convergence theorem for regular finite chains (Fréchet
-1938): the statements that the Markov chains of Sec. VI converge, [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993) among them,
-are conditional on it, as the named hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L33). The results on
-data (Sec. VIII) are not formalized ([`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 9).
+its derivations use are proved too (Dependencies, below), among them the convergence theorem for
+regular finite chains (Fréchet 1938), on which the convergence of the Markov chains of Sec. VI
+rests, proved in the package MarkovChains by Doeblin's contraction. The results on data (Sec. VIII)
+are not formalized ([`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 9).
 
 ## Status
 
@@ -37,7 +37,7 @@ data (Sec. VIII) are not formalized ([`REPORT.md`](docs/Peixoto2017/REPORT.md), 
 | Sec. III D-E: the hierarchical model, Eqs. (40)-(45) | proved, with the levels read as in Eq. (43) (E8); the change of the joint under a move in `O(k_i)` steps for the moves that keep the number of groups, the printed claim refuted for a move into a new group (E9) |
 | Sec. IV: ensemble equivalence, Eqs. (46)-(62) | proved; the limit of `ln Λ` at the fully random network corrected (E10) |
 | Sec. V: how many groups, Eqs. (63)-(73) | proved; Eqs. (69)-(70) with `⟨k⟩ > 2` (E12), the variants `∝ √N` (E14), Eqs. (71)-(73) corrected (E15, E16) |
-| Sec. VI: the algorithm, Eqs. (74)-(80) | proved; the claim that the chain samples the posterior (74) refuted, the law it samples proved, and the chain with the factor `B'!/B!` in the acceptance, which samples Eq. (74), proved (E17); the second equality of Eq. (75) refuted (E18); sweeps in `O(N + E)` steps and the proposals (80) in `O(k_i)`, for the moves that keep the number of groups (E9); the convergence of the chains conditional on Fréchet's theorem |
+| Sec. VI: the algorithm, Eqs. (74)-(80) | proved; the claim that the chain samples the posterior (74) refuted, the law it samples proved, and the chain with the factor `B'!/B!` in the acceptance, which samples Eq. (74), proved (E17); the second equality of Eq. (75) refuted (E18); sweeps in `O(N + E)` steps and the proposals (80) in `O(k_i)`, for the moves that keep the number of groups (E9); the convergence of the chains, by Fréchet's theorem |
 | Sec. VII: model comparison, Eqs. (81)-(96) | proved; Eqs. (90)-(96) as identities under the assumed form of the posterior, the Bethe form (91) on forests |
 | Sec. VIII: empirical networks | not formalized (results on data) |
 | Sec. IX: discussion | restates the earlier claims |
@@ -68,8 +68,8 @@ The theorems marked ★ are in the Challenge,
 | Eq. (73) | [`equation73`](Peixoto2017/Asymptotics/Resolution.lean#L4830) | with the uniform hierarchy, `q* ln N/N → (σ - 1)(⟨k⟩ - 2)/(2σ)` |
 | Eqs. (75)-(76) | [`equation75`](Peixoto2017/Sampling.lean#L101), [`sec6_levelConditional`](Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](Peixoto2017/Sampling.lean#L614) | the posterior factorizes by levels, and each level given the others is proportional to `P(e_{l-1} \| e_l, b_l) P(b_l)` |
 | Sec. VI | [`sec6_detailedBalance`](Peixoto2017/Sampling.lean#L642) ★, [`equation80_sum`](Peixoto2017/Sampling.lean#L689) ★, [`equation80_pos`](Peixoto2017/Sampling.lean#L700) ★, [`sec6_steps`](Peixoto2017/Sampling.lean#L712) ★ | Metropolis-Hastings detailed balance; the proposal (80) and the procedure that samples it |
-| Sec. VI | [`sec6_constraint`](Peixoto2017/Asymptotics/Ergodicity.lean#L604), [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993) | the constrained moves join any two hierarchies; the chain whose acceptance uses the probabilities of the labelled moves converges to the posterior (under Fréchet's theorem) |
-| Sec. VI | [`sec6_ergodic_printedChain`](Peixoto2017/Asymptotics/Chain.lean#L749), [`oneLabellingLaw_eq`](Peixoto2017/Asymptotics/Chain.lean#L732), [`sec6_ergodic_corrected`](Peixoto2017/Asymptotics/Chain.lean#L2066) | the chain as printed is reversible with respect to Eq. (74) with the partition prior divided by `B!`; with the factor `B'!/B!` in the acceptance it converges to Eq. (74) (under Fréchet's theorem) |
+| Sec. VI | [`sec6_constraint`](Peixoto2017/Asymptotics/Ergodicity.lean#L605), [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L994) | the constrained moves join any two hierarchies; the chain whose acceptance uses the probabilities of the labelled moves converges to the posterior |
+| Sec. VI | [`sec6_ergodic_printedChain`](Peixoto2017/Asymptotics/Chain.lean#L749), [`oneLabellingLaw_eq`](Peixoto2017/Asymptotics/Chain.lean#L732), [`sec6_ergodic_corrected`](Peixoto2017/Asymptotics/Chain.lean#L2064) | the chain as printed is reversible with respect to Eq. (74) with the partition prior divided by `B!`; with the factor `B'!/B!` in the acceptance it converges to Eq. (74) |
 | Secs. III E, VI, running times | [`sec3e_moveDelta_correct`](Peixoto2017/Costs.lean#L1487), [`sec3e_moveDelta_steps`](Peixoto2017/Costs.lean#L1516), [`sec6_sweep_steps`](Peixoto2017/Costs.lean#L3167), [`sec6_drawEq80_law`](Peixoto2017/Costs.lean#L3774) | for the moves that keep the number of groups, the change of the log-joint takes at most `8(k_i + 1)` steps and a sweep at most `21(N + E)`, whatever `B`; the proposal (80) is drawn in at most seven steps, with its law |
 | Eqs. (84)-(86) | [`equation84`](Peixoto2017/Comparison.lean#L163) ★, [`equation84_tsum`](Peixoto2017/Comparison.lean#L141) | the log-evidence is the average log-joint plus the posterior entropy |
 | Eqs. (91), (94)-(95) | [`equation91`](Peixoto2017/Evidence.lean#L710), [`equation95`](Peixoto2017/Evidence.lean#L744), [`equation94`](Peixoto2017/Evidence.lean#L974) | on a forest, the Bethe form of consistent marginals is a distribution with entropy `H_1`; Eq. (94) holds with equality when the posterior has the assumed form |
@@ -80,20 +80,6 @@ The theorems marked ★ are in the Challenge,
 The claims in running text are named by the labels of
 [`paper_routes.tsv`](docs/Peixoto2017/paper_routes.tsv), and every result with its dependencies is
 in [`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 8.
-
-## The assumed convergence theorem
-
-The paper states that positive proposals with the Metropolis-Hastings acceptance "guarantee that
-hierarchical partitions are eventually sampled from the correct posterior distribution". The
-formalization proves, for the chain on the labelled hierarchies whose acceptance uses the
-probabilities of the labelled moves ([`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993)), that its matrix is row-stochastic, irreducible
-under the paper's constrained moves, aperiodic and in detailed balance with the posterior. With the
-printed acceptance, which takes the probabilities of Eqs. (79)-(80), the chain is in detailed
-balance with another law (E17). The convergence of the powers of these matrices is the classical
-theorem for regular finite chains, which [`sec6_ergodic`](Peixoto2017/Asymptotics/Ergodicity.lean#L993) and the statements of convergence of E17
-take as the hypothesis [`External.Frechet1938.Convergence`](Peixoto2017/External/Frechet1938/Basic.lean#L33), by the maintainer's decision. It is a hypothesis of
-these statements, not an axiom, and is discharged once a library proves the theorem; a short route
-for these reversible chains is in [`REPORT.md`](docs/Peixoto2017/REPORT.md), Section 11.
 
 ## What the audit found
 
@@ -141,6 +127,7 @@ Eq. (38).
 | [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) (`NetworkScience`) | the multigraphs and their block counts; the count of pairings of half-edges by class pairs (Eqs. (1)-(3)); the numbers of multigraphs and directed multigraphs with given block counts (Peixoto 2012, Eqs. (42), (B2)); the Dirichlet integral; the multinomial count of words |
 | [lean4-netsci-community-detection](https://github.com/formal-network-science/lean4-netsci-community-detection) (`NetSciCommunityDetection`) | the library of the hub, which every paper of the hub requires |
 | [lean4-integer-partitions](https://github.com/vltanh/lean4-integer-partitions) (`IntegerPartitions`) | the recurrence of `q(m, n)`, Euler's recurrence, the bound `p(m) ≤ e^{π√(2m/3)}`, the dilogarithm, Szekeres's formula (by Canfield's proof), the theorems of Erdős and Lehner (by their proofs) and the Hardy-Ramanujan formula (by Flajolet and Sedgewick's saddle-point method) |
+| [lean4-markov-chains](https://github.com/vltanh/lean4-markov-chains) (`MarkovChains`) | the convergence of a primitive finite chain to its stationary law (Fréchet's theorem), by Doeblin's contraction |
 
 ## Palomar
 
@@ -169,7 +156,7 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 | --- | --- |
 | [`Peixoto2017/`](Peixoto2017) | the paper's library: `Defs` (the definitions of the Challenge), `Bridges`, `Model`, `Inference`, `PartitionPrior`, `DegreePrior`, [`Hierarchy`](palomar/Peixoto2017/Challenge.lean#L243), `Equivalence`, `Resolution`, `Sampling`, `Comparison`, `Evidence` (the approximation of the evidence), [`Costed`](Peixoto2017/Costed.lean#L19) and `Costs` (the running times), `AppendixA`, `AppendixB`, `GraphTool`, and the approximate claims in `Asymptotics/` |
 | [`Peixoto2017/Basic/`](Peixoto2017/Basic) | general mathematics, in Mathlib's namespaces |
-| [`Peixoto2017/External/`](Peixoto2017/External) | the cited results: Szekeres, Erdős and Lehner, Hardy and Ramanujan, and Fréchet's theorem as a hypothesis |
+| [`Peixoto2017/External/`](Peixoto2017/External) | the cited results: Szekeres, Erdős and Lehner, Hardy and Ramanujan, and Fréchet |
 | [`palomar/Peixoto2017/`](palomar/Peixoto2017) | the Palomar submission |
 | [`docs/Peixoto2017/`](docs/Peixoto2017) | the report, the credits, the routes |
 | [`scripts/`](scripts) | the audit, the route check and the checks of the documentation |

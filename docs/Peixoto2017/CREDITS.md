@@ -18,7 +18,10 @@ How this formalization was made, from the run log and the session transcripts.
   - to formalize the corrected form of each claim that is false as printed, with a theorem that
     refutes the printed form;
   - to keep the convergence theorem for regular finite chains (Fréchet 1938) as a named hypothesis
-    of the one statement that uses it, while a library that proves it cannot be required.
+    of the one statement that uses it, while a library that proves it cannot be required;
+  - then, once the package MarkovChains (lean4-markov-chains) proved that theorem by Doeblin's
+    contraction, to make the formalization unconditional: the repository requires the package,
+    and proves Fréchet's theorem from it.
 - Formalization: Claude Code 2.1.353, in the VS Code extension, with the model Claude Opus 5.5
   (`claude-opus-5-5`) for the main session and for every sub-agent, in one session. Another session
   of the same system, which maintains the collection, built the shared core in `NetworkScience`

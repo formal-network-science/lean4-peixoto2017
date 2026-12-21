@@ -182,7 +182,7 @@ meta def externalResults : List (String × Name) :=
    ("Erdős and Lehner 1941, partitions into few parts", ``External.ErdosLehner1941.fewParts),
    ("Erdős and Lehner 1941, limit law of the largest part", ``External.ErdosLehner1941.limitLaw),
    ("Hardy and Ramanujan 1918, asymptotic formula for p(m)", ``External.HardyRamanujan1918.partitionNumber_isEquivalent),
-   ("Fréchet 1938, convergence of regular finite chains (hypothesis)", ``External.Frechet1938.Convergence)]
+   ("Fréchet 1938, convergence of regular finite chains", ``External.Frechet1938.convergence)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=

@@ -59,10 +59,11 @@ The Metropolis-Hastings matrix (`mhMatrix`) of a proposal matrix `Q` that is pos
 move is row-stochastic, irreducible (from `sec6_constraint`), has a positive diagonal (the
 proposal of the current group, `s = r`, is a move that stays), hence is primitive, and has the
 posterior as its stationary law (detailed balance, `sec6_detailedBalance`). Its powers converge to
-the posterior by Fréchet 1938's convergence theorem for regular finite chains, taken here as the
-hypothesis `External.Frechet1938.Convergence`. Here the chain picks a level, an object and a target
-at random at each step; a sweep that visits the levels and the objects in a fixed order composes
-kernels that each keep the posterior stationary, and is not covered.
+the posterior by Fréchet 1938's convergence theorem for regular finite chains
+(`External.Frechet1938.convergence`, proved by Doeblin's contraction in the package
+MarkovChains). Here the chain picks a level, an object and a target at random at each step;
+a sweep that visits the levels and the objects in a fixed order composes kernels that each keep the
+posterior stationary, and is not covered.
 
 The proposal `Q` is a matrix on the labelled states, and the acceptance uses its own entries, the
 probabilities of the labelled transitions. The chain of Sec. VI as printed, whose acceptance uses
@@ -969,8 +970,7 @@ theorem sec6_ergodic_stationary (kind : DegreePriorKind) {E : ℕ} {A : Fin N �
 hierarchies of depth `L` of a multigraph `A` with `E` edges, with a row-stochastic proposal that
 gives every move a positive probability and the posterior as its target, samples the posterior
 eventually: from every state `x`, the probability of being at `y` after `n` steps tends to the
-posterior of `y`. Fréchet 1938's convergence theorem for regular finite chains is the
-hypothesis `hconv`, `External.Frechet1938.Convergence`.
+posterior of `y`.
 
 This is the convergence for a proposal on the labelled states, positive on every move, whose
 acceptance uses the proposal's own transition probabilities `Q x y` and `Q y x`. The chain of
@@ -988,10 +988,11 @@ composition of these kernels is not covered.
 
 Proof: the matrix is row-stochastic (`mhMatrix_mem_rowStochastic`) and primitive
 (`sec6_ergodic_primitive`: irreducible by `sec6_constraint`, with a positive diagonal), and the
-posterior is its stationary law (`sec6_ergodic_stationary`, by detailed balance); Fréchet's theorem
-gives the convergence. -/
-theorem sec6_ergodic (hconv : External.Frechet1938.Convergence) (kind : DegreePriorKind) {E : ℕ}
-    {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (hE : numEdges A = E)
+posterior is its stationary law (`sec6_ergodic_stationary`, by detailed balance); Fréchet 1938's
+convergence theorem for regular finite chains (`External.Frechet1938.convergence`) gives the
+convergence. -/
+theorem sec6_ergodic (kind : DegreePriorKind) {E : ℕ} {A : Fin N → Fin N → ℕ} (hA : IsAdj A)
+    (hE : numEdges A = E)
     (hQ : Q ∈ Matrix.rowStochastic ℝ _) (hmove : ∀ x y, x.Move y → 0 < Q x y)
     (x y : LabelledHierarchy N L) :
     Tendsto (fun n : ℕ ↦ (mhMatrix (hierarchyPosterior kind E A) Q ^ n) x y) atTop
@@ -999,8 +1000,8 @@ theorem sec6_ergodic (hconv : External.Frechet1938.Convergence) (kind : DegreePr
   have : Nonempty (LabelledHierarchy N L) := ⟨x⟩
   have hπ : ∀ z : LabelledHierarchy N L, 0 < hierarchyPosterior kind E A z :=
     hierarchyPosterior_pos kind hA hE
-  exact hconv _ _ (mhMatrix_mem_rowStochastic hπ hQ) (sec6_ergodic_primitive hπ hQ hmove)
-    (sec6_ergodic_stationary kind hA hE hQ) x y
+  exact External.Frechet1938.convergence _ _ (mhMatrix_mem_rowStochastic hπ hQ)
+    (sec6_ergodic_primitive hπ hQ hmove) (sec6_ergodic_stationary kind hA hE hQ) x y
 
 end Chain
 

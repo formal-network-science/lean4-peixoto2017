@@ -5,9 +5,7 @@ project:
   name: "Peixoto 2017: nonparametric Bayesian inference of the microcanonical stochastic block model"
   description: >-
     A Lean 4 formalization of Peixoto, "Nonparametric Bayesian inference of the microcanonical
-    stochastic block model" (Phys. Rev. E 95, 012317, 2017), conditional only in the limits of the
-    Markov chains of Sec. VI: the convergence theorem for regular finite chains (Frechet 1938) is
-    a named hypothesis of the statements that a chain converges to its stationary law.
+    stochastic block model" (Phys. Rev. E 95, 012317, 2017).
 
 
     Proved: the microcanonical degree-corrected block model and its counts of pairings; the
@@ -15,15 +13,17 @@ project:
     counts, flat and hierarchical, and their normalizations; the joint as graph-tool's description
     length; the canonical marginal likelihoods and their relation to the microcanonical model; the
     resolution limits, B_max proportional to sqrt N for the flat priors and to N/ln N for the
-    hierarchical one, with the constants; the Metropolis-Hastings sampler, its proposals and the
-    conditionals of each level; the decomposition of the evidence and the exact content of its
-    mean-field and Bethe approximations; the maximum-entropy degree laws of Appendix A and the
-    directed variants of Appendix B; and the paper's claims on running times, in a step-counting
-    model. The approximate claims are stated in precise forms, with explicit errors or limits.
-    The claims that are false as printed are proved in corrected form, most of them with a
-    theorem that refutes the printed form. The asymptotics of restricted partitions that the paper
-    cites (Hardy and Ramanujan, Szekeres, Erdos and Lehner) are proved in the package
-    IntegerPartitions.
+    hierarchical one, with the constants; the Metropolis-Hastings sampler, its proposals, the
+    conditionals of each level and the limits of its chains; the decomposition of the evidence and
+    the exact content of its mean-field and Bethe approximations; the maximum-entropy degree laws
+    of Appendix A and the directed variants of Appendix B; and the paper's claims on running times,
+    in a step-counting model. The approximate claims are stated in precise forms, with explicit
+    errors or limits. The claims that are false as printed are proved in corrected form, most of
+    them with a theorem that refutes the printed form. The results from prior work are proved: the
+    asymptotics of restricted partitions that the paper cites (Hardy and Ramanujan, Szekeres, Erdos
+    and Lehner) in the package IntegerPartitions, and the convergence theorem for regular finite
+    chains (Frechet 1938), on which the limits of the chains of Sec. VI rest, in the package
+    MarkovChains, by Doeblin's contraction.
 
 
     The results on data (Sec. VIII) are not formalized.
@@ -105,9 +105,11 @@ sources:
     location: "Gauthier-Villars, Paris (1938)"
     relationship: "background"
     note: >-
-      Assumed, by the maintainer's decision: the convergence theorem for regular finite chains, the
-      named hypothesis External.Frechet1938.Convergence of the statements on the limits of the
-      chains of Sec. VI (sec6_ergodic, sec6_ergodic_printedChain_tendsto, sec6_ergodic_corrected).
+      Not cited by the paper; cited here for the statement of the convergence theorem for regular
+      finite chains, on which the limits of the chains of Sec. VI rest (sec6_ergodic,
+      sec6_ergodic_printedChain_tendsto, sec6_ergodic_corrected). The theorem is proved by
+      Doeblin's contraction in the package MarkovChains (lean4-markov-chains) and restated in
+      Peixoto2017/External/Frechet1938 as External.Frechet1938.convergence.
   - title: "Stochastic blockmodels and community structure in networks"
     authors:
       - "Brian Karrer"
@@ -158,22 +160,21 @@ related_formalizations:
 
 status:
   scope: >-
-    Conditional only in the limits of the Markov chains of Sec. VI: sec6_ergodic (a
-    Metropolis-Hastings chain on the labelled hierarchies, whose acceptance uses the probabilities
-    of the labelled moves, converges to the posterior), sec6_ergodic_printedChain_tendsto (the
-    chain as printed converges to Eq. (74) with the partition prior divided by B!, E17) and
-    sec6_ergodic_corrected (the chain with the factor B'!/B! in the acceptance converges to
-    Eq. (74)) assume the convergence theorem for regular finite chains (Frechet 1938) as the named
-    hypothesis External.Frechet1938.Convergence, by the maintainer's decision; their detailed
-    balance and stationarity are proved, and so is the counterexample to the printed claim.
-    Every other mathematical claim of arXiv:1610.02703v4 is formalized and proved with no
-    assumption: the exact claims as printed or in corrected form, the approximate claims in
-    precise forms, the exact content of the evidence's approximation of Sec. VII, and the claims
-    on running times in a step-counting model, for the moves that keep the number of groups (for
-    the others the claim is false, E9). The cited asymptotics of restricted partitions are proved
-    in the package IntegerPartitions. Not formalized: the results on data (Sec. VIII), the
-    discussion (Sec. IX), numerical observations, heuristics and the complexity of other
-    algorithms (the report's Section 9).
+    Every mathematical claim of arXiv:1610.02703v4 is formalized and proved: the exact claims as
+    printed or in corrected form, the approximate claims in precise forms, the exact content of
+    the evidence's approximation of Sec. VII, the claims on running times in a step-counting
+    model, for the moves that keep the number of groups (for the others the claim is false, E9),
+    and the limits of the Markov chains of Sec. VI: sec6_ergodic (a Metropolis-Hastings chain on
+    the labelled hierarchies, whose acceptance uses the probabilities of the labelled moves,
+    converges to the posterior), sec6_ergodic_printedChain_tendsto (the chain as printed converges
+    to Eq. (74) with the partition prior divided by B!, E17) and sec6_ergodic_corrected (the chain
+    with the factor B'!/B! in the acceptance converges to Eq. (74)), with the counterexample to
+    the printed claim. Every result from prior work that the proofs use is proved: the cited
+    asymptotics of restricted partitions in the package IntegerPartitions, and the convergence
+    theorem for regular finite chains (Frechet 1938), on which the limits of the chains rest, in
+    the package MarkovChains by Doeblin's contraction. Not formalized: the results on data
+    (Sec. VIII), the discussion (Sec. IX), numerical observations, heuristics and the complexity of
+    other algorithms (the report's Section 9).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -201,7 +202,8 @@ automation:
         proved in a package of their own, with Flajolet and Sedgewick's Mellin expansion in the
         central step of the Hardy-Ramanujan formula; every claim formalized, approximate ones in
         precise forms, including Sec. VII's approximation and the running times; the false claims
-        in corrected form with refutations; Frechet's theorem as a named hypothesis.
+        in corrected form with refutations; Frechet's theorem first as a named hypothesis, then,
+        once the package MarkovChains proved it, proved from that package.
   spend_usd: "not tracked"
   notes: >-
     The maintainer chose the paper and the decisions above; Claude Code with Claude Opus 5.5 wrote
@@ -228,7 +230,10 @@ fidelity:
     q(m, n) <= p(m) in place of Eq. (36), whose source proves it in a window that excludes n
     proportional to m; Eq. (73) with the sharp form of Eq. (68) and the hierarchy's prior at real
     q; Eq. (76) from the factorization by levels, since the second equality of Eq. (75) is false;
-    Eq. (A1)'s maximality by the Gibbs inequality; lambda -> 0 from the condensate at degree 0.
+    Eq. (A1)'s maximality by the Gibbs inequality; lambda -> 0 from the condensate at degree 0;
+    the convergence of the chains of Sec. VI, which the paper asserts from their ergodicity
+    without a convergence theorem, from Frechet's theorem (proved by Doeblin's contraction), with
+    the aperiodicity that it needs given by the proposal of the current group.
     Readings: networks as symmetric matrices of edge counts with even diagonal; "approximately"
     as explicit errors or limits; the resolution limits as limits of the exact maximizers of the
     exact joint; the Bethe form exact on simple forests; running times as step counts on a model
@@ -400,4 +405,5 @@ acknowledgements: >-
   functions, Mellin transforms, measure theory, finite combinatorics). The multigraphs,
   partitions and pairing counts of the collection's root library, lean4-netsci (NetworkScience),
   and the library of the community-detection hub. The package IntegerPartitions for the
-  asymptotics of restricted partitions.
+  asymptotics of restricted partitions. The package MarkovChains (lean4-markov-chains) for the
+  convergence of regular finite chains.
