@@ -28,7 +28,8 @@ row-stochastic matrix `P` on a finite nonempty set of states that is regular (pr
 has all its entries positive; equivalently, irreducible with circuits of lengths of greatest common
 divisor one) and a stationary law `π` of `P` (a probability vector with `π P = π`), the `N`-step
 transition probabilities `(P ^ N) i j` tend to `π j`. A proposition, taken as a hypothesis by
-`Peixoto2017.sec6_ergodic`. -/
+`Peixoto2017.sec6_ergodic`, `Peixoto2017.sec6_ergodic_printedChain_tendsto` and
+`Peixoto2017.sec6_ergodic_corrected`. -/
 def Convergence : Prop :=
   ∀ (S : Type) [Fintype S] [DecidableEq S] [Nonempty S] (P : Matrix S S ℝ),
     P ∈ Matrix.rowStochastic ℝ S → P.IsPrimitive → ∀ {π : S → ℝ},

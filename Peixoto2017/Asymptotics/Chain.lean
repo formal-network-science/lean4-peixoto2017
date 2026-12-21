@@ -20,16 +20,17 @@ proposals with nonzero probability for every target, with the Metropolis-Hasting
 sufficient to guarantee that hierarchical partitions are eventually sampled from the correct
 posterior distribution" (`peixoto2017:sec6:ergodic`). Sec. VII takes the posterior
 `P(A, {b_l})/P(A)` to be the law of the partitions that the algorithm gives. The printed claim
-fails: the chain as printed samples another law (`sec6_ergodic_printed_false`,
-`sec6_ergodic_printed_false_labelled`). This module states the chain as printed, the law it
-samples, the counterexample, and the corrected chain, which samples Eq. (74).
+fails: the chain as printed does not sample Eq. (74) (`sec6_ergodic_printed_false`,
+`sec6_ergodic_printed_false_labelled`, `sec6_ergodic_printed_false_sweep`). This module states the
+chain as printed, its stationary law, the counterexample, and the corrected chain, which samples
+Eq. (74).
 
 ## Labelled and unlabelled partitions
 
 Eq. (74) is a law on the labelled partitions: the prior of Eq. (23), with `P(b | n) = ∏_r n_r!/N!`,
 `P(n | B)` and `P(B) = 1/N`, sums to one over the numbers `B` from `1` to `N` and the maps of the
-nodes onto `Fin B`, and each labelling of a partition is counted apart (`labelledLaw`,
-`hierarchyPosterior_eq_labelledLaw`). The joint does not depend on the labels
+nodes onto `Fin B` (`equation23_sum`), each labelling of a partition being counted apart
+(`labelledLaw`, `hierarchyPosterior_eq_labelledLaw`). The joint does not depend on the labels
 (`depthTwoJoint_relabelInvariant`), and a partition into `B` groups has `B!` labellings
 (`UnlabelledPartition.card_labellings`), so the law that Eq. (74) gives to the unlabelled
 partitions (`labelledLawImage`, `depthTwoPosterior`) weighs a partition into `B` groups by `B!`
@@ -43,47 +44,55 @@ group, and Eq. (77) accepts the move to `s` with the probability
 logarithms of the joint at the current labelling (Eq. (78)) and `P(b_i = r → s)`,
 `P(b_i = s → r)` are the probabilities of Eqs. (79)-(80) of the move and of its reverse. The
 paper does not say which label the new group takes, nor how the labels change when a group
-empties: the chain on the labelled partitions is stated for every rule for the labels
+empties: the move on the labelled partitions is stated for every deterministic rule for the labels
 (`LabelRule`, `printedLabelledKernel`), among them the library's rule, whose moves are those of
 `sec6_ergodic` (`LabelRule.library`, `LabelRule.library_move_iff`). The joint and the proposals
 do not depend on the labels (`depthTwoJoint_relabelInvariant`, `MoveProposal.uniform_equivariant`,
-`MoveProposal.smart_equivariant`), so, whatever the rule, the probability that a move leads from a
-labelled partition to the labellings of an unlabelled partition depends only on the two
-unlabelled partitions (`printedLabelledKernel_lump`): the labelled chain lumps onto a chain on
-the unlabelled partitions (`printedKernel`, `printedChain`, `printedKernel_apply_of_ne`). It is
-the Metropolis-Hastings chain of the joint of one labelling, reversible with respect to the law
-proportional to it (`sec6_ergodic_printedChain`), to which it converges
-(`sec6_ergodic_printedChain_tendsto`). That law is the one that Eq. (74) gives when the joint of
-a partition into `B` groups is divided by `B!` (`oneLabellingLaw_eq`).
+`MoveProposal.smart_equivariant`), so, whatever the rule, the probability that the move of a node
+leads from a labelled partition to the labellings of an unlabelled partition depends only on the
+two unlabelled partitions: the move of each node, and the chain that moves a node chosen at
+random, lump onto chains on the unlabelled partitions (`printedLabelledKernel_lump`,
+`printedLabelledChain_lump`; `printedKernel`, `printedChain`, `printedKernel_apply_of_ne`). These
+are Metropolis-Hastings chains of the joint of one labelling, reversible with respect to the law
+proportional to it (`sec6_ergodic_printedChain`), and the chain converges to that law, conditional
+on Fréchet's theorem as `sec6_ergodic` is (`sec6_ergodic_printedChain_tendsto`). That law is the
+one that Eq. (74) gives when the joint of a partition into `B` groups is divided by `B!`
+(`oneLabellingLaw_eq`).
 
 ## The counterexample
 
 For two nodes joined by one edge, at depth two (the bottom partition, and above it the top level
-with one group), the chain as printed gives the partition into two groups the probability `1/7`
-(`1/5` with the uniform prior of the degrees), and Eq. (74) gives it `1/4` (`1/3`): the odds of
-the partition into two groups against the partition into one are twice as large under Eq. (74).
-Eq. (74) is a stationary law neither of the move of either node nor of the chain that picks a
-node at random, on the unlabelled partitions (`sec6_ergodic_printed_false`) and on the labelled
-ones, whatever the rule for the labels (`sec6_ergodic_printed_false_labelled`).
+with one group), the law proportional to the joint of one labelling gives the partition into two
+groups the probability `1/7` (`1/5` with the uniform prior of the degrees), and Eq. (74) gives it
+`1/4` (`1/3`): the odds of the partition into two groups against the partition into one are twice
+as large under Eq. (74). Eq. (74) is a stationary law neither of the move of either node nor of
+the chain that picks a node at random, on the unlabelled partitions (`sec6_ergodic_printed_false`)
+and on the labelled ones, whatever the rule for the labels (`sec6_ergodic_printed_false_labelled`),
+nor of any sweep, that is any composition of the moves of the nodes in any order
+(`sec6_ergodic_printed_false_sweep`).
 
 ## The corrected chain
 
 Multiplying the ratio of Eq. (77) by `B'!/B!`, where `B` and `B'` are the numbers of groups before
 and after the move (the factor `B + 1` for a move that creates a group, `1/B` for a move that
-empties one, `1` otherwise), gives a chain reversible with respect to the law that Eq. (74) gives
-to the unlabelled partitions (`sec6_ergodic_correctedChain`), which it samples eventually
-(`sec6_ergodic_corrected`, conditional on Fréchet's theorem as `sec6_ergodic` is).
+empties one, `1` otherwise), that is running the chain as printed with the joint multiplied by `B!`
+(`correctedKernel_eq_printedKernel`), gives a chain reversible with respect to the law that
+Eq. (74) gives to the unlabelled partitions (`sec6_ergodic_correctedChain`), which converges to it,
+conditional on Fréchet's theorem (`sec6_ergodic_corrected`).
 
 ## Scope
 
-One level moves: in general any level whose joint, as a function of its labelled partition, does
-not depend on the labels, with the other levels fixed; for the model, the bottom level at depth
-two, where the top level has one group and the moves are not constrained (`depthTwoJoint`). The
-chain picks a node uniformly at random at each step, and each node's kernel is reversible on its
-own. The library's `sec6_ergodic` states a different reading, at every depth: a
-Metropolis-Hastings chain on the labelled hierarchies with the same moves, whose acceptance uses
-the probabilities of the labelled moves (zero for a move that no single move undoes) instead of
-those of Eqs. (79)-(80), and whose stationary law is Eq. (74) on the labelled hierarchies. -/
+One level moves, freely: a level whose joint, as a function of its labelled partition, does not
+depend on the labels, every group and the new one being a possible target; for the model, the
+bottom level at depth two, below a top level with one group (`depthTwoJoint`). A level below a
+level with several groups is not covered: its moves are constrained (`sec6_constraint`), and
+relabelling it relabels the level above. The general results are stated for the move of each node
+and for the chain that picks a node uniformly at random at each step; the paper attempts one move
+for each node in turn, in sweeps, and sweeps are covered by the counterexample at two nodes. The
+library's `sec6_ergodic` states a different reading, at every depth: a Metropolis-Hastings chain on
+the labelled hierarchies with the same moves, whose acceptance uses the probabilities of the
+labelled moves (zero for a move that no single move undoes) instead of those of Eqs. (79)-(80),
+and whose stationary law is Eq. (74) on the labelled hierarchies. -/
 
 @[expose] public section
 
@@ -658,7 +667,10 @@ theorem printedKernel_apply_of_ne (J : LevelJoint N) (q : MoveProposal N) (i : F
   unfold mhStep
   rw [h1, h2]
 
-/-- The chain of Sec. VI as printed, a node chosen uniformly at random at each step. -/
+/-- The chain that moves a node chosen uniformly at random at each step, each move being that of
+Sec. VI as printed. The random choice of the node is this formalization's: the paper attempts one
+move for each node in turn, in sweeps, which the counterexample covers at two nodes
+(`sec6_ergodic_printed_false_sweep`). -/
 noncomputable def printedChain (J : LevelJoint N) (q : MoveProposal N) :
     Matrix (UnlabelledPartition N) (UnlabelledPartition N) ℝ :=
   (N : ℝ)⁻¹ • ∑ i, printedKernel J q i
@@ -891,7 +903,8 @@ Fréchet 1938's convergence theorem for regular finite chains is the hypothesis 
 Proof: the moves of single nodes join any two unlabelled partitions through the partition into
 one group, and a move whose reverse is proposed with positive probability is accepted with
 positive probability, so the chain is irreducible; the proposal of the current group stays, so its
-diagonal is positive; it is primitive, its stationary law is `oneLabellingLaw J`
+diagonal is positive (aperiodicity, which the convergence needs beyond the paper's argument); it
+is primitive, its stationary law is `oneLabellingLaw J`
 (`sec6_ergodic_printedChain`), and Fréchet's theorem gives the convergence. -/
 theorem sec6_ergodic_printedChain_tendsto (hconv : External.Frechet1938.Convergence)
     (hN : 0 < N) {J : LevelJoint N}
@@ -908,10 +921,10 @@ theorem sec6_ergodic_printedChain_tendsto (hconv : External.Frechet1938.Converge
 
 /-! ## The chain as printed, on the labelled partitions -/
 
-/-- A rule for the labels after a move of Sec. VI: from the labelled partition `x`, the move of node
-`i` to the target `s` (one of the groups of `x`, or the new group) gives a labelled partition
-whose groups are those of the move. The paper does not fix the rule: which label the new group
-takes, and how the labels change when a group empties. -/
+/-- A deterministic rule for the labels after a move of Sec. VI: from the labelled partition `x`,
+the move of node `i` to the target `s` (one of the groups of `x`, or the new group) gives a
+labelled partition whose groups are those of the move. The paper does not fix the rule: which
+label the new group takes, and how the labels change when a group empties. -/
 structure LabelRule (N : ℕ) where
   /-- The labelled partition after the move of node `i` to the target `s`. -/
   next : (x : LabelledPartition N) → Fin N → Fin (x.1 + 1) → LabelledPartition N
@@ -937,8 +950,8 @@ noncomputable def printedLabelledKernel (J : LevelJoint N) (q : MoveProposal N) 
   Matrix.of fun x y => if x = y then 1 - ∑ z ∈ univ.erase x, printedLabelledStep J q R i x z
     else printedLabelledStep J q R i x y
 
-/-- The chain of Sec. VI as printed on the labelled partitions, a node chosen uniformly at random
-at each step. -/
+/-- The chain on the labelled partitions that moves a node chosen uniformly at random at each step,
+each move being that of Sec. VI as printed with the rule `R` for the labels. -/
 noncomputable def printedLabelledChain (J : LevelJoint N) (q : MoveProposal N) (R : LabelRule N) :
     Matrix (LabelledPartition N) (LabelledPartition N) ℝ :=
   (N : ℝ)⁻¹ • ∑ i, printedLabelledKernel J q R i
@@ -1019,6 +1032,19 @@ theorem printedLabelledKernel_lump {J : LevelJoint N} (hJ : J.RelabelInvariant)
       rw [sum_fiberwise univ (fun y : LabelledPartition N => forgetLabels y.2.1), hrow1, hrow2]
     exact eq_of_sum_eq_of_ne hsum fun P'' hne => lump_of_ne hJ hq R i x hne
   · exact lump_of_ne hJ hq R i x hP'
+
+/-- **Sec. VI** (`peixoto2017:sec6:ergodic`), the labels do not matter, for the chain that moves a
+node chosen uniformly at random. For a joint and a proposal that do not depend on the labels, and
+whatever the rule for the labels, the chain on the labelled partitions lumps onto `printedChain`. -/
+theorem printedLabelledChain_lump {J : LevelJoint N} (hJ : J.RelabelInvariant)
+    {q : MoveProposal N} (hq : q.Equivariant) (R : LabelRule N) (x : LabelledPartition N)
+    (P' : UnlabelledPartition N) :
+    ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', printedLabelledChain J q R x y =
+      printedChain J q (forgetLabels x.2.1) P' := by
+  simp only [printedLabelledChain, printedChain, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul,
+    ← mul_sum]
+  rw [sum_comm]
+  simp only [printedLabelledKernel_lump hJ hq R]
 
 /-- The labelled partition with the labels `f j : ℕ` renumbered `0, 1, …` in increasing order:
 the groups are those of `f`, and the labels keep their order. -/
@@ -1743,21 +1769,28 @@ private theorem isStationary_lump {K : Matrix (LabelledPartition N) (LabelledPar
       _ = ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', π y :=
           sum_congr rfl fun y _ => congrFun h2 y
 
+/-- The law that Eq. (74) on the labelled partitions gives to the unlabelled partitions. -/
+private theorem sum_labelledLaw (J : LevelJoint N) :
+    (fun P => ∑ x : LabelledPartition N with forgetLabels x.2.1 = P, labelledLaw J x) =
+      labelledLawImage J := by
+  funext P
+  rw [labelledLawImage]
+  simp only [labelledLaw, ← sum_div]
+
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), the printed claim fails on the labelled partitions.
 The paper's chain moves labels, and does not say which label the new group takes or how the labels
 change when a group empties. For two nodes joined by one edge, at depth two, with any prior of the
-degrees, any rule for the labels (the library's rule `LabelRule.library`, whose moves are those of
-`sec6_ergodic` by `LabelRule.library_move_iff`, among them) and any proposal that does not depend on
-the labels and gives every group and the new one a positive probability, Eq. (74) on the labelled
-partitions (`labelledLaw`, `hierarchyPosterior_eq_labelledLaw`) is a stationary law neither of the
-move of either node nor of the chain as printed: "if the moves at the individual levels are
-reversible, the overall distribution will correspond to the desired full posterior of Eq. (74)"
-fails for these moves. The labelled chain lumps onto the unlabelled one
-(`printedLabelledKernel_lump`), so a stationary law of the labelled chain gives one of the
-unlabelled chain, and Eq. (74) gives `depthTwoPosterior`, which is not one
-(`sec6_ergodic_printed_false`). The chain of `sec6_ergodic`, with the same moves at depth two,
-samples Eq. (74) because its acceptance uses the probabilities of the labelled moves instead of
-those of Eqs. (79)-(80). -/
+degrees, any deterministic rule for the labels (the library's rule `LabelRule.library`, whose
+moves are those of `sec6_ergodic` by `LabelRule.library_move_iff`, among them) and any proposal
+that does not depend on the labels and gives every group and the new one a positive probability,
+Eq. (74) on the labelled partitions (`labelledLaw`, `hierarchyPosterior_eq_labelledLaw`) is a
+stationary law neither of the move of either node nor of the chain that moves a node chosen at
+random: the chain as printed does not sample Eq. (74) on the labelled partitions either. The
+labelled chains lump onto the unlabelled ones (`printedLabelledKernel_lump`,
+`printedLabelledChain_lump`), so a stationary law of a labelled chain gives one of the unlabelled
+chain, and Eq. (74) gives `depthTwoPosterior`, which is not one (`sec6_ergodic_printed_false`).
+The chain of `sec6_ergodic`, with the same moves at depth two, samples Eq. (74): its acceptance
+uses the probabilities of the labelled moves instead of those of Eqs. (79)-(80). -/
 theorem sec6_ergodic_printed_false_labelled (kind : DegreePriorKind) (R : LabelRule 2)
     {q : MoveProposal 2} (hq : q.Equivariant)
     (hqpos : ∀ (B : ℕ) (b : Fin 2 → Fin B) i s, Function.Surjective b → 0 < q B b i s) :
@@ -1767,19 +1800,179 @@ theorem sec6_ergodic_printed_false_labelled (kind : DegreePriorKind) (R : LabelR
         (labelledLaw (depthTwoJoint kind 1 A₂)) := by
   have hJinv := depthTwoJoint_relabelInvariant kind 1 A₂
   obtain ⟨-, -, hker, hchain⟩ := sec6_ergodic_printed_false kind hqpos
-  -- the image of Eq. (74) on the labelled partitions is Eq. (74) on the unlabelled ones
-  have himage : (fun P => ∑ x : LabelledPartition 2 with forgetLabels x.2.1 = P,
-      labelledLaw (depthTwoJoint kind 1 A₂) x) = depthTwoPosterior kind 1 A₂ := by
-    funext P
-    rw [depthTwoPosterior_eq, labelledLawImage]
-    simp only [labelledLaw, ← sum_div]
-  have hlumpK := printedLabelledKernel_lump hJinv hq R
-  refine ⟨fun i h => hker i (himage ▸ isStationary_lump (hlumpK i) h), fun h => hchain
-    (himage ▸ isStationary_lump (fun x P' => ?_) h)⟩
-  simp only [printedLabelledChain, printedChain, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul,
-    ← mul_sum]
+  have himage :=
+    (sum_labelledLaw (depthTwoJoint kind 1 A₂)).trans (depthTwoPosterior_eq kind 1 A₂).symm
+  exact ⟨fun i h => hker i (himage ▸ isStationary_lump (printedLabelledKernel_lump hJinv hq R i) h),
+    fun h => hchain (himage ▸ isStationary_lump (printedLabelledChain_lump hJinv hq R) h)⟩
+
+/-! ### Sweeps -/
+
+/-- The identity matrix lumps onto the identity matrix. -/
+private theorem lump_one (x : LabelledPartition N) (P' : UnlabelledPartition N) :
+    ∑ y : LabelledPartition N with forgetLabels y.2.1 = P',
+        (1 : Matrix (LabelledPartition N) (LabelledPartition N) ℝ) x y =
+      (1 : Matrix (UnlabelledPartition N) (UnlabelledPartition N) ℝ) (forgetLabels x.2.1) P' := by
+  simp only [Matrix.one_apply, sum_ite_eq, mem_filter, mem_univ, true_and]
+
+/-- A product of chains that lump lumps onto the product. -/
+private theorem lump_mul {K₁ K₂ : Matrix (LabelledPartition N) (LabelledPartition N) ℝ}
+    {U₁ U₂ : Matrix (UnlabelledPartition N) (UnlabelledPartition N) ℝ}
+    (h₁ : ∀ x P', ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', K₁ x y =
+      U₁ (forgetLabels x.2.1) P')
+    (h₂ : ∀ x P', ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', K₂ x y =
+      U₂ (forgetLabels x.2.1) P')
+    (x : LabelledPartition N) (P' : UnlabelledPartition N) :
+    ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', (K₁ * K₂) x y =
+      (U₁ * U₂) (forgetLabels x.2.1) P' := by
+  simp only [Matrix.mul_apply]
   rw [sum_comm]
-  simp only [hlumpK]
+  simp only [← mul_sum, h₂]
+  rw [← sum_fiberwise univ (fun z : LabelledPartition N => forgetLabels z.2.1)]
+  refine sum_congr rfl fun P'' _ => ?_
+  rw [sum_congr rfl fun z hz => by rw [(mem_filter.1 hz).2], ← sum_mul, h₁]
+
+/-- The composition of the moves of the nodes of a list lumps onto the composition of their
+unlabelled moves. -/
+private theorem lump_list_prod {K : Fin N → Matrix (LabelledPartition N) (LabelledPartition N) ℝ}
+    {U : Fin N → Matrix (UnlabelledPartition N) (UnlabelledPartition N) ℝ}
+    (h : ∀ i x P', ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', K i x y =
+      U i (forgetLabels x.2.1) P') (l : List (Fin N)) (x : LabelledPartition N)
+    (P' : UnlabelledPartition N) :
+    ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', (l.map K).prod x y =
+      (l.map U).prod (forgetLabels x.2.1) P' := by
+  induction l generalizing x P' with
+  | nil => exact lump_one x P'
+  | cons i l ih => exact lump_mul (h i) (fun x P' => ih x P') x P'
+
+/-- The proposal to stay in the own group gives the diagonal of the proposal matrix a positive
+entry. -/
+private theorem moveProposalMatrix_self_pos {q : MoveProposal N}
+    (hqpos : ∀ (B : ℕ) (b : Fin N → Fin B) i s, Function.Surjective b → 0 < q B b i s)
+    (i : Fin N) (P : UnlabelledPartition N) : 0 < moveProposalMatrix q i P P := by
+  have hstay : forgetLabels (moveLabel P.labelling i (P.labelling i).castSucc) = P := by
+    rw [forgetLabels_moveLabel_self, P.forgetLabels_labelling]
+  simp only [moveProposalMatrix, Matrix.of_apply]
+  refine (hqpos _ P.labelling i (P.labelling i).castSucc P.labelling_surjective).trans_le ?_
+  calc q _ P.labelling i (P.labelling i).castSucc
+      = if forgetLabels (moveLabel P.labelling i (P.labelling i).castSucc) = P
+        then q _ P.labelling i (P.labelling i).castSucc else 0 := (ite_eq_left hstay).symm
+    _ ≤ _ := single_le_sum (f := fun s => if forgetLabels (moveLabel P.labelling i s) = P
+        then q _ P.labelling i s else 0)
+        (fun s _ => by
+          split_ifs
+          exacts [(hqpos _ _ _ _ P.labelling_surjective).le, le_rfl]) (mem_univ _)
+
+private theorem cases_two (P : UnlabelledPartition 2) : P = onePart ∨ P = twoParts := by
+  have hP := mem_univ P
+  rw [univ_two, mem_insert, mem_singleton] at hP
+  exact hP
+
+/-- A product of matrices with positive entries has positive entries. -/
+private theorem list_prod_pos {S ι : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+    {K : ι → Matrix S S ℝ} (hK : ∀ i x y, 0 < K i x y) :
+    ∀ l : List ι, l ≠ [] → ∀ x y, 0 < (l.map K).prod x y
+  | [], hl, _, _ => absurd rfl hl
+  | [i], _, x, y => by simpa using hK i x y
+  | i :: j :: l, _, x, y => by
+    rw [List.map_cons, List.prod_cons, Matrix.mul_apply]
+    exact sum_pos (fun z _ => mul_pos (hK i x z) (list_prod_pos hK (j :: l) (by simp) z y))
+      univ_nonempty
+
+/-- A law that each matrix keeps is kept by their products. -/
+private theorem vecMul_list_prod {S ι : Type*} [Fintype S] [DecidableEq S]
+    {K : ι → Matrix S S ℝ} {π : S → ℝ} (h : ∀ i, Matrix.vecMul π (K i) = π) :
+    ∀ l : List ι, Matrix.vecMul π (l.map K).prod = π
+  | [] => by simp
+  | i :: l => by rw [List.map_cons, List.prod_cons, ← Matrix.vecMul_vecMul, h, vecMul_list_prod h l]
+
+/-- **Sec. VI** (`peixoto2017:sec6:ergodic`), the printed claim fails for sweeps. The paper attempts
+"one move for each node in the network, such a 'sweep'". For two nodes joined by one edge, at
+depth two, with any prior of the degrees and any proposal that is a probability distribution
+giving every group and the new one a positive probability, no composition of the moves of the
+nodes, in any order and with any repetitions (the moves of the nodes of a nonempty list, applied
+in its order), has Eq. (74) as a stationary law: on the unlabelled partitions, and on the labelled
+ones for every rule for the labels when the proposal does not depend on the labels.
+
+Proof: on the two unlabelled partitions, each node's move has all its entries positive and keeps
+the law proportional to the joint of one labelling (`sec6_ergodic_printedChain`), so a
+composition has positive entries, and that law, which differs from Eq. (74), is its only
+stationary law; the labelled compositions lump onto the unlabelled ones. -/
+theorem sec6_ergodic_printed_false_sweep (kind : DegreePriorKind) {q : MoveProposal 2}
+    (hqpos : ∀ (B : ℕ) (b : Fin 2 → Fin B) i s, Function.Surjective b → 0 < q B b i s)
+    (hq1 : ∀ (B : ℕ) (b : Fin 2 → Fin B) i, Function.Surjective b → ∑ s, q B b i s = 1)
+    (l : List (Fin 2)) (hl : l ≠ []) :
+    ¬ IsStationary (l.map (printedKernel (depthTwoJoint kind 1 A₂) q)).prod
+        (depthTwoPosterior kind 1 A₂) ∧
+      (q.Equivariant → ∀ R : LabelRule 2,
+        ¬ IsStationary (l.map (printedLabelledKernel (depthTwoJoint kind 1 A₂) q R)).prod
+          (labelledLaw (depthTwoJoint kind 1 A₂))) := by
+  set J := depthTwoJoint kind 1 A₂ with hJ_def
+  have hJinv := depthTwoJoint_relabelInvariant kind 1 A₂
+  have hJ : ∀ (B : ℕ) (b : Fin 2 → Fin B), Function.Surjective b → 0 < J B b :=
+    depthTwoJoint_pos kind isAdj_A₂ (by decide) (by norm_num)
+  have hπ : ∀ P : UnlabelledPartition 2, 0 < P.joint J := fun P => hJ _ _ P.labelling_surjective
+  have hq0 : ∀ (B : ℕ) (b : Fin 2 → Fin B) i s, Function.Surjective b → 0 ≤ q B b i s :=
+    fun B b i s hb => (hqpos B b i s hb).le
+  obtain ⟨hK, -⟩ := sec6_ergodic_printedChain (by norm_num) hJ hq0 hq1
+  have hQ := moveProposalMatrix_mem_rowStochastic hq0 hq1
+  -- each node's move has all its entries positive
+  have hpos : ∀ i (P P' : UnlabelledPartition 2), 0 < printedKernel J q i P P' := by
+    have h21 : ∀ i, 0 < printedKernel J q i twoParts onePart := fun i =>
+      mhMatrix_twoParts_onePart hπ hqpos i
+    have h12 : ∀ i, 0 < printedKernel J q i onePart twoParts := fun i => by
+      have h : onePart.joint J * printedKernel J q i onePart twoParts =
+          twoParts.joint J * printedKernel J q i twoParts onePart :=
+        mhMatrix_isReversible hπ (hQ i).1 onePart twoParts
+      have h' : 0 < onePart.joint J * printedKernel J q i onePart twoParts := by
+        rw [h]
+        exact mul_pos (hπ _) (h21 i)
+      exact pos_of_mul_pos_right h' (hπ _).le
+    have hdiag : ∀ i P, 0 < printedKernel J q i P P := fun i P =>
+      (moveProposalMatrix_self_pos hqpos i P).trans_le (le_mhMatrix_self (hQ i) P)
+    intro i P P'
+    rcases cases_two P with rfl | rfl <;> rcases cases_two P' with rfl | rfl
+    · exact hdiag i _
+    · exact h12 i
+    · exact h21 i
+    · exact hdiag i _
+  -- the composition: row-stochastic, positive, and keeping the law of one labelling
+  set M := (l.map (printedKernel J q)).prod with hM_def
+  have hMs : M ∈ Matrix.rowStochastic ℝ (UnlabelledPartition 2) :=
+    Submonoid.list_prod_mem _ fun K hK' => by
+      obtain ⟨i, -, rfl⟩ := List.mem_map.1 hK'
+      exact (hK i).1
+  have hMpos : ∀ P P', 0 < M P P' := list_prod_pos hpos l hl
+  have hstatK : ∀ i, Matrix.vecMul (oneLabellingLaw J) (printedKernel J q i) =
+      oneLabellingLaw J := fun i => (isStationary_of_isReversible (hK i).1 hπ
+        (mhMatrix_isReversible hπ (hQ i).1)).1.2.2
+  have hstatM : Matrix.vecMul (oneLabellingLaw J) M = oneLabellingLaw J :=
+    vecMul_list_prod hstatK l
+  -- the balance at the partition into two groups
+  have hZ : 0 < onePart.joint J + twoParts.joint J := add_pos (hπ _) (hπ _)
+  have hrow : ∑ P, M twoParts P = 1 := Matrix.sum_row_of_mem_rowStochastic hMs twoParts
+  have hrev : onePart.joint J * M onePart twoParts = twoParts.joint J * M twoParts onePart := by
+    have h : ∑ P, oneLabellingLaw J P * M P twoParts = oneLabellingLaw J twoParts :=
+      congrFun hstatM twoParts
+    have hrow' := hrow
+    rw [sum_two] at h hrow'
+    simp only [oneLabellingLaw, sum_two] at h
+    field_simp at h
+    have h2 := congrArg (fun t => twoParts.joint J * t) hrow'
+    simp only [mul_add, mul_one] at h2
+    linarith
+  have hZ' :
+      (0 : ℝ) < (#onePart.parts)! * onePart.joint J + (#twoParts.parts)! * twoParts.joint J :=
+    add_pos (mul_pos (by positivity) (hπ _)) (mul_pos (by positivity) (hπ _))
+  have hpost : ∀ P, depthTwoPosterior kind 1 A₂ P = (#P.parts)! * P.joint J /
+      ((#onePart.parts)! * onePart.joint J + (#twoParts.parts)! * twoParts.joint J) := fun P => by
+    rw [depthTwoPosterior_eq, labelledLawImage_eq hJinv, sum_two]
+  have hunl : ¬ IsStationary M (depthTwoPosterior kind 1 A₂) :=
+    not_isStationary_two hrow (hπ twoParts) hrev (hMpos _ _) hZ'
+      (by rw [hpost, card_onePart]; simp) (by rw [hpost, card_twoParts]; norm_num)
+  refine ⟨hunl, fun hq R h => hunl ?_⟩
+  have himage := (sum_labelledLaw J).trans (depthTwoPosterior_eq kind 1 A₂).symm
+  exact himage ▸ isStationary_lump (lump_list_prod
+    (fun i => printedLabelledKernel_lump hJinv hq R i) l) h
 
 /-! ## The corrected chain -/
 
@@ -1792,10 +1985,26 @@ noncomputable def correctedKernel (J : LevelJoint N) (q : MoveProposal N) (i : F
     Matrix (UnlabelledPartition N) (UnlabelledPartition N) ℝ :=
   mhMatrix (fun P => ((#P.parts)! : ℝ) * P.joint J) (moveProposalMatrix q i)
 
-/-- The corrected chain, a node chosen uniformly at random at each step. -/
+/-- The corrected chain, a node chosen uniformly at random at each step (this formalization's
+choice; the paper attempts one move for each node in turn, in sweeps). -/
 noncomputable def correctedChain (J : LevelJoint N) (q : MoveProposal N) :
     Matrix (UnlabelledPartition N) (UnlabelledPartition N) ℝ :=
   (N : ℝ)⁻¹ • ∑ i, correctedKernel J q i
+
+/-- The corrected chain is the chain as printed with the joint of a partition into `B` groups
+multiplied by `B!`, the number of its labellings. -/
+theorem correctedKernel_eq_printedKernel (J : LevelJoint N) (q : MoveProposal N) (i : Fin N) :
+    correctedKernel J q i = printedKernel (fun B b => (B ! : ℝ) * J B b) q i ∧
+      correctedChain J q = printedChain (fun B b => (B ! : ℝ) * J B b) q :=
+  ⟨rfl, rfl⟩
+
+/-- The law proportional to the joint multiplied by `B!` at one labelling is the law that Eq. (74)
+gives to the unlabelled partitions. -/
+private theorem oneLabellingLaw_factorial {J : LevelJoint N} (hJ : J.RelabelInvariant) :
+    oneLabellingLaw (fun B b => (B ! : ℝ) * J B b) = labelledLawImage J := by
+  funext P
+  rw [labelledLawImage_eq hJ]
+  rfl
 
 /-- The move of node `i` in the corrected chain: a target `s` that changes the partition `P` into
 `P'` leads to `P'` with the probability of proposing `s` times the acceptance of Eq. (77)
@@ -1830,22 +2039,13 @@ theorem sec6_ergodic_correctedChain (hN : 0 < N) {J : LevelJoint N} (hJinv : J.R
       correctedChain J q ∈ Matrix.rowStochastic ℝ (UnlabelledPartition N) ∧
       IsReversible (correctedChain J q) (labelledLawImage J) ∧
       IsStationary (correctedChain J q) (labelledLawImage J) := by
-  have : Nonempty (UnlabelledPartition N) := ⟨⊥⟩
-  have hπ : ∀ P : UnlabelledPartition N, 0 < ((#P.parts)! : ℝ) * P.joint J := fun P =>
-    mul_pos (by positivity) (hJ _ _ P.labelling_surjective)
-  have hQ := moveProposalMatrix_mem_rowStochastic hq0 hq1
-  have hK : ∀ i, correctedKernel J q i ∈ Matrix.rowStochastic ℝ (UnlabelledPartition N) :=
-    fun i => mhMatrix_mem_rowStochastic hπ (hQ i)
-  have hrev : ∀ i, IsReversible (correctedKernel J q i)
-      (fun P => ((#P.parts)! : ℝ) * P.joint J) := fun i => mhMatrix_isReversible hπ (hQ i).1
-  have hC := smul_sum_mem_rowStochastic hN hK
-  have hlaw : labelledLawImage J = fun P => ((#P.parts)! : ℝ) * P.joint J /
-      ∑ P' : UnlabelledPartition N, ((#P'.parts)! : ℝ) * P'.joint J :=
-    funext (labelledLawImage_eq hJinv)
-  rw [hlaw]
-  exact ⟨fun i => ⟨hK i, (isStationary_of_isReversible (hK i) hπ (hrev i)).2⟩, hC,
-    (isStationary_of_isReversible hC hπ (IsReversible.smul_sum hrev _)).2,
-    (isStationary_of_isReversible hC hπ (IsReversible.smul_sum hrev _)).1⟩
+  have h1 : ∀ i, correctedKernel J q i = printedKernel (fun B b => (B ! : ℝ) * J B b) q i :=
+    fun i => (correctedKernel_eq_printedKernel J q i).1
+  have h2 : correctedChain J q = printedChain (fun B b => (B ! : ℝ) * J B b) q :=
+    (correctedKernel_eq_printedKernel J q ⟨0, hN⟩).2
+  rw [h2, ← oneLabellingLaw_factorial hJinv]
+  simp only [h1]
+  exact sec6_ergodic_printedChain hN (fun B b hb => mul_pos (by positivity) (hJ B b hb)) hq0 hq1
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), in corrected form. For a multigraph `A` with `E`
 edges on `N ≥ 1` nodes, at depth two, and a proposal that gives every group and the new one a
@@ -1858,10 +2058,11 @@ theorem for regular finite chains is the hypothesis `hconv`.
 At every depth, the chain on the labelled hierarchies whose acceptance uses the probabilities of
 the labelled moves samples Eq. (74) (`sec6_ergodic`).
 
-Proof: as for `sec6_ergodic_printedChain_tendsto`, the chain is primitive; its stationary law is
-`labelledLawImage` of the joint at depth two (`sec6_ergodic_correctedChain`, with
-`depthTwoJoint_relabelInvariant` and `depthTwoJoint_pos`), which is Eq. (74) on the unlabelled
-partitions (`depthTwoPosterior_eq`); Fréchet's theorem gives the convergence. -/
+Proof: the corrected chain is the chain as printed with the joint multiplied by `B!`
+(`correctedKernel_eq_printedKernel`), so it converges to the law proportional to that joint at
+one labelling (`sec6_ergodic_printedChain_tendsto`), which is Eq. (74) on the unlabelled
+partitions (`labelledLawImage_eq`, with `depthTwoJoint_relabelInvariant`, and
+`depthTwoPosterior_eq`). -/
 theorem sec6_ergodic_corrected (hconv : External.Frechet1938.Convergence) (kind : DegreePriorKind)
     {E : ℕ} {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (hE : numEdges A = E) (hN : 0 < N)
     {q : MoveProposal N}
@@ -1870,14 +2071,10 @@ theorem sec6_ergodic_corrected (hconv : External.Frechet1938.Convergence) (kind 
     (P P' : UnlabelledPartition N) :
     Tendsto (fun n : ℕ ↦ (correctedChain (depthTwoJoint kind E A) q ^ n) P P') atTop
       (𝓝 (depthTwoPosterior kind E A P')) := by
-  have : Nonempty (UnlabelledPartition N) := ⟨⊥⟩
   have hJ := depthTwoJoint_pos kind hA hE hN
-  have hπ : ∀ P : UnlabelledPartition N,
-      0 < ((#P.parts)! : ℝ) * P.joint (depthTwoJoint kind E A) := fun P =>
-    mul_pos (by positivity) (hJ _ _ P.labelling_surjective)
-  obtain ⟨-, hC, -, hstat⟩ := sec6_ergodic_correctedChain hN
-    (depthTwoJoint_relabelInvariant kind E A) hJ (fun B b i s hb => (hqpos B b i s hb).le) hq1
-  rw [depthTwoPosterior_eq]
-  exact hconv _ _ hC (randomScan_isPrimitive hN hπ hqpos hq1) hstat P P'
+  rw [depthTwoPosterior_eq, ← oneLabellingLaw_factorial (depthTwoJoint_relabelInvariant kind E A),
+    (correctedKernel_eq_printedKernel (depthTwoJoint kind E A) q ⟨0, hN⟩).2]
+  exact sec6_ergodic_printedChain_tendsto hconv hN
+    (fun B b hb => mul_pos (by positivity) (hJ B b hb)) hqpos hq1 P P'
 
 end Peixoto2017

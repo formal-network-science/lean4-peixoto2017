@@ -64,6 +64,12 @@ hypothesis `External.Frechet1938.Convergence`. Here the chain picks a level, an 
 at random at each step; a sweep that visits the levels and the objects in a fixed order composes
 kernels that each keep the posterior stationary, and is not covered.
 
+The proposal `Q` is a matrix on the labelled states, and the acceptance uses its own entries, the
+probabilities of the labelled transitions. The chain of Sec. VI as printed, whose acceptance uses
+the probabilities of Eqs. (79)-(80) of the move and of its reverse, with one new group, is another
+chain, whose stationary law is the posterior with the joint of a partition into `B` groups divided
+by `B!` (`Peixoto2017.Asymptotics.Chain`).
+
 Each acceptance of Eq. (77) needs only the ratio `π(y)/π(x)`; a move at level `l` changes only
 the partition of that level, and the ratio of the posteriors is that of the conditional
 distribution of the level given the others, Eq. (76) (`sec6_levelConditional`,
@@ -965,6 +971,14 @@ gives every move a positive probability and the posterior as its target, samples
 eventually: from every state `x`, the probability of being at `y` after `n` steps tends to the
 posterior of `y`. Fréchet 1938's convergence theorem for regular finite chains is the
 hypothesis `hconv`, `External.Frechet1938.Convergence`.
+
+This is the convergence for a proposal on the labelled states, positive on every move, whose
+acceptance uses the proposal's own transition probabilities `Q x y` and `Q y x`. The chain of
+Sec. VI as printed, whose acceptance uses the probabilities of Eqs. (79)-(80), with one new group,
+samples another law: its stationary law is the law proportional to the joint of one labelling,
+which is Eq. (74) with the joint of a partition into `B` groups divided by `B!`
+(`oneLabellingLaw_eq`, `sec6_ergodic_printedChain`, `sec6_ergodic_printed_false` in
+`Peixoto2017.Asymptotics.Chain`).
 
 The statement covers one Metropolis-Hastings kernel whose proposal `Q` ranges over all the levels,
 all the objects and all the target groups at once: each step proposes a move of one object at one
