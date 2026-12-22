@@ -33,7 +33,7 @@ project, from `NetworkScience` or from any other repository of the collection.
   `Equiv.Perm.classPairCount`;
 * the number of multigraphs with given edge counts between groups, the inverse of
   `multigraphSBM` (`equation42_card`), with the number of `NetworkScience.Multigraph`s with these
-  block counts, which `NetworkScience.Count` evaluates.
+  block counts, which `NetSciSbm.Count` evaluates.
 
 Conventions (Peixoto 2017, Sec. II). Nodes are `Fin N` and groups `Fin B` (the paper numbers both
 from 1). A multigraph is given by its adjacency counts `A : Fin N → Fin N → ℕ`, symmetric, where
