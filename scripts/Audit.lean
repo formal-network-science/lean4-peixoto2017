@@ -144,8 +144,8 @@ available: the module system does not export them otherwise. The traversal tests
 precomputed set of the library's constants; looking up each constant's module instead
 (`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
 
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `Peixoto2017` but the Challenge; with several, the root
+To adapt: generate the `import all` lines, fill in the lists, and set `isLibraryModule`: with
+one paper, every module under the root `Peixoto2017` but the Challenge; with several, the root
 `ProjectName` and each paper's Solution module.
 Keep one `import all` line per module of the libraries, each on its own line: a module that is
 missing is still imported through the others, but without its proofs, and the audit then misses the
@@ -500,6 +500,46 @@ meta def solutionResults : List Name :=
    ``Peixoto2017Challenge.card_partition_five,
    ``Peixoto2017Challenge.likelihood_doubleEdge]
 
+/-- The declarations that the documents and the module docstrings cite besides the paper's
+numbered results and the Challenge's theorems: graph-tool's description lengths as the joints of
+the model, the proofs of Eqs. (39) and (40) by other arguments, the bridges to the definitions of
+the libraries this repository requires, the posterior on the labelled hierarchies as that of the
+model, the planted joint of the regular networks at an integer number of groups, the labels of the
+chain of Sec. VI, and the arrays that hold a partition for the running times. -/
+meta def documentedResults : List Name :=
+  [``Peixoto2017.flatEntropy_eq_neg_log_flatJoint,
+   ``Peixoto2017.nestedEntropy_eq_neg_log_nestedJoint,
+   ``Peixoto2017.equation39_log_q,
+   ``Peixoto2017.equation39,
+   ``Peixoto2017.equation39_trueCounts,
+   ``Peixoto2017.equation40_card_of_sym2,
+   ``Peixoto2017.isAdj_adj,
+   ``Peixoto2017.adj_ofAdj,
+   ``Peixoto2017.degree_eq_ofAdj,
+   ``Peixoto2017.numEdges_eq_ofAdj,
+   ``Peixoto2017.blockEdges_eq_ofAdj,
+   ``Peixoto2017.edgeTotal_blockEdges_eq_ofAdj,
+   ``Peixoto2017.ofAdj_blockEdges,
+   ``Peixoto2017.blockSize_eq_networkScience,
+   ``Peixoto2017.isPairing_iff,
+   ``Peixoto2017.pairingAdj_eq_classPairCount,
+   ``Peixoto2017.pairingAdj_eq,
+   ``Peixoto2017.numPairings_eq_card,
+   ``Peixoto2017.numPairingsOf_eq_card,
+   ``Peixoto2017.card_multigraph_eq_networkScience,
+   ``Peixoto2017.restrictedPartitionCount_eq,
+   ``Peixoto2017.polylog_two_eq_dilog,
+   ``Peixoto2017.inDegree_eq_directed,
+   ``Peixoto2017.degree_eq_directed_outDegree,
+   ``Peixoto2017.blockEdges_eq_directed,
+   ``Peixoto2017.hierarchyPosterior_eq,
+   ``Peixoto2017.log_flatJoint_regular_planted,
+   ``Peixoto2017.LabelRule.library_move_iff,
+   ``Peixoto2017.printedKernel_apply_of_ne,
+   ``Peixoto2017.oneLabellingLaw_eq,
+   ``Peixoto2017.correctedKernel_apply_of_ne,
+   ``Peixoto2017.GroupStats.exists_represents]
+
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
@@ -612,7 +652,7 @@ elab "#audit" : command => do
     let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
-  for n in solutionResults ++ externalResults.map (·.2) do
+  for n in solutionResults ++ externalResults.map (·.2) ++ documentedResults do
     let axs ← liftCoreM <| collectAxioms n
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
   -- Every declaration of the library, including private and auxiliary ones.

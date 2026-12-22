@@ -455,7 +455,7 @@ The right-hand side `F` of Eq. (68) has `q F'(q) = (E - N) - q² ln(1 + 2E/q²)`
 (`E ≤ N`), `F' < 0` on `(0, ∞)`, `F` decreases, and Eq. (70) has no positive solution, its
 left-hand side being `≤ 0` and its right-hand side positive. For `⟨k⟩ > 2`, `F` has a unique
 maximizer `x√N` ([`equation70`](../../Peixoto2017/Resolution.lean#L393)), and every maximizer of the exact log-joint satisfies
-`q*/√N → x(⟨k⟩)` ([`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1948)): `x(3) = 0.4139`, `x(10) = 1.5719`, `x(20) = 2.5091`. The paper
+`q*/√N → x(⟨k⟩)` ([`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1919)): `x(3) = 0.4139`, `x(10) = 1.5719`, `x(20) = 2.5091`. The paper
 states the condition nowhere. Peixoto (2014) observes the same threshold `⟨k⟩ = 2` for its
 benchmark, and Zhang and Peixoto (2020) state `⟨k⟩ > 2` for their planted partition model
 (Section 10). Missing hypothesis (Section 4).
@@ -494,16 +494,16 @@ that allow the total number of edges to fluctuate.
 The paper gives no derivation, and the claim is false: both variants have `B_max ∝ √N`. With the
 partition prior (64), every maximizer of the planted log-joint of Eq. (51) satisfies
 `q*/√N → x₁(⟨k⟩)`, the positive solution of
-`⟨k⟩ - 2 = 2x² ln(1 + ⟨k⟩/x²) + 2⟨k⟩²x²/((⟨k⟩ + x²)(⟨k⟩ + 2x²))` ([`sec5_variants_canonical51`](../../Peixoto2017/Asymptotics/Resolution.lean#L3007),
-[`sec5_variants_equation51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2770); `x₁(10) = 1.2098`), and for Eq. (55) `q*/√N → x(⟨k⟩)`, the constant
-of the microcanonical model ([`sec5_variants_canonical55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3039)); `q*/√(N/ln N) → ∞` for both
-([`sec5_variants_printed51`](../../Peixoto2017/Asymptotics/Resolution.lean#L3060), [`sec5_variants_printed55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3075)). The maximizers of the exact log-joints at
+`⟨k⟩ - 2 = 2x² ln(1 + ⟨k⟩/x²) + 2⟨k⟩²x²/((⟨k⟩ + x²)(⟨k⟩ + 2x²))` ([`sec5_variants_canonical51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2978),
+[`sec5_variants_equation51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2741); `x₁(10) = 1.2098`), and for Eq. (55) `q*/√N → x(⟨k⟩)`, the constant
+of the microcanonical model ([`sec5_variants_canonical55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3010)); `q*/√(N/ln N) → ∞` for both
+([`sec5_variants_printed51`](../../Peixoto2017/Asymptotics/Resolution.lean#L3031), [`sec5_variants_printed55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3046)). The maximizers of the exact log-joints at
 `⟨k⟩ = 10` give `q*/√(N/ln N) = 4.82, 5.85, 6.75` for Eq. (55) and `3.70, 4.50, 5.19` for
 Eq. (51) at `N = 10⁴, 10⁶, 10⁸`. At `q ~ √N` each pair of groups costs `ln(1 + 2E/q²) = O(1)`,
 not `O(ln N)`; for Eq. (55), the factor `P(E | q)` that lets the number of edges fluctuate is
-`O(ln(E + q²))` in logarithm and nearly independent of `q` ([`sec5_variants_expansion55`](../../Peixoto2017/Asymptotics/Resolution.lean#L2661)). The next
+`O(ln(E + q²))` in logarithm and nearly independent of `q` ([`sec5_variants_expansion55`](../../Peixoto2017/Asymptotics/Resolution.lean#L2632)). The next
 sentence, that the uniform hyperprior of the degrees "also has no effect", is formalized for
-regular degree sequences, with the same constant `x(k̄)` ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3361)). The paper's
+regular degree sequences, with the same constant `x(k̄)` ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3332)). The paper's
 explanation of the limit, the noninformative edge prior, is unaffected. By the maintainer's
 decision the corrected laws are formalized with the refutations.
 
@@ -541,13 +541,13 @@ from which we obtain the upper bound
 Two steps fail. (a) `ln((m' x)) = (m' - 1) ln x + O(1)` as `x → ∞`, the multiset coefficient
 being a polynomial of degree `m' - 1` in `x`, with `m' = σ(σ + 1)/2`; where the multigraph factors
 lead, that is when `ln B = o(ln E)`, `ln P(e) ~ -((m' - 1)/(σ - 1)) B ln E = -((σ + 2)/2) B ln E`
-([`equation72`](../../Peixoto2017/Asymptotics/Resolution.lean#L3786), [`equation72_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L3850)), not `-(σ(σ + 1)/(2(σ - 1))) B ln E` (`2` against `3` at
+([`equation72`](../../Peixoto2017/Asymptotics/Resolution.lean#L3757), [`equation72_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L3821)), not `-(σ(σ + 1)/(2(σ - 1))) B ln E` (`2` against `3` at
 `σ = 2`, `2.5` against `3` at `σ = 3`). (b) The maximizer is at `q ~ N/ln N`, where
 `ln q/ln E → 1` and the partition priors of the upper levels, dropped as lower order, cost
 `(σ/(σ - 1)) q ln q`, the same order as the kept terms, while the multigraph factors cost only
-`O(q ln ln N)`, since `E/q ~ ln N` ([`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4204), [`equation72_expansion`](../../Peixoto2017/Asymptotics/Resolution.lean#L3608)). Maximizing the
-corrected joint gives `q* ln N/N → (σ - 1)(⟨k⟩ - 2)/(2σ)` ([`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4830)), not
-`(σ - 1)(⟨k⟩ - 2)/(σ(σ + 1))` ([`equation73_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L4925)). At `⟨k⟩ = 10` the constants are `2`,
+`O(q ln ln N)`, since `E/q ~ ln N` ([`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4175), [`equation72_expansion`](../../Peixoto2017/Asymptotics/Resolution.lean#L3579)). Maximizing the
+corrected joint gives `q* ln N/N → (σ - 1)(⟨k⟩ - 2)/(2σ)` ([`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4801)), not
+`(σ - 1)(⟨k⟩ - 2)/(σ(σ + 1))` ([`equation73_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L4896)). At `⟨k⟩ = 10` the constants are `2`,
 `2.667`, `3` for `σ = 2, 3, 4`, against the printed `1.333`, `1.333`, `1.2`. The maximizers of the
 exact planted log-joint approach them slowly: at `σ = 2`, `⟨k⟩ = 10`, `q* ln N/N` is `2.029`,
 `2.019`, `2.014` at `N = 10⁶, 10⁸, 10¹⁰`; at `σ = 2`, `⟨k⟩ = 20`, `4.493, 4.480, 4.477` against
@@ -862,7 +862,7 @@ formalization states them.
 | Sec. II, l.229-232 (E2) | bounded degrees, or `∑_i k_i(k_i - 1) = O(E)`, for multiple edges to be `O(1/N)` per edge | a hub with `h` leaves: about `1/4` self-loop per edge ([`sec2_multiedge_star`](../../Peixoto2017/Asymptotics/Model.lean#L971)) | [`sec2_multiedge_perEdge`](../../Peixoto2017/Asymptotics/Model.lean#L780) assumes degrees at most `d` |
 | Sec. II, l.229-232 (E3) | assumptions on the groups, for the model of Eq. (3) with `B > 1` | `N` groups of one node, paired by `e_rs = 2`: half a pair of parallel edges per edge ([`sec2_multiedge_pairedSingletons`](../../Peixoto2017/Asymptotics/Model.lean#L1036)) | the per-edge statement is proved for the configuration model (`B = 1`) |
 | Eq. (67), Sec. V (E11) | `q` divides `B` (and `B` divides `E`), for the merged partition to be the planted model with `q` groups | `B = 3`, `q = 2`: merged groups of one and two planted groups | [`sec5_rescale`](../../Peixoto2017/Resolution.lean#L202), [`sec5_rescale_log`](../../Peixoto2017/Asymptotics/Resolution.lean#L437) assume `q ∣ B` |
-| Eqs. (69)-(70) (E12) | `⟨k⟩ > 2` | `⟨k⟩ ≤ 2`: the right-hand side of Eq. (68) decreases in `q`, and Eq. (70) has no positive solution | [`equation70`](../../Peixoto2017/Resolution.lean#L393) assumes `E > N`; [`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1948), [`sec5_sqrtN`](../../Peixoto2017/Asymptotics/Resolution.lean#L2158) and the variants assume `⟨k⟩ > 2` |
+| Eqs. (69)-(70) (E12) | `⟨k⟩ > 2` | `⟨k⟩ ≤ 2`: the right-hand side of Eq. (68) decreases in `q`, and Eq. (70) has no positive solution | [`equation70`](../../Peixoto2017/Resolution.lean#L393) assumes `E > N`; [`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1919), [`sec5_sqrtN`](../../Peixoto2017/Asymptotics/Resolution.lean#L2129) and the variants assume `⟨k⟩ > 2` |
 | Eq. (80) (E19) | `k_i > 0` | a node without neighbours: `P(t \| i, l)` is `0/0`, and Eq. (80) adds up to `0` ([`equation80_noNeighbours`](../../Peixoto2017/Sampling.lean#L755)) | [`equation80_sum`](../../Peixoto2017/Sampling.lean#L689), [`equation80_pos`](../../Peixoto2017/Sampling.lean#L700), [`sec6_steps`](../../Peixoto2017/Sampling.lean#L712) take weights that add up to `1` |
 
 ## 5. Redundant hypotheses
@@ -876,10 +876,10 @@ The Lean statements leave them out.
 | Eq. (39) | `n_r ≫ 1` (and `e_r ∝ n_r` is needed only as `e_r ≤ c n_r`) | [`equation39_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2709) holds for every group size, with one constant `K` for each `c`; [`equation39`](../../Peixoto2017/Asymptotics/Model.lean#L2724) with `K = π√(2c/3) + 1` |
 | Sec. IV, l.1060-1061 | `B ≫ 1`, for `c > (2 ln 2)/B` to make `ln Λ > 0` | [`sec4_threshold_printed`](../../Peixoto2017/Equivalence.lean#L1674) holds for every `B ≥ 1` |
 | Eq. (60) | `N ≫ B²` | [`equation60`](../../Peixoto2017/Asymptotics/Equivalence.lean#L732) bounds the error for every multigraph and partition into nonempty groups; `N ≫ B²` is what makes the bound small |
-| Eq. (68) | `N ≫ 1`, `E ∝ N`, `B ≫ 1`, `N ≫ B` | [`equation68`](../../Peixoto2017/Asymptotics/Resolution.lean#L1433) and [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1382) hold for `N ≥ 2`, `E ≥ 0` and `1 ≤ q ≤ N/2`, with an explicit error |
-| `B* = min(B, B_max)`, Sec. V | `B ≫ 1` | [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2228) covers `B/√N → 0`, bounded `B` included: the error of Eq. (68), `O(B ln N)`, is `o(N)` there |
+| Eq. (68) | `N ≫ 1`, `E ∝ N`, `B ≫ 1`, `N ≫ B` | [`equation68`](../../Peixoto2017/Asymptotics/Resolution.lean#L1416) and [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1365) hold for `N ≥ 2`, `E ≥ 0` and `1 ≤ q ≤ N/2`, with an explicit error |
+| `B* = min(B, B_max)`, Sec. V | `B ≫ 1` | [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2199) covers `B/√N → 0`, bounded `B` included: the error of Eq. (68), `O(B ln N)`, is `o(N)` there |
 
-Among the other statements, [`plantedFlatLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1165) (Eq. (67)) assumes of `N` only
+Among the other statements, [`plantedFlatLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1148) (Eq. (67)) assumes of `N` only
 that the range `[1, b]` of `q` lies in `[1, N/2]`, and [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L945) (Sec. VI) assumes no
 positivity of the target. [`equation96`](../../Peixoto2017/Evidence.lean#L170) (Eq. (96)) assumes only that the label distributions
 `q_i^l` of the nodes sum to `1`: the entropy of their product is `H_l` without their nonnegativity.
@@ -887,8 +887,8 @@ The count of [`sec3e_locality_newGroup`](../../Peixoto2017/Costs.lean#L1620) (E9
 with `i` alone in its group; the partition onto its groups and the node not alone in its group,
 which make the move one of the sampler's into a new nonempty group, are hypotheses of
 [`sec3e_locality_newGroup_unbounded`](../../Peixoto2017/Costs.lean#L1699) only. The positivity
-hypotheses of the statements on description lengths ([`equation11`](../../Peixoto2017/Inference.lean#L97), [`equation12`](../../Peixoto2017/Inference.lean#L106),
-[`posterior_isMax_iff`](../../Peixoto2017/Inference.lean#L122)) and of [`sec3b_marginal`](../../Peixoto2017/Asymptotics/Model.lean#L1534) replace the paper's infinite description length of
+hypotheses of the statements on description lengths ([`equation11`](../../Peixoto2017/Inference.lean#L79), [`equation12`](../../Peixoto2017/Inference.lean#L88),
+[`posterior_isMax_iff`](../../Peixoto2017/Inference.lean#L104)) and of [`sec3b_marginal`](../../Peixoto2017/Asymptotics/Model.lean#L1534) replace the paper's infinite description length of
 a zero probability, since Lean's `Real.log 0` is `0`.
 
 ## 6. How the formalization reads the paper
@@ -906,7 +906,7 @@ Representation:
   (3) is defined as the law of the multigraph of a uniformly random pairing of the half-edges
   among the pairings with the given block counts, and Eqs. (1)-(3) are theorems about it. The
   joints are taken at `k = k̂(A)` and `e = ê(A, b)`, the only values of positive probability
-  (Eqs. (7)-(10), [`equation7`](../../Peixoto2017/Inference.lean#L72)).
+  (Eqs. (7)-(10), [`equation7`](../../Peixoto2017/Inference.lean#L54)).
 - The levels of the hierarchy follow Eq. (43), graph-tool's reading (E8): the bottom partition `b`
   is the paper's `b_1`, and a `Hierarchy B` holds `b_2, …, b_L`, each partitioning the groups of
   the level below, with `B_L = 1`. The hierarchical model sums over hierarchies of every depth with
@@ -980,10 +980,10 @@ Readings of the approximate claims:
   equal the logarithm of the library's joints at integer `q` dividing `N` and `E`, less `ln Ξ(A)`.
   Eq. (68) is an expansion with an explicit error, uniformly for `1 ≤ q ≤ N/2` (two nodes per
   group). `B_max = x(⟨k⟩)√N` and `B* = min(B, B_max)` are limits of every maximizer as `N → ∞`
-  with `E/N → ⟨k⟩/2`, in each regime of `B/√N` ([`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1948), [`sec5_sqrtN`](../../Peixoto2017/Asymptotics/Resolution.lean#L2158), [`sec5_sqrtN_atTop`](../../Peixoto2017/Asymptotics/Resolution.lean#L2200),
-  [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2228)). The range `q ≤ N/2` is wider than the paper's `q ≤ B ≪ N`; for `q` of order
-  `N` the proofs use the sharp error of Eq. (68), [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1382). The uniform hyperprior of the
-  degrees is read for regular degree sequences ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3361)), since its value at the
+  with `E/N → ⟨k⟩/2`, in each regime of `B/√N` ([`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1919), [`sec5_sqrtN`](../../Peixoto2017/Asymptotics/Resolution.lean#L2129), [`sec5_sqrtN_atTop`](../../Peixoto2017/Asymptotics/Resolution.lean#L2171),
+  [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2199)). The range `q ≤ N/2` is wider than the paper's `q ≤ B ≪ N`; for `q` of order
+  `N` the proofs use the sharp error of Eq. (68), [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1365). The uniform hyperprior of the
+  degrees is read for regular degree sequences ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3332)), since its value at the
   merged groups depends on degree counts that the planted model leaves free.
 - Sec. VI: [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L993) reads the chain on the labelled hierarchies of a fixed depth `L` (with
   levels of one group below the top allowed), as one Metropolis-Hastings kernel whose proposal
@@ -1092,11 +1092,11 @@ Corrected statements (Section 3):
 - Eq. (67) (E11): `q ∣ B` ([`sec5_rescale`](../../Peixoto2017/Resolution.lean#L202)).
 - Eqs. (69)-(70) (E12): `⟨k⟩ > 2` ([`equation70`](../../Peixoto2017/Resolution.lean#L393)).
 - Sec. V, cost of `P(e)` (E13): the regime `ln B = o(ln E)` ([`sec5_costPe_largeB`](../../Peixoto2017/Asymptotics/Equivalence.lean#L990)).
-- Sec. V, variants (E14): `B_max = x₁(⟨k⟩)√N` and `x(⟨k⟩)√N` ([`sec5_variants_canonical51`](../../Peixoto2017/Asymptotics/Resolution.lean#L3007),
-  [`sec5_variants_canonical55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3039)).
+- Sec. V, variants (E14): `B_max = x₁(⟨k⟩)√N` and `x(⟨k⟩)√N` ([`sec5_variants_canonical51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2978),
+  [`sec5_variants_canonical55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3010)).
 - Eq. (71) (E15): the argument `Eσ^l/B` and the factors `1/B_{l-1}` ([`equation71`](../../Peixoto2017/Resolution.lean#L575)).
 - Eqs. (72)-(73) (E16): the coefficient `(σ + 2)/2` and the constant `(σ - 1)(⟨k⟩ - 2)/(2σ)`
-  ([`equation72`](../../Peixoto2017/Asymptotics/Resolution.lean#L3786), [`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4830)).
+  ([`equation72`](../../Peixoto2017/Asymptotics/Resolution.lean#L3757), [`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4801)).
 - Sec. VI, the law of the chain (E17): the law that the chain as printed samples, Eq. (74) with the
   partition prior divided by `B!` ([`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L909), [`oneLabellingLaw_eq`](../../Peixoto2017/Asymptotics/Chain.lean#L732)), and
   the chain with the factor `B'!/B!` in the acceptance, which samples Eq. (74)
@@ -1126,7 +1126,7 @@ docstrings of the proofs below state each departure ("Departure from the paper")
 | Sec. III C, the geometric law ([`sec3c_geometric`](../../Peixoto2017/Asymptotics/Model.lean#L2041)) | Appendix A: the geometric law in the canonical ensemble (Eqs. (A1)-(A5)), then the asserted approach of the microcanonical prior to it | the exact law of the degree under Eq. (26) and its limit, by the ratio of consecutive terms; Eq. (A4) identifies the limit ([`sec3c_geometric_canonical`](../../Peixoto2017/Asymptotics/Model.lean#L2119)) | the asserted step is the content of the claim and has no argument to follow | E4 |
 | Sec. III C, the table of `q(m, n)` ([`sec3c_table_correct`](../../Peixoto2017/Costs.lean#L329), [`sec3c_table_steps`](../../Peixoto2017/Costs.lean#L342)) | the recurrence (30) with its printed boundary conditions, `q(m, 1) = 1` for `m > 0` and `q(m, n) = 0` for `m ≤ 0` or `n ≤ 0` | the recurrence (30) from `q(0, 0) = 1` and `q(m, 0) = 0` for `m ≥ 1`, with `q(m - n, n)` read at `q(m - n, min(n, m - n))`, inside the table | the printed boundary conditions give wrong values, `q(2, 2) = 1` | E5 |
 | Eq. (39) ([`equation39_log_q_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2432), [`equation39_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2709), [`equation39_trueCounts_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2778)) | `ln q(e_r, n_r) = O(√n_r)` read off Eqs. (36) and (38) | `q(m, n) ≤ q(m, m) = p(m)` and Eq. (38), without Eq. (36); the constant is not explicit. The forms with explicit constants ([`equation39_log_q`](../../Peixoto2017/Asymptotics/Model.lean#L2511), [`equation39`](../../Peixoto2017/Asymptotics/Model.lean#L2724), [`equation39_trueCounts`](../../Peixoto2017/Asymptotics/Model.lean#L2794)) use the elementary generating-function bound `p(m) ≤ e^{π√(2m/3)}` ([`Nat.partitionNumberAtMost_le_exp`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/UpperBound/Basic.lean#L207)) in place of Eq. (38), an alternative to the paper's route that no proof of a result of the paper uses | the formal reading of Eq. (36) ([`equation36`](../../Peixoto2017/Asymptotics/Equivalence.lean#L163)) is a limit in Erdős and Lehner's window `n ≈ (√(6m)/(2π)) ln m`, which excludes `n ∝ m`; `q(m, n) ≤ p(m)` is the inequality that Eq. (36) refines | E6 |
-| Eq. (73) ([`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4830)) | the maximum of `(E - N) ln q - c q ln E`, with the leading form of `ln P(e)` before Eq. (72) | the maximum of the joint with the sharp form of Eq. (68) ([`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1382)) and the expansion of `ln P(e)` at real `q`, whose leading term is the partition priors of the upper levels ([`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4204)) | the paper's leading form fails at the maximizer `q ~ N/ln N`, and the coarse error of Eq. (68) is of the order of the terms that fix the maximizer | E16 |
+| Eq. (73) ([`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4801)) | the maximum of `(E - N) ln q - c q ln E`, with the leading form of `ln P(e)` before Eq. (72) | the maximum of the joint with the sharp form of Eq. (68) ([`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1365)) and the expansion of `ln P(e)` at real `q`, whose leading term is the partition priors of the upper levels ([`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4175)) | the paper's leading form fails at the maximizer `q ~ N/ln N`, and the coarse error of Eq. (68) is of the order of the terms that fix the maximizer | E16 |
 | Eq. (76) ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614)) | the per-level posteriors read off the second equality of Eq. (75) | the conditional of one level computed from the factorization of the joint by levels, the numerator of the first equality of Eq. (75) | the second equality of Eq. (75) is false | E18 |
 | Eqs. (A1)-(A2), maximum entropy ([`equationA1_maxEntropy`](../../Peixoto2017/AppendixA.lean#L414), [`equationA1_maxEntropy_unique`](../../Peixoto2017/AppendixA.lean#L431)) | the saddle point of the Lagrangian (A1) | the Gibbs inequality summed with the constraints | a stationary point is not shown to be the maximum | E20 |
 | Appendix A, `μ ≈ √(ζ(2)/E)` ([`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265), and through it Eqs. (A13), (A15)) | `λ → 0` from the solution of Eq. (A11), then Eq. (A12) | `λ → 0` from the term `k = 0` of the exact count constraint (the condensate), with Eqs. (A11)-(A12) and explicit errors between the sums and the integrals | the solution of Eq. (A11) is not the `λ` of the constraints | E21, E22 |
@@ -1158,11 +1158,11 @@ is a hypothesis, not a theorem.
 | Sec. II, multiple edges | [`sec2_multiedge_twoSingletons`](../../Peixoto2017/Asymptotics/Model.lean#L1012) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Sec. II, multiple edges | [`sec2_multiedge_pairedSingletons`](../../Peixoto2017/Asymptotics/Model.lean#L1036) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (4) | [`equation4_hasSum`](../../Peixoto2017/Hierarchy.lean#L588) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`NetworkScience.Multigraph.card_blockEdges_eq`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/Count/Multigraphs.lean#L61), [`ProbabilityTheory.card_countVec_eq`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Probability/PoissonSplitting.lean#L38) |
-| Eq. (6) | [`sum_posterior`](../../Peixoto2017/Inference.lean#L63) | none |
-| Eq. (7) | [`equation7`](../../Peixoto2017/Inference.lean#L72) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Eq. (11) | [`equation11`](../../Peixoto2017/Inference.lean#L97) | none |
-| Eq. (12) | [`equation12`](../../Peixoto2017/Inference.lean#L106) | none |
-| Sec. III A, posterior and description length | [`posterior_isMax_iff`](../../Peixoto2017/Inference.lean#L122) | none |
+| Eq. (6) | [`sum_posterior`](../../Peixoto2017/Inference.lean#L45) | none |
+| Eq. (7) | [`equation7`](../../Peixoto2017/Inference.lean#L54) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Eq. (11) | [`equation11`](../../Peixoto2017/Inference.lean#L79) | none |
+| Eq. (12) | [`equation12`](../../Peixoto2017/Inference.lean#L88) | none |
+| Sec. III A, posterior and description length | [`posterior_isMax_iff`](../../Peixoto2017/Inference.lean#L104) | none |
 | Eq. (15) | [`equation15`](../../Peixoto2017/PartitionPrior.lean#L54) | none |
 | Eq. (16) | [`card_blockSize_eq`](../../Peixoto2017/PartitionPrior.lean#L77) | [`ProbabilityTheory.card_countVec_eq`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Probability/PoissonSplitting.lean#L38) |
 | Eq. (16) | [`partitionGivenSizes_eq_inv_card`](../../Peixoto2017/PartitionPrior.lean#L90) | [`ProbabilityTheory.card_countVec_eq`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Probability/PoissonSplitting.lean#L38) |
@@ -1282,17 +1282,17 @@ is a hypothesis, not a theorem.
 | Sec. V, rescaling | [`sec5_rescale`](../../Peixoto2017/Resolution.lean#L202) | none |
 | Sec. V, rescaling | [`log_flatJoint_planted`](../../Peixoto2017/Asymptotics/Resolution.lean#L377) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Sec. V, rescaling | [`sec5_rescale_log`](../../Peixoto2017/Asymptotics/Resolution.lean#L437) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Eq. (67) | [`plantedFlatLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1165) | none |
-| Eq. (67) | [`plantedNestedLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1173) | none |
-| Eq. (67) | [`plantedCanonical1LogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1205) | none |
-| Eq. (67) | [`plantedCanonical2LogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1249) | none |
-| Eq. (68) | [`equation68`](../../Peixoto2017/Asymptotics/Resolution.lean#L1433) | none |
-| Eq. (68) | [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1382) | none |
-| Eq. (69) | [`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1948) | none |
+| Eq. (67) | [`plantedFlatLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1148) | none |
+| Eq. (67) | [`plantedNestedLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1156) | none |
+| Eq. (67) | [`plantedCanonical1LogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1188) | none |
+| Eq. (67) | [`plantedCanonical2LogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1232) | none |
+| Eq. (68) | [`equation68`](../../Peixoto2017/Asymptotics/Resolution.lean#L1416) | none |
+| Eq. (68) | [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1365) | none |
+| Eq. (69) | [`equation69`](../../Peixoto2017/Asymptotics/Resolution.lean#L1919) | none |
 | Eq. (70) | [`equation70`](../../Peixoto2017/Resolution.lean#L393) | none |
-| Sec. V, B* = min(B, B_max) | [`sec5_sqrtN`](../../Peixoto2017/Asymptotics/Resolution.lean#L2158) | none |
-| Sec. V, B* = min(B, B_max) | [`sec5_sqrtN_atTop`](../../Peixoto2017/Asymptotics/Resolution.lean#L2200) | none |
-| Sec. V, B* = min(B, B_max) | [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2228) | none |
+| Sec. V, B* = min(B, B_max) | [`sec5_sqrtN`](../../Peixoto2017/Asymptotics/Resolution.lean#L2129) | none |
+| Sec. V, B* = min(B, B_max) | [`sec5_sqrtN_atTop`](../../Peixoto2017/Asymptotics/Resolution.lean#L2171) | none |
+| Sec. V, B* = min(B, B_max) | [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2199) | none |
 | Sec. V, cost of P(e) | [`neg_log_edgePriorUniform`](../../Peixoto2017/Asymptotics/Equivalence.lean#L911) | none |
 | Sec. V, cost of P(e) | [`sec5_costPe`](../../Peixoto2017/Asymptotics/Equivalence.lean#L931) | none |
 | Sec. V, cost of P(e) | [`sec5_costPe_largeB`](../../Peixoto2017/Asymptotics/Equivalence.lean#L990) | none |
@@ -1300,22 +1300,22 @@ is a hypothesis, not a theorem.
 | Sec. V, cost of P(e) | [`sec5_costPe_printed`](../../Peixoto2017/Asymptotics/Equivalence.lean#L1157) | none |
 | Sec. V, model variants | [`log_marginalOption1_planted`](../../Peixoto2017/Asymptotics/Resolution.lean#L490) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
 | Sec. V, model variants | [`log_marginalOption2_planted`](../../Peixoto2017/Asymptotics/Resolution.lean#L557) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Sec. V, model variants | [`sec5_variants_expansion51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2565) | none |
-| Sec. V, model variants | [`sec5_variants_expansion55`](../../Peixoto2017/Asymptotics/Resolution.lean#L2661) | none |
-| Sec. V, model variants | [`sec5_variants_equation51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2770) | none |
-| Sec. V, model variants | [`sec5_variants_canonical51`](../../Peixoto2017/Asymptotics/Resolution.lean#L3007) | none |
-| Sec. V, model variants | [`sec5_variants_canonical55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3039) | none |
-| Sec. V, model variants | [`sec5_variants_printed51`](../../Peixoto2017/Asymptotics/Resolution.lean#L3060) | none |
-| Sec. V, model variants | [`sec5_variants_printed55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3075) | none |
-| Sec. V, model variants | [`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3361) | none |
+| Sec. V, model variants | [`sec5_variants_expansion51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2536) | none |
+| Sec. V, model variants | [`sec5_variants_expansion55`](../../Peixoto2017/Asymptotics/Resolution.lean#L2632) | none |
+| Sec. V, model variants | [`sec5_variants_equation51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2741) | none |
+| Sec. V, model variants | [`sec5_variants_canonical51`](../../Peixoto2017/Asymptotics/Resolution.lean#L2978) | none |
+| Sec. V, model variants | [`sec5_variants_canonical55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3010) | none |
+| Sec. V, model variants | [`sec5_variants_printed51`](../../Peixoto2017/Asymptotics/Resolution.lean#L3031) | none |
+| Sec. V, model variants | [`sec5_variants_printed55`](../../Peixoto2017/Asymptotics/Resolution.lean#L3046) | none |
+| Sec. V, model variants | [`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3332) | none |
 | Eq. (71) | [`equation71`](../../Peixoto2017/Resolution.lean#L575) | none |
 | Eq. (71) | [`log_nestedJoint_planted`](../../Peixoto2017/Asymptotics/Resolution.lean#L452) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Eq. (72) | [`equation72_expansion`](../../Peixoto2017/Asymptotics/Resolution.lean#L3608) | none |
-| Eq. (72) | [`equation72`](../../Peixoto2017/Asymptotics/Resolution.lean#L3786) | none |
-| Eq. (72) | [`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4204) | none |
-| Eq. (72) | [`equation72_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L3850) | none |
-| Eq. (73) | [`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4830) | none |
-| Eq. (73) | [`equation73_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L4925) | none |
+| Eq. (72) | [`equation72_expansion`](../../Peixoto2017/Asymptotics/Resolution.lean#L3579) | none |
+| Eq. (72) | [`equation72`](../../Peixoto2017/Asymptotics/Resolution.lean#L3757) | none |
+| Eq. (72) | [`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4175) | none |
+| Eq. (72) | [`equation72_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L3821) | none |
+| Eq. (73) | [`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4801) | none |
+| Eq. (73) | [`equation73_printed`](../../Peixoto2017/Asymptotics/Resolution.lean#L4896) | none |
 | Eq. (75) | [`equation75`](../../Peixoto2017/Sampling.lean#L101) | none |
 | Eq. (75) | [`equation75_counterexample`](../../Peixoto2017/Sampling.lean#L305) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (75) | [`equation75_not_summable`](../../Peixoto2017/Sampling.lean#L440) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
@@ -1734,7 +1734,7 @@ from the formalization.
   suggests the same `√N` law for planted structures with unequal groups or edges between groups;
   the planted log-joint then depends on more than `N`, `E` and `q`. The same obstacle stands in the
   way of the uniform hyperprior of the degrees for sequences that are not regular
-  ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3361)).
+  ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3332)).
 - **The nested model with an optimized hierarchy.** For the uniform hierarchy the constant
   `(σ - 1)(⟨k⟩ - 2)/(2σ)` increases with `σ` towards `(⟨k⟩ - 2)/2`. Whether the maximizers reach
   `((⟨k⟩ - 2)/2) N/ln N` when the hierarchy is optimized together with the number of groups, the
@@ -1844,8 +1844,8 @@ from the formalization.
   foundation of finite Markov chains that `NetworkScience` lacks.
 - **Eq. (72).** The expansion of `ln P(e)` of the uniform hierarchy at a real number of groups with
   the multigraph factors kept, `-(σ/(σ - 1)) q ln q - ((m' - 1)/(σ - 1)) q ln(E/q) + O(q + ln E)`,
-  checked numerically but not proved, would give both [`equation72_expansion`](../../Peixoto2017/Asymptotics/Resolution.lean#L3608) and [`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4204)
-  from one sum, and the corrected joint at real `q` as a statement of its own, so that [`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4830)
+  checked numerically but not proved, would give both [`equation72_expansion`](../../Peixoto2017/Asymptotics/Resolution.lean#L3579) and [`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4175)
+  from one sum, and the corrected joint at real `q` as a statement of its own, so that [`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4801)
   maximizes Eq. (72) as the paper does.
 - **graph-tool.** The theorems cover the nested states whose top level has one group; a state with
   `B_top > 1` groups differs by `ln B_top` from the hierarchy with one more level. The directed

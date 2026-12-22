@@ -9,11 +9,11 @@ import Peixoto2017.Model
 /-! # Peixoto 2017, Sec. III and III A: the posterior and the description length
 
 The model evidence `P(A) = ∑_b P(A, b)` and the posterior `P(b | A) = P(A, b)/P(A)` of the
-partitions (Eqs. (5)-(6)), in general for the marginal joint `P(A, b)` given as a function of the
-partition, and for the flat model of Sec. III; the collapse of the sum over the degrees and the
-edge counts to the single term `k = k̂(A)`, `e = ê(A, b)` (Eqs. (7)-(10)); and the description
-length `Σ = -log₂ P(A, k, e, b) = S + L` of Sec. III A (Eqs. (11)-(14)), with the equivalence
-between maximizing the posterior and minimizing `Σ`. -/
+partitions (Eqs. (5)-(6)), for the marginal joint `P(A, b)` given as a function of the partition;
+the collapse of the sum over the degrees and the edge counts to the single term `k = k̂(A)`,
+`e = ê(A, b)` (Eqs. (7)-(10)); and the description length `Σ = -log₂ P(A, k, e, b) = S + L` of
+Sec. III A (Eqs. (11)-(14)), with the equivalence between maximizing the posterior and minimizing
+`Σ`. -/
 
 @[expose] public section
 
@@ -39,24 +39,6 @@ noncomputable def posterior (J : β → ℝ) (b : β) : ℝ :=
   J b / evidence J
 
 end Posterior
-
-/-- The partitions of the flat model of Sec. III: a number `B ≤ N` of groups with a partition of
-the `N` nodes into them (a partition with an empty group has prior zero, Eq. (23)). -/
-abbrev FlatPartition (N : ℕ) : Type :=
-  (B : Fin (N + 1)) × (Fin N → Fin B)
-
-/-- The model evidence `P(A) = ∑_b P(A, b)` (Peixoto 2017, Eq. (6)) of the flat model of Sec. III
-(Eqs. (3), (4), (23), (40) and the degree prior of the given kind), for a network with `E` edges.
-Its terms are the joints at `k = k̂(A)`, `e = ê(A, b)`, which are the marginals `P(A, b)`
-(Eqs. (7)-(8)). -/
-noncomputable def flatEvidence (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ) : ℝ :=
-  evidence fun x : FlatPartition N => flatJoint kind E A x.2
-
-/-- The posterior `P(b | A) = P(A, b)/P(A)` (Peixoto 2017, Eq. (5)) of the flat model of
-Sec. III, for a network with `E` edges. -/
-noncomputable def flatPosterior (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N → ℕ)
-    (x : FlatPartition N) : ℝ :=
-  posterior (fun y : FlatPartition N => flatJoint kind E A y.2) x
 
 /-- **Eq. (6)** (`peixoto2017:eq:evidence`). The evidence is the normalization constant of the
 posterior: when it is not zero, the posterior is a probability distribution of the partitions. -/

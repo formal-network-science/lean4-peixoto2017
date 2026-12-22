@@ -628,23 +628,6 @@ private theorem stirlingLead_sub_bounds {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
       stirlingLead y - stirlingLead x ≤ (y - x) * Real.log y :=
   Real.mul_log_sub_bounds hx hxy
 
-/-- `|S(y) - S(x)| ≤ |y - x| (|ln x| + |ln y| + 1)` for `x, y ≥ 0`. -/
-private theorem abs_stirlingLead_sub_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    |stirlingLead y - stirlingLead x| ≤ |y - x| * (|Real.log x| + |Real.log y| + 1) := by
-  rcases le_total x y with h | h
-  · obtain ⟨h1, h2⟩ := stirlingLead_sub_bounds hx h
-    rw [abs_of_nonneg (sub_nonneg.2 h), abs_le]
-    have := abs_nonneg (Real.log x)
-    have := le_abs_self (Real.log y)
-    have := neg_abs_le (Real.log y)
-    constructor <;> nlinarith [sub_nonneg.2 h]
-  · obtain ⟨h1, h2⟩ := stirlingLead_sub_bounds hy h
-    rw [abs_sub_comm, abs_sub_comm y x, abs_of_nonneg (sub_nonneg.2 h), abs_le]
-    have := abs_nonneg (Real.log y)
-    have := le_abs_self (Real.log x)
-    have := neg_abs_le (Real.log x)
-    constructor <;> nlinarith [sub_nonneg.2 h]
-
 /-- **Stirling's formula at real arguments**: `|ln Γ(x + 1) - (x ln x - x)| ≤ 2 ln(x + 1) + 1` for
 `x ≥ 0` (`Real.abs_log_Gamma_add_one_sub_le`). -/
 private theorem abs_realLogFactorial_sub_le {x : ℝ} (hx : 0 ≤ x) :
@@ -1835,18 +1818,6 @@ private theorem sec5Err_le_linear {N E q : ℝ} (hNE : 0 < N + E) (hq : 0 < q) :
     have := Real.log_le_sub_one_of_pos hNE; linarith
   rw [sec5Err]
   linarith
-
-/-- The setup of `sqrtN_tendsto` for a log-joint with the sharp expansion of Eq. (68): `C + F(q)`
-up to `K (q ln((N + E)/q + 2) + ln(N + E))`. -/
-private theorem sqrtNSetup_of_sharp {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J : ι → ℝ → ℝ}
-    {K : ℝ} (hN : Tendsto N l atTop) (hE0 : ∀ᶠ i in l, 0 ≤ E i)
-    (hJ : ∀ᶠ i in l, ∀ t, 1 ≤ t → t ≤ N i / 2 →
-      |J i t - C i - plantedLogJointApprox (N i) (E i) t| ≤ K * sec5Err (N i) (E i) t) :
-    SqrtNSetup l N E C J (fun i t => K * sec5Err (N i) (E i) t) flatProfile := by
-  filter_upwards [hN.eventually_gt_atTop 0, hE0, hJ] with i hN0 hE0 hJi
-  intro t ht1 htN
-  rw [← plantedLogJointApprox_scale hN0 hE0 (by linarith)]
-  exact hJi t ht1 htN
 
 /-- The limit profile of Eq. (68) has a unique maximizer on `(0, ∞)`, the solution `x(⟨k⟩)` of
 Eq. (70) (`equation70` at `N = 1`, `E = ⟨k⟩/2`). -/
