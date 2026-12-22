@@ -4,7 +4,7 @@ public import Peixoto2017.Asymptotics.Ergodicity
 public import Peixoto2017.Sampling
 public import Mathlib.Order.Partition.Finpartition
 import Peixoto2017.Basic.Data.Finset
-import Peixoto2017.Basic.LinearAlgebra.Matrix
+import MarkovChains.Period.Basic
 import Peixoto2017.Bridges
 import IntegerPartitions.EulerRecurrence.Basic
 import IntegerPartitions.Recurrence.Basic
@@ -889,10 +889,10 @@ private theorem randomScan_isPrimitive (hN : 0 < N) {π : UnlabelledPartition N 
       | refl => exact ⟨0, by simp⟩
       | tail _ hbc ih =>
         obtain ⟨k, hk⟩ := ih
-        exact ⟨k + 1, Matrix.pow_succ_apply_pos_of_nonneg hM0 hk hbc.1⟩
+        exact ⟨k + 1, Matrix.pow_add_apply_pos hM0 hk (by rw [pow_one]; exact hbc.1)⟩
     obtain ⟨k, hk⟩ := hpath y (hconn x y)
-    exact ⟨k + 1, Nat.succ_pos _, Matrix.pow_succ_apply_pos_of_nonneg hM0 hk (hdiag y)⟩
-  exact hirr.isPrimitive_of_diag_pos hdiag
+    exact ⟨k + 1, Nat.succ_pos _, Matrix.pow_add_apply_pos hM0 hk (by rw [pow_one]; exact hdiag y)⟩
+  exact isPrimitive_of_isIrreducible_of_diag_pos hirr hdiag
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), the chain as printed. For a joint that is positive at
 the labelled partitions with no empty group and a proposal that gives every group and the new one

@@ -36,7 +36,7 @@ Status of the formalization:
     [`External.Frechet1938.convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L49).
 - The statements that a chain of Sec. VI converges rest on Fréchet's theorem, and nothing else
   uses it:
-  - [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L966), for the chain on the labelled hierarchies whose acceptance uses the
+  - [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L980), for the chain on the labelled hierarchies whose acceptance uses the
     probabilities of the labelled moves, which converges to the posterior (74);
   - [`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L911), for the chain as printed, which converges to another law
     (E17);
@@ -109,11 +109,11 @@ vectors. That proof is Doeblin's contraction ([`MarkovChain.tendsto_vecMul_pow_o
 some power of a primitive stochastic matrix has all its entries at least some `δ > 0`, so it
 multiplies the sum of the absolute values of a vector of total mass zero by at most `1 - δ`, and
 the law after `n` steps minus the stationary law is such a vector times `P^n`. The chains of
-Sec. VI meet its hypotheses. For the chain of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L966), on the labelled
+Sec. VI meet its hypotheses. For the chain of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L980), on the labelled
 hierarchies with the acceptance that uses the probabilities of the labelled moves, the matrix is
 row-stochastic, irreducible ([`sec6_constraint`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L606)), with a positive diagonal, hence primitive
-([`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L924)), and the posterior is a stationary law by detailed balance
-([`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L931)). For the chain as printed and the corrected chain of E17 the same steps
+([`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L937)), and the posterior is a stationary law by detailed balance
+([`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L945)). For the chain as printed and the corrected chain of E17 the same steps
 give their own stationary laws ([`sec6_ergodic_printedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L751), [`sec6_ergodic_correctedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L2037)), and
 for the chain as printed this law is not the posterior.
 
@@ -142,7 +142,7 @@ which bears on E1, is cited in the docstring of [`sec2_multiedge_cubic`](../../P
 | Stirling's formula, with bounds | Eqs. (18), (39), (68), (72), Sec. IV | `Stirling.le_log_factorial_stirling`, `Stirling.log_stirlingSeq_sdiff_le`; [`Stirling.log_factorial_le`](../../Peixoto2017/Basic/Analysis/SpecialFunctions/Stirling.lean#L25) and, at real arguments, [`Real.log_Gamma_bounds`](../../Peixoto2017/Basic/Analysis/SpecialFunctions/Gamma.lean#L24) (`Basic/`) |
 | The polylogarithm as the integral `Γ(s)⁻¹ ∫_0^∞ t^{s-1}/(e^t/z - 1) dt`, and `ζ(2) = π²/6` | Eqs. (A11)-(A14) | [`polylog_eq_integral`](../../Peixoto2017/AppendixA.lean#L107), [`polylog_one`](../../Peixoto2017/AppendixA.lean#L155); `hasSum_zeta_two` |
 | Detailed balance of the Metropolis-Hastings step (cited to Metropolis et al. 1953 and Hastings 1970) | Eq. (77) | [`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642), by the standard argument |
-| An irreducible nonnegative matrix with a positive diagonal is primitive | Sec. VI | [`Matrix.IsIrreducible.isPrimitive_of_diag_pos`](../../Peixoto2017/Basic/LinearAlgebra/Matrix.lean#L30) (`Basic/`) |
+| An irreducible nonnegative matrix with a positive diagonal is primitive | Sec. VI | [`isPrimitive_of_isIrreducible_of_diag_pos`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L782), from [`Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Period/Basic.lean#L102) (MarkovChains) |
 | The entropy of a product of independent distributions is the sum of their entropies | Eqs. (90), (94), (96) | [`equation96`](../../Peixoto2017/Evidence.lean#L170), [`equation90`](../../Peixoto2017/Evidence.lean#L189), from `Real.negMulLog` (a local proof) |
 
 ### Does the paper use each cited result correctly?
@@ -608,7 +608,7 @@ moves a node chosen at random, are in detailed balance with the law on the unlab
 proportional to the joint of one labelling ([`sec6_ergodic_printedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L751)). For a positive
 proposal, such as Eq. (79), or Eq. (80) on a network without isolated nodes
 ([`MoveProposal.uniform_pos_sum`](../../Peixoto2017/Asymptotics/Chain.lean#L344), [`MoveProposal.smart_pos_sum`](../../Peixoto2017/Asymptotics/Chain.lean#L354)), the chain converges to that law
-([`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L911), by Fréchet's theorem, as [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L966)). That law is
+([`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L911), by Fréchet's theorem, as [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L980)). That law is
 Eq. (74) with the joint of a partition into `B` groups divided by `B!`, that is with the partition
 prior (23) divided by `B!` ([`oneLabellingLaw_eq`](../../Peixoto2017/Asymptotics/Chain.lean#L734)). The paper does not say which label the new
 group takes, nor how the labels change when a group empties. For every deterministic rule for the
@@ -645,7 +645,7 @@ for a move that empties a group, `1` otherwise), gives a chain in detailed balan
 the unlabelled partitions ([`correctedKernel_apply_of_ne`](../../Peixoto2017/Asymptotics/Chain.lean#L2017), [`sec6_ergodic_correctedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L2037)), which
 converges to it ([`sec6_ergodic_corrected`](../../Peixoto2017/Asymptotics/Chain.lean#L2069)).
 
-[`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L966) states another reading: a Metropolis-Hastings chain on the labelled hierarchies,
+[`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L980) states another reading: a Metropolis-Hastings chain on the labelled hierarchies,
 in which the new group takes the last label and the labels above an emptied group decrease, and
 whose acceptance uses the probabilities of these labelled moves. Its stationary law is Eq. (74),
 but its acceptance is not that of Eq. (77) with the probabilities of Eqs. (79)-(80): a move that
@@ -884,7 +884,7 @@ The Lean statements leave them out.
 | `B* = min(B, B_max)`, Sec. V | `B ≫ 1` | [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2200) covers `B/√N → 0`, bounded `B` included: the error of Eq. (68), `O(B ln N)`, is `o(N)` there |
 
 Among the other statements, [`plantedFlatLogJoint_exists_isMaxOn`](../../Peixoto2017/Asymptotics/Resolution.lean#L1149) (Eq. (67)) assumes of `N` only
-that the range `[1, b]` of `q` lies in `[1, N/2]`, and [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L917) (Sec. VI) assumes no
+that the range `[1, b]` of `q` lies in `[1, N/2]`, and [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L930) (Sec. VI) assumes no
 positivity of the target. [`equation96`](../../Peixoto2017/Evidence.lean#L170) (Eq. (96)) assumes only that the label distributions
 `q_i^l` of the nodes sum to `1`: the entropy of their product is `H_l` without their nonnegativity.
 The count of [`sec3e_locality_newGroup`](../../Peixoto2017/Costs.lean#L1620) (E9) holds for every bottom partition, with empty groups or
@@ -990,7 +990,7 @@ Readings of the approximate claims:
   `N` the proofs use the sharp error of Eq. (68), [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1366). The uniform hyperprior of the
   degrees is read for regular degree sequences ([`sec5_variants_regular`](../../Peixoto2017/Asymptotics/Resolution.lean#L3333)), since its value at the
   merged groups depends on degree counts that the planted model leaves free.
-- Sec. VI: [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L966) reads the chain on the labelled hierarchies of a fixed depth `L` (with
+- Sec. VI: [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L980) reads the chain on the labelled hierarchies of a fixed depth `L` (with
   levels of one group below the top allowed), as one Metropolis-Hastings kernel whose proposal
   ranges over all levels, objects and target groups, and whose acceptance uses the probabilities of
   the labelled moves, in which the new group takes the last label. Its stationary law is the
@@ -1008,7 +1008,7 @@ Readings of the approximate claims:
   cost at the bottom level is covered by the running times, below. The paper's "ergodicity" is
   irreducibility; the convergence needs aperiodicity too, which the proposal of the current group
   (`s = r`) gives
-  ([`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L917)). "The proposals do not bias the partitions" is detailed balance for any
+  ([`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L930)). "The proposals do not bias the partitions" is detailed balance for any
   positive proposal ([`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642)). The greedy limit `β → ∞` is the Metropolis-Hastings
   chain of `π^β`, whose law concentrates on the maximizers ([`sec6_beta_detailedBalance`](../../Peixoto2017/Sampling.lean#L800),
   [`sec6_beta_concentration`](../../Peixoto2017/Sampling.lean#L821)).
@@ -1333,12 +1333,12 @@ the results from prior work (Section 2) that its proof reaches.
 | Sec. VI, cost of a sweep | [`sec6_sweep_steps`](../../Peixoto2017/Costs.lean#L3167) | none |
 | Sec. VI, cost of a sweep | [`sec6_sweep_steps_of_degree_pos`](../../Peixoto2017/Costs.lean#L3190) | none |
 | Sec. VI, detailed balance and convergence | [`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642) | none |
-| Sec. VI, detailed balance and convergence | [`mhMatrix_isReversible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L836) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_irreducible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L885) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L917) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L924) | none |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L931) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Sec. VI, detailed balance and convergence | [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L966) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`External.Frechet1938.convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L49) |
+| Sec. VI, detailed balance and convergence | [`mhMatrix_isReversible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L849) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_irreducible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L898) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stay`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L930) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_primitive`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L937) | none |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic_stationary`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L945) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Sec. VI, detailed balance and convergence | [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L980) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`External.Frechet1938.convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L49) |
 | Sec. VI, detailed balance and convergence | [`sec6_ergodic_printedChain`](../../Peixoto2017/Asymptotics/Chain.lean#L751) | none |
 | Sec. VI, detailed balance and convergence | [`sec6_ergodic_printedChain_tendsto`](../../Peixoto2017/Asymptotics/Chain.lean#L911) | [`External.Frechet1938.convergence`](../../Peixoto2017/External/Frechet1938/Basic.lean#L49) |
 | Sec. VI, detailed balance and convergence | [`printedLabelledKernel_lump`](../../Peixoto2017/Asymptotics/Chain.lean#L1018) | none |
@@ -1701,7 +1701,7 @@ from the formalization.
 
 - **The sweeps of Sec. VI.** The paper's algorithm samples one level at a time from its conditional
   given the others (Eq. (76)) and attempts the moves in sweeps. Each such kernel, with the
-  acceptance of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L966) or with the factor `B'!/B!` of E17, keeps the posterior stationary
+  acceptance of [`sec6_ergodic`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L980) or with the factor `B'!/B!` of E17, keeps the posterior stationary
   ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614), [`sec6_detailedBalance`](../../Peixoto2017/Sampling.lean#L642)); the
   composed kernel need not be reversible, and its convergence needs the composition to be primitive, a
   statement about which states the composed moves join.
@@ -1804,13 +1804,12 @@ from the formalization.
   (`Algebra/`); inequalities for `e^x - 1` and the logarithm, Stirling's bounds on `ln m!` (Mathlib
   has the lower bounds) and on multiset coefficients, and Stirling's formula at real arguments
   through the log-convexity of `Γ` (`Analysis/SpecialFunctions/`); the bounds of the method of types
-  (`Data/Nat`); primitivity of an irreducible matrix with a positive diagonal (`LinearAlgebra/`);
-  integrals over `(0, ∞)` against series, interval by interval (`MeasureTheory/`); sums of
-  nonnegative families over products and sigma types, and the convergence of the maximizers of
-  functions that converge uniformly on compact sets (`Topology/`). Each part goes to
+  (`Data/Nat`); integrals over `(0, ∞)` against series, interval by interval (`MeasureTheory/`);
+  sums of nonnegative families over products and sigma types, and the convergence of the maximizers
+  of functions that converge uniformly on compact sets (`Topology/`). Each part goes to
   `NetworkScience/ForMathlib/` once a second repository of the collection uses it, and is a
-  candidate for Mathlib, the Stirling bounds, the bounds at real arguments, the primitivity lemma
-  and the maximizers first.
+  candidate for Mathlib, the Stirling bounds, the bounds at real arguments and the maximizers
+  first.
 - **General mathematics in the files of Sec. VII and of the running times.** These parts belong in
   `Basic/`, and then in Mathlib or a library of the collection:
   - a forest with an edge has a node with exactly one neighbour (`exists_leaf`, private in
@@ -1841,9 +1840,11 @@ from the formalization.
   definitions that later papers of the family can reuse; Zhang and Peixoto (2020), formalized in
   the collection, builds on this paper. Once a second repository uses them they belong in
   NetSciSbm, with [`Peixoto2017/Defs.lean`](../../Peixoto2017/Defs.lean) bridged to them.
-- **Markov chains.** The Metropolis-Hastings matrix ([`mhMatrix`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L787)), its row-stochasticity and its
-  detailed balance ([`mhMatrix_isReversible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L836)) are general, and belong in MarkovChains, next to
-  [`MarkovChain.IsReversible`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Reversible/Basic.lean#L26).
+- **Markov chains.** The Metropolis-Hastings matrix ([`mhMatrix`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L800)), its row-stochasticity and its
+  detailed balance ([`mhMatrix_isReversible`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L849)) are general, and belong in MarkovChains, next to
+  [`MarkovChain.IsReversible`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Reversible/Basic.lean#L26); so does the primitivity of an irreducible matrix with a positive
+  diagonal ([`isPrimitive_of_isIrreducible_of_diag_pos`](../../Peixoto2017/Asymptotics/Ergodicity.lean#L782)), next to
+  [`Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Period/Basic.lean#L102).
 - **Eq. (72).** The expansion of `ln P(e)` of the uniform hierarchy at a real number of groups with
   the multigraph factors kept, `-(σ/(σ - 1)) q ln q - ((m' - 1)/(σ - 1)) q ln(E/q) + O(q + ln E)`,
   checked numerically but not proved, would give both [`equation72_expansion`](../../Peixoto2017/Asymptotics/Resolution.lean#L3580) and [`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4176)

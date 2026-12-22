@@ -12,7 +12,7 @@ import Peixoto2017.Model
 import Peixoto2017.Sampling
 import Peixoto2017.Basic.Data.Finset
 import Peixoto2017.Basic.Data.Nat
-import Peixoto2017.Basic.LinearAlgebra.Matrix
+import MarkovChains.Period.Basic
 
 /-! # Peixoto 2017, Sec. VI: irreducibility and convergence of the Markov chain
 
@@ -774,6 +774,19 @@ theorem sum_hierarchyPosterior (kind : DegreePriorKind) {E : ℕ} {A : Fin N →
   rw [← sum_div, div_self (sum_pos (fun y _ => hierarchyJoint_pos kind hA hE y)
     univ_nonempty).ne']
 
+/-! ## Primitive matrices -/
+
+/-- An irreducible nonnegative matrix with a positive diagonal is primitive: a diagonal entry is a
+circuit of length one, so the lengths of the circuits have greatest common divisor one
+(`Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one`). -/
+theorem isPrimitive_of_isIrreducible_of_diag_pos {S : Type*} [Fintype S] [DecidableEq S]
+    {P : Matrix S S ℝ} (hP : P.IsIrreducible) (hdiag : ∀ x, 0 < P x x) : P.IsPrimitive := by
+  rcases isEmpty_or_nonempty S with hS | hS
+  · exact ⟨hP.nonneg, 1, one_pos, fun i => isEmptyElim i⟩
+  refine (Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one hP.nonneg).2 ⟨hP, fun m =>
+    ⟨fun hm => hm 1 ⟨one_pos, hS.some, by rw [pow_one]; exact hdiag _⟩,
+      fun hm k _ => hm.trans (one_dvd k)⟩⟩
+
 /-! ## The Metropolis-Hastings matrix -/
 
 section Metropolis
@@ -905,10 +918,10 @@ theorem sec6_ergodic_irreducible (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowS
     | refl => exact ⟨0, by simp⟩
     | tail _ hbc ih =>
       obtain ⟨k, hk⟩ := ih
-      exact ⟨k + 1, Matrix.pow_succ_apply_pos_of_nonneg hP.1 hk (hR _ _ hbc)⟩
+      exact ⟨k + 1, Matrix.pow_add_apply_pos hP.1 hk (by rw [pow_one]; exact hR _ _ hbc)⟩
   obtain ⟨k, hk⟩ := hpath y (sec6_constraint x y)
   exact ⟨k + 1, Nat.succ_pos _,
-    Matrix.pow_succ_apply_pos_of_nonneg hP.1 hk (mhMatrix_self_pos hQ hmove y)⟩
+    Matrix.pow_add_apply_pos hP.1 hk (by rw [pow_one]; exact mhMatrix_self_pos hQ hmove y)⟩
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), aperiodicity, which the convergence needs beyond
 the paper's "ergodicity": every state has a positive probability of staying, since the proposal of
@@ -923,7 +936,8 @@ theorem sec6_ergodic_stay (hQ : Q ∈ Matrix.rowStochastic ℝ _)
 the Metropolis-Hastings matrix is primitive. -/
 theorem sec6_ergodic_primitive (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowStochastic ℝ _)
     (hmove : ∀ x y, x.Move y → 0 < Q x y) : (mhMatrix π Q).IsPrimitive :=
-  (sec6_ergodic_irreducible hπ hQ hmove).isPrimitive_of_diag_pos (sec6_ergodic_stay hQ hmove)
+  isPrimitive_of_isIrreducible_of_diag_pos (sec6_ergodic_irreducible hπ hQ hmove)
+    (sec6_ergodic_stay hQ hmove)
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), stationarity: for a multigraph `A` with `E` edges,
 the posterior on the labelled hierarchies is a stationary law of the Metropolis-Hastings matrix,

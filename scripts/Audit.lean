@@ -114,7 +114,6 @@ import all Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
 import all Peixoto2017.Basic.Data.ENNReal
 import all Peixoto2017.Basic.Data.Finset
 import all Peixoto2017.Basic.Data.Nat
-import all Peixoto2017.Basic.LinearAlgebra.Matrix
 import all Peixoto2017.Basic.MeasureTheory.Integral
 import all Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import all Peixoto2017.Basic.Topology.Compactness
