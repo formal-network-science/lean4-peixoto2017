@@ -760,18 +760,18 @@ have
 
 Replacing the sum of Eq. (A9) by the integral (A11) drops the term `k = 0`,
 `⟨n_0⟩ = 1/(e^λ - 1)`, which dominates as `λ → 0`. The exact constraints have one solution
-([`appA_constraints_existsUnique`](../../Peixoto2017/Asymptotics/AppendixA.lean#L943)); at `N = 10⁴`, `E = 10⁵` it is `λ = 1.175 ⋅ 10⁻⁴` (`λN = 1.175`)
+([`appA_constraints_existsUnique`](../../Peixoto2017/Asymptotics/AppendixA.lean#L944)); at `N = 10⁴`, `E = 10⁵` it is `λ = 1.175 ⋅ 10⁻⁴` (`λN = 1.175`)
 and `μ = 0.004052`, with `⟨n_0⟩ = 8509.5`: most nodes have degree `0`. The integral
 `Li_1(e^{-λ})/μ` is `2233` there, not `N = 10⁴`, and the `λ` that Eq. (A11) gives at this `μ`,
 `-ln(1 - e^{-Nμ})`, is `2.5 ⋅ 10⁻¹⁸`. In the thermodynamic limit `⟨n_0⟩/N → 1` and `λN → 1`
-([`appA_condensation`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1279), [`appA_lam_mul_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1290)), the solution of Eq. (A11) is smaller than the `λ` of
-the constraints by a factor that tends to infinity ([`appA_integral_route_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1303)), and the integral
-of Eq. (A11) is a vanishing fraction of `N` ([`appA_integral_count_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1378)). The number of nodes with
+([`appA_condensation`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1280), [`appA_lam_mul_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1291)), the solution of Eq. (A11) is smaller than the `λ` of
+the constraints by a factor that tends to infinity ([`appA_integral_route_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1304)), and the integral
+of Eq. (A11) is a vanishing fraction of `N` ([`appA_integral_count_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1379)). The number of nodes with
 a nonzero degree, `N - ⟨n_0⟩ = 1490.5`, is of the order of the number of parts of a uniformly
 random partition of `E`, `(√(6E)/(2π)) ln E ≈ 1419` (Erdős and Lehner's Theorem 1.1). The results
 for degrees `k ≥ 1` stand: `μ√E → √ζ(2)` (`μ = 0.004052` against `√(ζ(2)/E) = 0.004056`;
-[`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265)), Eq. (A13) ([`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1410)), Eq. (A15) with the factor of E23
-([`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1601)) and Eq. (A16) ([`equationA16_occupation_small`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1725), [`equationA16_occupation_large`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1756)).
+[`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1266)), Eq. (A13) ([`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1411)), Eq. (A15) with the factor of E23
+([`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1602)) and Eq. (A16) ([`equationA16_occupation_small`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1726), [`equationA16_occupation_large`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1757)).
 The derivation of `λ → 0` is wrong; the conclusion `λ → 0` holds, for another reason (Section 7).
 
 ### E22. Appendix A, l.1978-1981: the solution of Eq. (A11)
@@ -804,9 +804,9 @@ which leads to
 With the paper's own definition of `Li_s`, the integral is `Γ(3) Li_3(e^{-λ})/μ³ = 2 Li_3/μ³`:
 `Γ(3) = 2` multiplies ([`equationA14`](../../Peixoto2017/AppendixA.lean#L845), [`equationA14_printed_false`](../../Peixoto2017/AppendixA.lean#L873); at `λ = 0.3`, `μ = 0.7`,
 quadrature gives `4.8541`, `2 Li_3/μ³ = 4.8541`, the printed form `1.2135`). The second moment is
-`⟨k²⟩ ~ 2ζ(3)(⟨k⟩/ζ(2))^{3/2}√N` ([`appA_secondMoment_isEquivalent`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1533), [`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1601)), four times the
-printed value ([`equationA15_printed_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1650)). The divergence `∝ √N` stands
-([`equationA15_tendsto_atTop`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1633)).
+`⟨k²⟩ ~ 2ζ(3)(⟨k⟩/ζ(2))^{3/2}√N` ([`appA_secondMoment_isEquivalent`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1534), [`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1602)), four times the
+printed value ([`equationA15_printed_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1651)). The divergence `∝ √N` stands
+([`equationA15_tendsto_atTop`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1634)).
 
 ### E24. Eqs. (B4)-(B5): the directed conditioned prior
 
@@ -1060,7 +1060,7 @@ Readings of the approximate claims:
   product of its marginals at the upper levels ([`equation94`](../../Peixoto2017/Evidence.lean#L974)); the error of the approximation for a
   posterior of another form is not bounded.
 - Appendix A: the thermodynamic limit is a limit along any filter with `N → ∞` and `E/N → c`, at
-  the exact solution of the constraints (A9)-(A10) ([`BoseLimit`](../../Peixoto2017/Asymptotics/AppendixA.lean#L72)). Eq. (A13) is the ratio of the two
+  the exact solution of the constraints (A9)-(A10) ([`BoseLimit`](../../Peixoto2017/Asymptotics/AppendixA.lean#L73)). Eq. (A13) is the ratio of the two
   sides tending to `1`, uniformly in the degrees `1 ≤ k = o(E)`; Eq. (A16) the two limit forms of
   the profile, and of the occupations along sequences of degrees.
 - Sec. III B, footnote: "the most likely partition will never contain empty groups" holds when
@@ -1113,7 +1113,7 @@ Corrected statements (Section 3):
 - Eq. (90) (E25): `q^1(b_1)` for the first level ([`equation90`](../../Peixoto2017/Evidence.lean#L189)).
 - Appendix A (E21-E23, E25): the mean `p/(1 - p)`, `e^{-λ} = 1 - e^{-Nμ}`, the factor `2ζ(3)`, and
   the limits at the exact constraints with the condensate at degree `0` ([`equationA5_mean`](../../Peixoto2017/AppendixA.lean#L475),
-  [`appA_solve`](../../Peixoto2017/AppendixA.lean#L888), [`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1601), [`appA_condensation`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1279)).
+  [`appA_solve`](../../Peixoto2017/AppendixA.lean#L888), [`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1602), [`appA_condensation`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1280)).
 - Eqs. (B4)-(B5) (E24): separate in- and out-degree counts, or the joint counts with their own
   hyperprior ([`equationB5_hasSum`](../../Peixoto2017/AppendixB.lean#L758), [`equationB5_jointCorrected_hasSum`](../../Peixoto2017/AppendixB.lean#L977)).
 
@@ -1134,7 +1134,7 @@ docstrings of the proofs below state each departure ("Departure from the paper")
 | Eq. (73) ([`equation73`](../../Peixoto2017/Asymptotics/Resolution.lean#L4802)) | the maximum of `(E - N) ln q - c q ln E`, with the leading form of `ln P(e)` before Eq. (72) | the maximum of the joint with the sharp form of Eq. (68) ([`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1366)) and the expansion of `ln P(e)` at real `q`, whose leading term is the partition priors of the upper levels ([`equation72_real`](../../Peixoto2017/Asymptotics/Resolution.lean#L4176)) | the paper's leading form fails at the maximizer `q ~ N/ln N`, and the coarse error of Eq. (68) is of the order of the terms that fix the maximizer | E16 |
 | Eq. (76) ([`sec6_levelConditional`](../../Peixoto2017/Sampling.lean#L568), [`sec6_bottomConditional`](../../Peixoto2017/Sampling.lean#L614)) | the per-level posteriors read off the second equality of Eq. (75) | the conditional of one level computed from the factorization of the joint by levels, the numerator of the first equality of Eq. (75) | the second equality of Eq. (75) is false | E18 |
 | Eqs. (A1)-(A2), maximum entropy ([`equationA1_maxEntropy`](../../Peixoto2017/AppendixA.lean#L414), [`equationA1_maxEntropy_unique`](../../Peixoto2017/AppendixA.lean#L431)) | the saddle point of the Lagrangian (A1) | the Gibbs inequality summed with the constraints | a stationary point is not shown to be the maximum | E20 |
-| Appendix A, `μ ≈ √(ζ(2)/E)` ([`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265), and through it Eqs. (A13), (A15)) | `λ → 0` from the solution of Eq. (A11), then Eq. (A12) | `λ → 0` from the term `k = 0` of the exact count constraint (the condensate), with Eqs. (A11)-(A12) and explicit errors between the sums and the integrals | the solution of Eq. (A11) is not the `λ` of the constraints | E21, E22 |
+| Appendix A, `μ ≈ √(ζ(2)/E)` ([`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1266), and through it Eqs. (A13), (A15)) | `λ → 0` from the solution of Eq. (A11), then Eq. (A12) | `λ → 0` from the term `k = 0` of the exact count constraint (the condensate), with Eqs. (A11)-(A12) and explicit errors between the sums and the integrals | the solution of Eq. (A11) is not the `λ` of the constraints | E21, E22 |
 
 ## 8. What each result depends on
 
@@ -1402,29 +1402,29 @@ the results from prior work (Section 2) that its proof reaches.
 | Eq. (A7) | [`equationA7`](../../Peixoto2017/AppendixA.lean#L606) | none |
 | Eq. (A8) | [`equationA8_marginal`](../../Peixoto2017/AppendixA.lean#L674) | none |
 | Eq. (A8) | [`equationA8`](../../Peixoto2017/AppendixA.lean#L749) | none |
-| Eq. (A9) | [`appA_constraints_existsUnique`](../../Peixoto2017/Asymptotics/AppendixA.lean#L943) | none |
+| Eq. (A9) | [`appA_constraints_existsUnique`](../../Peixoto2017/Asymptotics/AppendixA.lean#L944) | none |
 | App. A, polylogarithm | [`polylog_eq_integral`](../../Peixoto2017/AppendixA.lean#L107) | none |
 | Eq. (A11) | [`polylog_one`](../../Peixoto2017/AppendixA.lean#L155) | none |
 | Eq. (A11) | [`equationA11`](../../Peixoto2017/AppendixA.lean#L822) | none |
-| Eq. (A11) | [`appA_integral_count_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1378) | none |
+| Eq. (A11) | [`appA_integral_count_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1379) | none |
 | Eq. (A12) | [`equationA12`](../../Peixoto2017/AppendixA.lean#L831) | none |
 | App. A, solving the constraints | [`appA_solve`](../../Peixoto2017/AppendixA.lean#L888) | none |
 | App. A, solving the constraints | [`appA_solve_printed_false`](../../Peixoto2017/AppendixA.lean#L908) | none |
-| App. A, solving the constraints | [`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1265) | none |
-| App. A, solving the constraints | [`appA_condensation`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1279) | none |
-| App. A, solving the constraints | [`appA_lam_mul_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1290) | none |
-| App. A, solving the constraints | [`appA_integral_route_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1303) | none |
-| Eq. (A13) | [`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1410) | none |
+| App. A, solving the constraints | [`appA_mu_sqrt_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1266) | none |
+| App. A, solving the constraints | [`appA_condensation`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1280) | none |
+| App. A, solving the constraints | [`appA_lam_mul_tendsto`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1291) | none |
+| App. A, solving the constraints | [`appA_integral_route_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1304) | none |
+| Eq. (A13) | [`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1411) | none |
 | Eq. (A14) | [`equationA14`](../../Peixoto2017/AppendixA.lean#L845) | none |
 | Eq. (A14) | [`equationA14_printed_false`](../../Peixoto2017/AppendixA.lean#L873) | none |
-| Eq. (A14) | [`appA_secondMoment_isEquivalent`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1533) | none |
-| Eq. (A15) | [`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1601) | none |
-| Eq. (A15) | [`equationA15_tendsto_atTop`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1633) | none |
-| Eq. (A15) | [`equationA15_printed_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1650) | none |
-| Eq. (A16) | [`equationA16_small`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1678) | none |
-| Eq. (A16) | [`equationA16_large`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1697) | none |
-| Eq. (A16) | [`equationA16_occupation_small`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1725) | none |
-| Eq. (A16) | [`equationA16_occupation_large`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1756) | none |
+| Eq. (A14) | [`appA_secondMoment_isEquivalent`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1534) | none |
+| Eq. (A15) | [`equationA15`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1602) | none |
+| Eq. (A15) | [`equationA15_tendsto_atTop`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1634) | none |
+| Eq. (A15) | [`equationA15_printed_false`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1651) | none |
+| Eq. (A16) | [`equationA16_small`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1679) | none |
+| Eq. (A16) | [`equationA16_large`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1698) | none |
+| Eq. (A16) | [`equationA16_occupation_small`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1726) | none |
+| Eq. (A16) | [`equationA16_occupation_large`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1757) | none |
 | Eq. (B1) | [`equationB1`](../../Peixoto2017/AppendixB.lean#L375) | none |
 | Eq. (B1) | [`equationB1_hasSum`](../../Peixoto2017/AppendixB.lean#L424) | none |
 | Eq. (B2) | [`equationB2_hasSum`](../../Peixoto2017/AppendixB.lean#L491) | [`NetworkScience.Multigraph.Directed.card_blockEdges_eq`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/Count/Directed.lean#L73) |
@@ -1762,7 +1762,7 @@ from the formalization.
   `∑_{k ≥ 1} ⟨n_k⟩ ≈ μ⁻¹ ln(1/μ) ≈ (√(6E)/(2π)) ln E`, the number of parts of a typical partition
   of `E` in Erdős and Lehner's Theorem 1.1. A theorem relating the canonical ensemble of
   Appendix A to the limit law would need the expansion of the sum to second order, which also gives
-  the constant `-1/4` of `(μ - √(ζ(2)/E)) E` observed numerically (docstring of [`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1410)).
+  the constant `-1/4` of `(μ - √(ζ(2)/E)) E` observed numerically (docstring of [`equationA13`](../../Peixoto2017/Asymptotics/AppendixA.lean#L1411)).
 - **Multiple edges with several groups.** E3 shows that the model of Eq. (3) needs a condition on
   the groups for multiple edges to be rare. The expected numbers of self-loops and of parallel
   pairs are sums over the pairs of groups of terms of the kind of [`sec2_multiedge_selfLoops`](../../Peixoto2017/Asymptotics/Model.lean#L558) and

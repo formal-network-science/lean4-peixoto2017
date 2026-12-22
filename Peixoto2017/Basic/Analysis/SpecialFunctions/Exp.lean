@@ -10,10 +10,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-! # Inequalities for `e^x - 1`
 
-Inequalities and an asymptotic equivalence for `e^x - 1`: `1 - e^{-t} ≤ √t`; the decrease of
-`t/(e^t - 1)`; the ratio `(e^x - 1)/(e^y - 1)` between `1` and `(x/y) e^{x - y}`;
-`|1/(e^x - 1) - 1/x| ≤ 1`, so that `1/(e^x - 1) ~ 1/x` as `x → 0`; and
-`∑_{k=1}^{n} e^{-ak} a ≤ 1 - e^{-an}` for `a > 0`. -/
+Inequalities and an asymptotic equivalence for `e^x - 1`: `1 - e^{-t} ≤ √t`; the ratio
+`(e^x - 1)/(e^y - 1)` between `1` and `(x/y) e^{x - y}`; `|1/(e^x - 1) - 1/x| ≤ 1`, so that
+`1/(e^x - 1) ~ 1/x` as `x → 0`; and `∑_{k=1}^{n} e^{-ak} a ≤ 1 - e^{-an}` for `a > 0`. -/
 
 @[expose] public section
 
@@ -34,19 +33,6 @@ theorem one_sub_exp_neg_le_sqrt {t : ℝ} (ht : 0 ≤ t) : 1 - Real.exp (-t) ≤
     linarith
   · have : 1 ≤ Real.sqrt t := Real.one_le_sqrt.2 h
     linarith [Real.exp_pos (-t)]
-
-/-- `t/(e^t - 1)` decreases on `(0, ∞)`. -/
-theorem div_exp_sub_one_anti {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
-    t / (Real.exp t - 1) ≤ s / (Real.exp s - 1) := by
-  have ht : 0 < t := lt_of_lt_of_le hs hst
-  have key := convexOn_exp.secant_mono (a := 0) (x := s) (y := t) (Set.mem_univ _) (Set.mem_univ _)
-    (Set.mem_univ _) hs.ne' ht.ne' hst
-  simp only [Real.exp_zero, sub_zero] at key
-  have hs1 : 0 < Real.exp s - 1 := by linarith [Real.add_one_lt_exp hs.ne']
-  have ht1 : 0 < Real.exp t - 1 := by linarith [Real.add_one_lt_exp ht.ne']
-  rw [div_le_div_iff₀ hs ht] at key
-  rw [div_le_div_iff₀ ht1 hs1]
-  linarith
 
 /-- For `0 < y ≤ x`, `1 ≤ (e^x - 1)/(e^y - 1) ≤ (x/y) e^{x - y}`. -/
 theorem exp_sub_one_div_exp_sub_one_bounds {x y : ℝ} (hy : 0 < y) (hxy : y ≤ x) :

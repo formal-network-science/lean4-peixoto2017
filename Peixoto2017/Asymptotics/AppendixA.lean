@@ -15,6 +15,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Topology.Order.IntermediateValue
+import IntegerPartitions.Szekeres.Equation
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Exp
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Pow
@@ -313,7 +314,7 @@ private theorem appA_sol_mean {N E lam μ : ℝ} (hs : BoseConstraints N E lam �
     simp only [hg]; ring
   have hanti : ∀ x y : ℝ, 0 ≤ x → x ≤ y → g y ≤ g x := fun x y hx hxy => by
     rw [hgh, hgh]
-    exact Real.div_exp_sub_one_anti (by positivity) (by nlinarith)
+    exact Nat.Szekeres.div_exp_sub_one_anti (by positivity) (by nlinarith)
   have hsum : HasSum (fun k : ℕ => g k) (lam * N + μ * E) := by
     have := (hN.mul_left lam).add (hE.mul_left μ)
     convert this using 1
