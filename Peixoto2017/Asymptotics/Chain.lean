@@ -617,26 +617,28 @@ private theorem smul_sum_mem_rowStochastic (hN : 0 < N) {M : Fin N → Matrix S 
 omit [Fintype S] [DecidableEq S] in
 /-- The kernel chosen uniformly among kernels in detailed balance with `π` is in detailed balance
 with `π`. -/
-private theorem IsReversible.smul_sum {M : Fin N → Matrix S S ℝ} {π : S → ℝ}
-    (hM : ∀ i, IsReversible (M i) π) (c : ℝ) : IsReversible (c • ∑ i, M i) π := by
+private theorem isReversible_smul_sum {M : Fin N → Matrix S S ℝ} {π : S → ℝ}
+    (hM : ∀ i, MarkovChain.IsReversible (M i) π) (c : ℝ) :
+    MarkovChain.IsReversible (c • ∑ i, M i) π := by
   intro x y
   simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun i _ => by rw [mul_left_comm, hM i x y, mul_left_comm]
 
 omit [Fintype S] [DecidableEq S] in
 /-- Detailed balance with `π` is detailed balance with `π` normalized. -/
-private theorem IsReversible.div_const {M : Matrix S S ℝ} {π : S → ℝ} (hM : IsReversible M π)
-    (Z : ℝ) : IsReversible M fun x => π x / Z := by
+private theorem isReversible_div_const {M : Matrix S S ℝ} {π : S → ℝ}
+    (hM : MarkovChain.IsReversible M π) (Z : ℝ) : MarkovChain.IsReversible M fun x => π x / Z := by
   intro x y
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div, hM x y]
 
 /-- A kernel in detailed balance with a positive weight is stationary for the weight normalized. -/
 private theorem isStationary_of_isReversible {M : Matrix S S ℝ} (hM : M ∈ Matrix.rowStochastic ℝ S)
-    {w : S → ℝ} (hw : ∀ x, 0 < w x) [Nonempty S] (hrev : IsReversible M w) :
-    IsStationary M (fun x => w x / ∑ y, w y) ∧ IsReversible M (fun x => w x / ∑ y, w y) := by
+    {w : S → ℝ} (hw : ∀ x, 0 < w x) [Nonempty S] (hrev : MarkovChain.IsReversible M w) :
+    MarkovChain.IsStationary M (fun x => w x / ∑ y, w y) ∧
+      MarkovChain.IsReversible M (fun x => w x / ∑ y, w y) := by
   have hZ : 0 < ∑ y, w y := sum_pos (fun y _ => hw y) univ_nonempty
-  refine ⟨IsReversible.isStationary hM (fun x => (div_pos (hw x) hZ).le) ?_ (hrev.div_const _),
-    hrev.div_const _⟩
+  refine ⟨MarkovChain.IsReversible.isStationary hM (fun x => (div_pos (hw x) hZ).le) ?_
+    (isReversible_div_const hrev _), isReversible_div_const hrev _⟩
   rw [← sum_div, div_self hZ.ne']
 
 end Average
@@ -751,21 +753,21 @@ theorem sec6_ergodic_printedChain (hN : 0 < N) {J : LevelJoint N}
     (hq0 : ∀ (B : ℕ) (b : Fin N → Fin B) i s, Function.Surjective b → 0 ≤ q B b i s)
     (hq1 : ∀ (B : ℕ) (b : Fin N → Fin B) i, Function.Surjective b → ∑ s, q B b i s = 1) :
     (∀ i, printedKernel J q i ∈ Matrix.rowStochastic ℝ (UnlabelledPartition N) ∧
-        IsReversible (printedKernel J q i) (oneLabellingLaw J)) ∧
+        MarkovChain.IsReversible (printedKernel J q i) (oneLabellingLaw J)) ∧
       printedChain J q ∈ Matrix.rowStochastic ℝ (UnlabelledPartition N) ∧
-      IsReversible (printedChain J q) (oneLabellingLaw J) ∧
-      IsStationary (printedChain J q) (oneLabellingLaw J) := by
+      MarkovChain.IsReversible (printedChain J q) (oneLabellingLaw J) ∧
+      MarkovChain.IsStationary (printedChain J q) (oneLabellingLaw J) := by
   have : Nonempty (UnlabelledPartition N) := ⟨⊥⟩
   have hπ : ∀ P : UnlabelledPartition N, 0 < P.joint J := fun P => hJ _ _ P.labelling_surjective
   have hQ := moveProposalMatrix_mem_rowStochastic hq0 hq1
   have hK : ∀ i, printedKernel J q i ∈ Matrix.rowStochastic ℝ (UnlabelledPartition N) :=
     fun i => mhMatrix_mem_rowStochastic hπ (hQ i)
-  have hrev : ∀ i, IsReversible (printedKernel J q i) (UnlabelledPartition.joint J) :=
+  have hrev : ∀ i, MarkovChain.IsReversible (printedKernel J q i) (UnlabelledPartition.joint J) :=
     fun i => mhMatrix_isReversible hπ (hQ i).1
   have hC := smul_sum_mem_rowStochastic hN hK
   exact ⟨fun i => ⟨hK i, (isStationary_of_isReversible (hK i) hπ (hrev i)).2⟩, hC,
-    (isStationary_of_isReversible hC hπ (IsReversible.smul_sum hrev _)).2,
-    (isStationary_of_isReversible hC hπ (IsReversible.smul_sum hrev _)).1⟩
+    (isStationary_of_isReversible hC hπ (isReversible_smul_sum hrev _)).2,
+    (isStationary_of_isReversible hC hπ (isReversible_smul_sum hrev _)).1⟩
 
 /-- The moves of single nodes join every unlabelled partition to the partition into one group, and
 a move whose target and reverse have positive probabilities is accepted with positive probability:
@@ -1657,7 +1659,7 @@ private theorem not_isStationary_two {K : Matrix (UnlabelledPartition 2) (Unlabe
     (hrow : ∑ P, K twoParts P = 1) {j₁ j₂ : ℝ} (hj₂ : 0 < j₂)
     (hrev : j₁ * K onePart twoParts = j₂ * K twoParts onePart) (hK : 0 < K twoParts onePart)
     {π : UnlabelledPartition 2 → ℝ} {Z : ℝ} (hZ : 0 < Z) (hπ₁ : π onePart = j₁ / Z)
-    (hπ₂ : π twoParts = 2 * j₂ / Z) : ¬ IsStationary K π := by
+    (hπ₂ : π twoParts = 2 * j₂ / Z) : ¬ MarkovChain.IsStationary K π := by
   rintro ⟨-, -, hst⟩
   have h : ∑ P, π P * K P twoParts = π twoParts := congrFun hst twoParts
   rw [sum_two, hπ₁, hπ₂, div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div,
@@ -1692,9 +1694,10 @@ theorem sec6_ergodic_printed_false (kind : DegreePriorKind) {q : MoveProposal 2}
         (if kind = .uniform then 1 / 5 else 1 / 7) ∧
       depthTwoPosterior kind 1 A₂ (forgetLabels (![0, 1] : Fin 2 → Fin 2)) =
         (if kind = .uniform then 1 / 3 else 1 / 4) ∧
-      (∀ i, ¬ IsStationary (printedKernel (depthTwoJoint kind 1 A₂) q i)
+      (∀ i, ¬ MarkovChain.IsStationary (printedKernel (depthTwoJoint kind 1 A₂) q i)
         (depthTwoPosterior kind 1 A₂)) ∧
-      ¬ IsStationary (printedChain (depthTwoJoint kind 1 A₂) q) (depthTwoPosterior kind 1 A₂) := by
+      ¬ MarkovChain.IsStationary (printedChain (depthTwoJoint kind 1 A₂) q)
+        (depthTwoPosterior kind 1 A₂) := by
   set J := depthTwoJoint kind 1 A₂ with hJ_def
   have hJinv := depthTwoJoint_relabelInvariant kind 1 A₂
   have hj₁ := joint_onePart kind
@@ -1711,13 +1714,13 @@ theorem sec6_ergodic_printed_false (kind : DegreePriorKind) {q : MoveProposal 2}
   have hrowK : ∀ i (P : UnlabelledPartition 2), ∑ P', printedKernel J q i P P' = 1 := fun i =>
     sum_row_of_diag (f := mhStep (UnlabelledPartition.joint J) (moveProposalMatrix q i))
       (fun _ _ => rfl)
-  have hrevK : ∀ i, IsReversible (printedKernel J q i) (UnlabelledPartition.joint J) := fun i =>
-    mhMatrix_isReversible hπ (hQ0 i)
+  have hrevK : ∀ i, MarkovChain.IsReversible (printedKernel J q i) (UnlabelledPartition.joint J) :=
+    fun i => mhMatrix_isReversible hπ (hQ0 i)
   have hposK : ∀ i, 0 < printedKernel J q i twoParts onePart := fun i =>
     mhMatrix_twoParts_onePart hπ hqpos i
   have key : ∀ K : Matrix (UnlabelledPartition 2) (UnlabelledPartition 2) ℝ,
-      ∑ P, K twoParts P = 1 → IsReversible K (UnlabelledPartition.joint J) →
-        0 < K twoParts onePart → ¬ IsStationary K (depthTwoPosterior kind 1 A₂) := by
+      ∑ P, K twoParts P = 1 → MarkovChain.IsReversible K (UnlabelledPartition.joint J) →
+        0 < K twoParts onePart → ¬ MarkovChain.IsStationary K (depthTwoPosterior kind 1 A₂) := by
     intro K hrow hrev hK
     refine not_isStationary_two hrow (hπ twoParts) (hrev onePart twoParts) hK hZ ?_ ?_
     · rw [hpost, card_onePart]
@@ -1725,7 +1728,7 @@ theorem sec6_ergodic_printed_false (kind : DegreePriorKind) {q : MoveProposal 2}
     · rw [hpost, card_twoParts]
       norm_num
   refine ⟨?_, ?_, fun i => key _ (hrowK i twoParts) (hrevK i) (hposK i), key _ ?_
-    (IsReversible.smul_sum hrevK _) ?_⟩
+    (isReversible_smul_sum hrevK _) ?_⟩
   · show oneLabellingLaw J twoParts = _
     unfold oneLabellingLaw
     rw [sum_two, hj₁, hj₂]
@@ -1746,8 +1749,9 @@ private theorem isStationary_lump {K : Matrix (LabelledPartition N) (LabelledPar
     {Ku : Matrix (UnlabelledPartition N) (UnlabelledPartition N) ℝ}
     (hlump : ∀ x P', ∑ y : LabelledPartition N with forgetLabels y.2.1 = P', K x y =
       Ku (forgetLabels x.2.1) P')
-    {π : LabelledPartition N → ℝ} (hπ : IsStationary K π) :
-    IsStationary Ku fun P => ∑ x : LabelledPartition N with forgetLabels x.2.1 = P, π x := by
+    {π : LabelledPartition N → ℝ} (hπ : MarkovChain.IsStationary K π) :
+    MarkovChain.IsStationary Ku
+      fun P => ∑ x : LabelledPartition N with forgetLabels x.2.1 = P, π x := by
   obtain ⟨h0, h1, h2⟩ := hπ
   refine ⟨fun P => sum_nonneg fun x _ => h0 x, ?_, ?_⟩
   · rw [sum_fiberwise univ (fun x : LabelledPartition N => forgetLabels x.2.1) π]
@@ -1793,9 +1797,9 @@ uses the probabilities of the labelled moves instead of those of Eqs. (79)-(80).
 theorem sec6_ergodic_printed_false_labelled (kind : DegreePriorKind) (R : LabelRule 2)
     {q : MoveProposal 2} (hq : q.Equivariant)
     (hqpos : ∀ (B : ℕ) (b : Fin 2 → Fin B) i s, Function.Surjective b → 0 < q B b i s) :
-    (∀ i, ¬ IsStationary (printedLabelledKernel (depthTwoJoint kind 1 A₂) q R i)
+    (∀ i, ¬ MarkovChain.IsStationary (printedLabelledKernel (depthTwoJoint kind 1 A₂) q R i)
         (labelledLaw (depthTwoJoint kind 1 A₂))) ∧
-      ¬ IsStationary (printedLabelledChain (depthTwoJoint kind 1 A₂) q R)
+      ¬ MarkovChain.IsStationary (printedLabelledChain (depthTwoJoint kind 1 A₂) q R)
         (labelledLaw (depthTwoJoint kind 1 A₂)) := by
   have hJinv := depthTwoJoint_relabelInvariant kind 1 A₂
   obtain ⟨-, -, hker, hchain⟩ := sec6_ergodic_printed_false kind hqpos
@@ -1900,10 +1904,11 @@ theorem sec6_ergodic_printed_false_sweep (kind : DegreePriorKind) {q : MovePropo
     (hqpos : ∀ (B : ℕ) (b : Fin 2 → Fin B) i s, Function.Surjective b → 0 < q B b i s)
     (hq1 : ∀ (B : ℕ) (b : Fin 2 → Fin B) i, Function.Surjective b → ∑ s, q B b i s = 1)
     (l : List (Fin 2)) (hl : l ≠ []) :
-    ¬ IsStationary (l.map (printedKernel (depthTwoJoint kind 1 A₂) q)).prod
+    ¬ MarkovChain.IsStationary (l.map (printedKernel (depthTwoJoint kind 1 A₂) q)).prod
         (depthTwoPosterior kind 1 A₂) ∧
       (q.Equivariant → ∀ R : LabelRule 2,
-        ¬ IsStationary (l.map (printedLabelledKernel (depthTwoJoint kind 1 A₂) q R)).prod
+        ¬ MarkovChain.IsStationary
+          (l.map (printedLabelledKernel (depthTwoJoint kind 1 A₂) q R)).prod
           (labelledLaw (depthTwoJoint kind 1 A₂))) := by
   set J := depthTwoJoint kind 1 A₂ with hJ_def
   have hJinv := depthTwoJoint_relabelInvariant kind 1 A₂
@@ -1965,7 +1970,7 @@ theorem sec6_ergodic_printed_false_sweep (kind : DegreePriorKind) {q : MovePropo
   have hpost : ∀ P, depthTwoPosterior kind 1 A₂ P = (#P.parts)! * P.joint J /
       ((#onePart.parts)! * onePart.joint J + (#twoParts.parts)! * twoParts.joint J) := fun P => by
     rw [depthTwoPosterior_eq, labelledLawImage_eq hJinv, sum_two]
-  have hunl : ¬ IsStationary M (depthTwoPosterior kind 1 A₂) :=
+  have hunl : ¬ MarkovChain.IsStationary M (depthTwoPosterior kind 1 A₂) :=
     not_isStationary_two hrow (hπ twoParts) hrev (hMpos _ _) hZ'
       (by rw [hpost, card_onePart]; simp) (by rw [hpost, card_twoParts]; norm_num)
   refine ⟨hunl, fun hq R h => hunl ?_⟩
@@ -2034,10 +2039,10 @@ theorem sec6_ergodic_correctedChain (hN : 0 < N) {J : LevelJoint N} (hJinv : J.R
     (hq0 : ∀ (B : ℕ) (b : Fin N → Fin B) i s, Function.Surjective b → 0 ≤ q B b i s)
     (hq1 : ∀ (B : ℕ) (b : Fin N → Fin B) i, Function.Surjective b → ∑ s, q B b i s = 1) :
     (∀ i, correctedKernel J q i ∈ Matrix.rowStochastic ℝ (UnlabelledPartition N) ∧
-        IsReversible (correctedKernel J q i) (labelledLawImage J)) ∧
+        MarkovChain.IsReversible (correctedKernel J q i) (labelledLawImage J)) ∧
       correctedChain J q ∈ Matrix.rowStochastic ℝ (UnlabelledPartition N) ∧
-      IsReversible (correctedChain J q) (labelledLawImage J) ∧
-      IsStationary (correctedChain J q) (labelledLawImage J) := by
+      MarkovChain.IsReversible (correctedChain J q) (labelledLawImage J) ∧
+      MarkovChain.IsStationary (correctedChain J q) (labelledLawImage J) := by
   have h1 : ∀ i, correctedKernel J q i = printedKernel (fun B b => (B ! : ℝ) * J B b) q i :=
     fun i => (correctedKernel_eq_printedKernel J q i).1
   have h2 : correctedChain J q = printedChain (fun B b => (B ! : ℝ) * J B b) q :=

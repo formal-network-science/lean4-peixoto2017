@@ -24,13 +24,13 @@ Metropolis-Hastings acceptance, "guarantee that hierarchical partitions are even
 the correct posterior distribution" (Sec. VI), and cites no convergence theorem for it. The
 statements whose proofs use [`External.Frechet1938.convergence`](Basic.lean#L49) are:
 
-- [`Peixoto2017.sec6_ergodic`](../../Asymptotics/Ergodicity.lean#L994): the Metropolis-Hastings chain on the labelled hierarchies whose
+- [`Peixoto2017.sec6_ergodic`](../../Asymptotics/Ergodicity.lean#L966): the Metropolis-Hastings chain on the labelled hierarchies whose
   proposal, on the labelled states with their own transition probabilities, is positive on every
   move converges to the posterior of Eq. (74);
-- [`Peixoto2017.sec6_ergodic_printedChain_tendsto`](../../Asymptotics/Chain.lean#L909): the chain of Sec. VI as printed converges to
+- [`Peixoto2017.sec6_ergodic_printedChain_tendsto`](../../Asymptotics/Chain.lean#L911): the chain of Sec. VI as printed converges to
   the law proportional to the joint of one labelling, that is the posterior with the joint of a
   partition into `B` groups divided by `B!`;
-- [`Peixoto2017.sec6_ergodic_corrected`](../../Asymptotics/Chain.lean#L2064): the corrected chain converges to the posterior at depth
+- [`Peixoto2017.sec6_ergodic_corrected`](../../Asymptotics/Chain.lean#L2069): the corrected chain converges to the posterior at depth
   two.
 
 In each, the chain's matrix is row-stochastic and primitive with the limit law as its stationary

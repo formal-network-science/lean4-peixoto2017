@@ -6,6 +6,7 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Logic.Relation
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Peixoto2017.External.Frechet1938.Basic
+public import MarkovChains.Reversible.Basic
 import Peixoto2017.Bridges
 import Peixoto2017.Model
 import Peixoto2017.Sampling
@@ -773,36 +774,6 @@ theorem sum_hierarchyPosterior (kind : DegreePriorKind) {E : ℕ} {A : Fin N →
   rw [← sum_div, div_self (sum_pos (fun y _ => hierarchyJoint_pos kind hA hE y)
     univ_nonempty).ne']
 
-/-! ## Finite Markov chains
-
-Stationary laws and detailed balance for a transition matrix on a finite set of states. -/
-
-section FiniteChains
-
-variable {S : Type*} [Fintype S]
-
-/-- `π` is a stationary law of `P`: a probability vector with `π P = π`. -/
-def IsStationary (P : Matrix S S ℝ) (π : S → ℝ) : Prop :=
-  (∀ s, 0 ≤ π s) ∧ ∑ s, π s = 1 ∧ Matrix.vecMul π P = π
-
-/-- The detailed balance equations `π x P x y = π y P y x`. -/
-def IsReversible (P : Matrix S S ℝ) (π : S → ℝ) : Prop :=
-  ∀ x y, π x * P x y = π y * P y x
-
-/-- **Detailed balance implies stationarity.** A probability vector in detailed balance with a
-row-stochastic matrix is a stationary law of it. -/
-theorem IsReversible.isStationary [DecidableEq S] {P : Matrix S S ℝ} {π : S → ℝ}
-    (hP : P ∈ Matrix.rowStochastic ℝ S) (hπ0 : ∀ s, 0 ≤ π s) (hπ1 : ∑ s, π s = 1)
-    (hrev : IsReversible P π) : IsStationary P π := by
-  refine ⟨hπ0, hπ1, ?_⟩
-  funext y
-  calc Matrix.vecMul π P y = ∑ x, π x * P x y := rfl
-    _ = ∑ x, π y * P y x := Finset.sum_congr rfl fun x _ ↦ hrev x y
-    _ = π y * ∑ x, P y x := (Finset.mul_sum _ _ _).symm
-    _ = π y := by rw [Matrix.sum_row_of_mem_rowStochastic hP y, mul_one]
-
-end FiniteChains
-
 /-! ## The Metropolis-Hastings matrix -/
 
 section Metropolis
@@ -863,7 +834,7 @@ theorem mhMatrix_mem_rowStochastic {π : S → ℝ} (hπ : ∀ x, 0 < π x) {Q :
 Metropolis-Hastings matrix is in detailed balance with its positive target, whatever the
 nonnegative proposal (`sec6_detailedBalance` off the diagonal). -/
 theorem mhMatrix_isReversible {π : S → ℝ} (hπ : ∀ x, 0 < π x) {Q : Matrix S S ℝ}
-    (hQ : ∀ x y, 0 ≤ Q x y) : IsReversible (mhMatrix π Q) π := by
+    (hQ : ∀ x y, 0 ≤ Q x y) : MarkovChain.IsReversible (mhMatrix π Q) π := by
   intro x y
   by_cases hxy : x = y
   · rw [hxy]
@@ -960,10 +931,11 @@ by detailed balance (`mhMatrix_isReversible`). -/
 theorem sec6_ergodic_stationary (kind : DegreePriorKind) {E : ℕ} {A : Fin N → Fin N → ℕ}
     (hA : IsAdj A) (hE : numEdges A = E) [Nonempty (LabelledHierarchy N L)]
     (hQ : Q ∈ Matrix.rowStochastic ℝ _) :
-    IsStationary (mhMatrix (hierarchyPosterior kind E A) Q) (hierarchyPosterior kind E A) :=
+    MarkovChain.IsStationary (mhMatrix (hierarchyPosterior kind E A) Q)
+      (hierarchyPosterior kind E A) :=
   have hπ : ∀ z : LabelledHierarchy N L, 0 < hierarchyPosterior kind E A z :=
     hierarchyPosterior_pos kind hA hE
-  IsReversible.isStationary (mhMatrix_mem_rowStochastic hπ hQ) (fun x => (hπ x).le)
+  MarkovChain.IsReversible.isStationary (mhMatrix_mem_rowStochastic hπ hQ) (fun x => (hπ x).le)
     (sum_hierarchyPosterior kind hA hE) (mhMatrix_isReversible hπ fun _ _ => hQ.1 _ _)
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`). The Metropolis-Hastings chain on the labelled
