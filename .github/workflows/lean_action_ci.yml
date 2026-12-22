@@ -31,7 +31,9 @@ jobs:
           <(grep -E '^import all Peixoto2017\.' scripts/Audit.lean
           | sed 's/^import all //' | sort)
       - name: Build the libraries this repository requires, which the audit imports in full
-        run: lake build NetworkScience NetSciCommunityDetection IntegerPartitions MarkovChains Peixoto2017.Solution
+        run: >-
+          lake build NetworkScience NetSciCommunityDetection NetSciSbm IntegerPartitions MarkovChains
+          Peixoto2017.Solution
       - name: Audit axioms and dependencies
         run: lake env lean scripts/Audit.lean
       - name: Check that the proofs follow the routes of the paper's proofs

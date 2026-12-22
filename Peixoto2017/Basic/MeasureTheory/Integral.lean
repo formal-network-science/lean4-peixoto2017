@@ -5,6 +5,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Algebra.Order.Interval.Set.Group
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-! # Integrals over `(0, ∞)` and series
@@ -36,18 +37,12 @@ theorem iUnion_Ioc_natCast_eq_Ioi : ⋃ k : ℕ, Ioc (k : ℝ) (k + 1) = Ioi 0 :
     · rw [Nat.cast_sub h1, Nat.cast_one]
       linarith [Nat.le_ceil x]
 
-/-- The intervals `(k, k + 1]`, `k ∈ ℕ`, are pairwise disjoint. -/
+/-- The intervals `(k, k + 1]`, `k ∈ ℕ`, are pairwise disjoint
+(`Set.pairwise_disjoint_Ioc_intCast`). -/
 theorem pairwise_disjoint_Ioc_natCast :
-    Pairwise (Function.onFun Disjoint fun k : ℕ => Ioc (k : ℝ) (k + 1)) := by
-  have key : ∀ j k : ℕ, j < k → Disjoint (Ioc (j : ℝ) (j + 1)) (Ioc (k : ℝ) (k + 1)) := by
-    intro j k h
-    refine Set.disjoint_left.2 fun x hx hx' => ?_
-    have : (j : ℝ) + 1 ≤ k := by exact_mod_cast h
-    linarith [hx.2, hx'.1]
-  intro j k hjk
-  rcases lt_or_gt_of_ne hjk with h | h
-  · exact key j k h
-  · exact (key k j h).symm
+    Pairwise (Function.onFun Disjoint fun k : ℕ => Ioc (k : ℝ) (k + 1)) := fun j k h => by
+  simpa only [Function.onFun, Int.cast_natCast] using
+    pairwise_disjoint_Ioc_intCast ℝ (Nat.cast_injective.ne h : (j : ℤ) ≠ k)
 
 open MeasureTheory in
 /-- The Gamma integral against an exponential density:

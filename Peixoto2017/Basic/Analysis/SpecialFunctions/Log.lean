@@ -196,10 +196,7 @@ theorem tendsto_log_div_sqrt_atTop : Tendsto (fun x : ℝ => Real.log x / √x) 
 /-- `ln(1 + x)/sqrt x → 0` as `x → ∞`. -/
 theorem tendsto_log_one_add_div_sqrt_atTop :
     Tendsto (fun x : ℝ => Real.log (1 + x) / Real.sqrt x) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun y : ℝ => Real.log y / Real.sqrt y) atTop (𝓝 0) := by
-    have := (isLittleO_log_rpow_atTop (r := 1 / 2) (by norm_num)).tendsto_div_nhds_zero
-    refine this.congr fun y => ?_
-    rw [Real.sqrt_eq_rpow]
+  have h1 := tendsto_log_div_sqrt_atTop
   have h2 : Tendsto (fun x : ℝ => 2 * (Real.log (1 + x) / Real.sqrt (1 + x))) atTop (𝓝 0) := by
     have := (h1.comp (tendsto_atTop_add_const_left atTop 1 tendsto_id)).const_mul 2
     simpa using this

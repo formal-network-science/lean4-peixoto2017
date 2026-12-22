@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Algebra.Order.Floor.Semifield
 import IntegerPartitions.Recurrence.Basic
@@ -627,23 +628,6 @@ private theorem stirlingLead_sub_bounds {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
     (y - x) * (Real.log y - 1) ≤ stirlingLead y - stirlingLead x ∧
       stirlingLead y - stirlingLead x ≤ (y - x) * Real.log y :=
   Real.mul_log_sub_bounds hx hxy
-
-/-- `|S(y) - S(x)| ≤ |y - x| (|ln x| + |ln y| + 1)` for `x, y ≥ 0`. -/
-private theorem abs_stirlingLead_sub_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    |stirlingLead y - stirlingLead x| ≤ |y - x| * (|Real.log x| + |Real.log y| + 1) := by
-  rcases le_total x y with h | h
-  · obtain ⟨h1, h2⟩ := stirlingLead_sub_bounds hx h
-    rw [abs_of_nonneg (sub_nonneg.2 h), abs_le]
-    have := abs_nonneg (Real.log x)
-    have := le_abs_self (Real.log y)
-    have := neg_abs_le (Real.log y)
-    constructor <;> nlinarith [sub_nonneg.2 h]
-  · obtain ⟨h1, h2⟩ := stirlingLead_sub_bounds hy h
-    rw [abs_sub_comm, abs_sub_comm y x, abs_of_nonneg (sub_nonneg.2 h), abs_le]
-    have := abs_nonneg (Real.log y)
-    have := le_abs_self (Real.log x)
-    have := neg_abs_le (Real.log x)
-    constructor <;> nlinarith [sub_nonneg.2 h]
 
 /-- **Stirling's formula at real arguments**: `|ln Γ(x + 1) - (x ln x - x)| ≤ 2 ln(x + 1) + 1` for
 `x ≥ 0` (`Real.abs_log_Gamma_add_one_sub_le`). -/
@@ -1835,18 +1819,6 @@ private theorem sec5Err_le_linear {N E q : ℝ} (hNE : 0 < N + E) (hq : 0 < q) :
     have := Real.log_le_sub_one_of_pos hNE; linarith
   rw [sec5Err]
   linarith
-
-/-- The setup of `sqrtN_tendsto` for a log-joint with the sharp expansion of Eq. (68): `C + F(q)`
-up to `K (q ln((N + E)/q + 2) + ln(N + E))`. -/
-private theorem sqrtNSetup_of_sharp {ι : Type*} {l : Filter ι} {N E C : ι → ℝ} {J : ι → ℝ → ℝ}
-    {K : ℝ} (hN : Tendsto N l atTop) (hE0 : ∀ᶠ i in l, 0 ≤ E i)
-    (hJ : ∀ᶠ i in l, ∀ t, 1 ≤ t → t ≤ N i / 2 →
-      |J i t - C i - plantedLogJointApprox (N i) (E i) t| ≤ K * sec5Err (N i) (E i) t) :
-    SqrtNSetup l N E C J (fun i t => K * sec5Err (N i) (E i) t) flatProfile := by
-  filter_upwards [hN.eventually_gt_atTop 0, hE0, hJ] with i hN0 hE0 hJi
-  intro t ht1 htN
-  rw [← plantedLogJointApprox_scale hN0 hE0 (by linarith)]
-  exact hJi t ht1 htN
 
 /-- The limit profile of Eq. (68) has a unique maximizer on `(0, ∞)`, the solution `x(⟨k⟩)` of
 Eq. (70) (`equation70` at `N = 1`, `E = ⟨k⟩/2`). -/
@@ -3453,7 +3425,7 @@ private theorem realLogMultichoose_natCast_left_bounds {m : ℕ} (hm : 1 ≤ m) 
   rw [realLogMultichoose_natCast_left hm hx]
   have hm1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; simp
   constructor
-  · rw [Real.log_factorial_eq_sum, sub_nonneg]
+  · rw [← Real.sum_log_add_one_eq_log_factorial, sub_nonneg]
     exact sum_le_sum fun j _ => Real.log_le_log (by positivity) (by linarith)
   · have h0 : 0 ≤ Real.log ((m - 1)! : ℝ) :=
       Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _))
@@ -3470,11 +3442,11 @@ coefficient is a polynomial of degree `m - 1` in `x`. -/
 private theorem abs_realLogMultichoose_natCast_left_sub_le {m : ℕ} (hm : 1 ≤ m) {x : ℝ}
     (hx : 1 ≤ x) :
     |realLogMultichoose m x - ((m : ℝ) - 1) * Real.log x| ≤ ((m : ℝ) - 1) * Real.log m := by
-  rw [realLogMultichoose_natCast_left hm (by linarith), Real.log_factorial_eq_sum]
+  rw [realLogMultichoose_natCast_left hm (by linarith), ← Real.sum_log_add_one_eq_log_factorial]
   have hm1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; simp
   have hx0 : 0 < x := by linarith
   have hm0 : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  -- each `ln(x + 1 + j) - ln x` and each `ln(1 + j)` is in `[0, ln m]`
+  -- each `ln(x + 1 + j) - ln x` and each `ln(j + 1)` is in `[0, ln m]`
   have h1 : ∀ j ∈ range (m - 1), 0 ≤ Real.log (x + 1 + j) - Real.log x ∧
       Real.log (x + 1 + j) - Real.log x ≤ Real.log m := by
     intro j hj
@@ -3487,7 +3459,7 @@ private theorem abs_realLogMultichoose_natCast_left_sub_le {m : ℕ} (hm : 1 ≤
       refine Real.log_le_log (by positivity) ?_
       rw [div_le_iff₀ hx0]
       nlinarith
-  have h2 : ∀ j ∈ range (m - 1), 0 ≤ Real.log (1 + j) ∧ Real.log (1 + j) ≤ Real.log m := by
+  have h2 : ∀ j ∈ range (m - 1), 0 ≤ Real.log (j + 1) ∧ Real.log (j + 1) ≤ Real.log m := by
     intro j hj
     have hj := mem_range.1 hj
     have hjm : (j : ℝ) + 1 ≤ m := by exact_mod_cast (by omega : j + 1 ≤ m)

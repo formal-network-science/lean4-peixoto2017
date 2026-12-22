@@ -145,15 +145,6 @@ theorem cast_multichoose_inv {n m : ℕ} (hn : 0 < n) :
     show n + m - 1 - m = n - 1 by omega, show n + m - 1 = m + n - 1 by omega]
   field_simp
 
-/-- On a set of at most one element, `(∑ k)! = ∏ k!`. -/
-theorem cast_factorial_sum_of_card_le_one {N : ℕ} (k : Fin N → ℕ) {s : Finset (Fin N)}
-    (hs : #s ≤ 1) :
-    (((∑ i ∈ s, k i)! : ℕ) : ℝ) = ∏ i ∈ s, ((k i)! : ℝ) := by
-  rcases s.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · simp
-  · rw [Finset.eq_singleton_iff_unique_mem.mpr ⟨ha, fun x hx => card_le_one.mp hs x hx a ha⟩]
-    simp
-
 /-- `n^n > 0` in `ℝ` for every natural `n` (`0^0 = 1`). -/
 theorem cast_pow_self_pos (n : ℕ) : (0 : ℝ) < (n : ℝ) ^ n := by
   rcases n.eq_zero_or_pos with rfl | hn

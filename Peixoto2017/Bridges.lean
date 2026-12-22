@@ -8,13 +8,15 @@ public import NetworkScience.Multigraph.Directed
 public import IntegerPartitions.Basic
 public import IntegerPartitions.Dilogarithm.Basic
 public import Peixoto2017.AppendixA
+public import NetSciSbm.Likelihood.Poisson
+public import NetSciSbm.Prior.Simplex
 
-/-! # The definitions of the Challenge and those of `NetworkScience`
+/-! # The definitions of the Challenge and those of the libraries
 
 The Challenge states its theorems with definitions of its own (`Peixoto2017.Defs`), which
 import only Mathlib. This module states that each of them agrees with the corresponding
-definition of the shared library `NetworkScience`, one statement for each choice of
-representation:
+definition of the shared library `NetworkScience`, or of the library of the stochastic block
+model `NetSciSbm`, one statement for each choice of representation:
 
 * a multigraph is the matrix `A` of its adjacency counts with `IsAdj A`, where `NetworkScience`
   has `Multigraph`, the number of edges on each unordered pair of nodes; `Multigraph.adj` and
@@ -28,7 +30,14 @@ representation:
   class-pair counts, which `Equiv.Perm.card_isPairing_classPairCount_mul` evaluates;
 * the number of multigraphs with given edge counts between groups, in `equation42_card`, is the
   number of `NetworkScience.Multigraph`s with these block counts, which
-  `NetworkScience.Multigraph.card_blockEdges_eq` evaluates (Peixoto 2012, Eqs. (22)-(23)). -/
+  `NetworkScience.Multigraph.card_blockEdges_eq` evaluates (Peixoto 2012, Eqs. (22)-(23));
+* the canonical DC-SBM of Eq. (46), `canonicalLikelihood`, is the likelihood of the Poisson
+  degree-corrected stochastic block model of `NetSciSbm`, `NetSciSbm.poissonLikelihood`, of the
+  multigraph `Multigraph.ofAdj A`;
+* the free coordinates of the product of the simplices of the groups (`freeSimplex`) and the
+  parameters `θ` they determine (`thetaOfFree`) are those of `NetSciSbm`
+  (`NetSciSbm.simplexCoords`, `NetSciSbm.completeSimplex`), with the last node of each group as
+  its base (`isFree_freeNode`). -/
 
 @[expose] public section
 
@@ -175,6 +184,36 @@ theorem polylog_two_eq_dilog {z : ℝ} (hz : |z| ≤ 1) : polylog 2 z = Real.dil
   funext n
   rw [Real.rpow_two]
   push_cast
+  rfl
+
+/-! ## The library of the stochastic block model -/
+
+/-- The canonical DC-SBM of Eq. (46), `canonicalLikelihood`, is the likelihood of the Poisson
+degree-corrected stochastic block model of `NetSciSbm` of the multigraph `Multigraph.ofAdj A`. -/
+theorem canonicalLikelihood_eq_poissonLikelihood {A : Fin N → Fin N → ℕ} (hA : IsAdj A)
+    (b : Fin N → Fin B) (θ : Fin N → ℝ) (lam : Fin B → Fin B → ℝ) :
+    canonicalLikelihood A b θ lam =
+      NetSciSbm.poissonLikelihood (NetworkScience.Multigraph.ofAdj A) b θ lam := by
+  simp only [canonicalLikelihood, NetSciSbm.poissonLikelihood, adj_ofAdj hA, filter_lt_eq_Ioi,
+    mul_comm (Real.exp _)]
+
+/-- The free nodes of `FreeNode b`, those with a later node in their group, are free coordinates
+of the groups in the sense of `NetSciSbm.IsFree`: the base of each group is its last node. -/
+theorem isFree_freeNode (b : Fin N → Fin B) :
+    NetSciSbm.IsFree b fun i => ∃ j, b j = b i ∧ i < j :=
+  NetSciSbm.isFree_exists_lt b
+
+/-- The free coordinates `freeSimplex b c` of the product of the simplices
+`{θ ≥ 0, ∑_{i ∈ r} θ_i = c_r}` are those of `NetSciSbm`, with the last node of each group as its
+base. -/
+theorem freeSimplex_eq_simplexCoords (b : Fin N → Fin B) (c : Fin B → ℝ) :
+    freeSimplex b c = NetSciSbm.simplexCoords b (fun i => ∃ j, b j = b i ∧ i < j) c :=
+  rfl
+
+/-- The parameters `thetaOfFree b c x` that the free coordinates `x` determine are those of
+`NetSciSbm`, with the last node of each group as its base. -/
+theorem thetaOfFree_eq_completeSimplex (b : Fin N → Fin B) (c : Fin B → ℝ) :
+    thetaOfFree b c = NetSciSbm.completeSimplex b (fun i => ∃ j, b j = b i ∧ i < j) c :=
   rfl
 
 end Peixoto2017
