@@ -302,16 +302,10 @@ theorem sec4_scale (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (θ : Fin
 /-! ## Eqs. (48)-(54): the priors of options 1 and 2 -/
 
 /-- **Eq. (49)** (`peixoto2017:eq:lambda_prior_1`). The prior `P(λ_rs) = e^{-λ_rs/p}/p` of
-option 1 is a probability density on `(0, ∞)`, for `p > 0`. -/
+option 1 is a probability density on `(0, ∞)`, for `p > 0` (`Real.integral_exp_neg_div_div_Ioi`). -/
 theorem equation49_density {p : ℝ} (hp : 0 < p) :
-    (∀ t, 0 < Real.exp (-t / p) / p) ∧ ∫ t in Set.Ioi (0 : ℝ), Real.exp (-t / p) / p = 1 := by
-  refine ⟨fun t => by positivity, ?_⟩
-  have h := integral_exp_mul_Ioi (a := -p⁻¹) (by simpa using hp) 0
-  have e : (fun t : ℝ => Real.exp (-t / p) / p) = fun t => Real.exp (-p⁻¹ * t) / p := by
-    funext t; congr 2; ring
-  rw [e, MeasureTheory.integral_div, h]
-  field_simp
-  simp
+    (∀ t, 0 < Real.exp (-t / p) / p) ∧ ∫ t in Set.Ioi (0 : ℝ), Real.exp (-t / p) / p = 1 :=
+  ⟨fun t => by positivity, Real.integral_exp_neg_div_div_Ioi hp⟩
 
 open MeasureTheory in
 /-- **The Dirichlet integral on the product of the simplices of the groups**:
