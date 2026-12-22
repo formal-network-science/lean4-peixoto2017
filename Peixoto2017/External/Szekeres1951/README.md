@@ -30,9 +30,9 @@ The theorem takes `v` as any function that solves the equation for every `u > 0`
 
 Eqs. (31)-(34) quote the formula, with the equation for `v` in this form, to compute `q(m, n)`
 for large arguments in the prior of the degree counts (Eq. (29)); no derivation of the paper rests
-on it. The paper's restatements are [`Peixoto2017.equation31`](../../Asymptotics/Equivalence.lean#L110) (the formula, with the error term of
-the source), [`Peixoto2017.equation32`](../../Asymptotics/Equivalence.lean#L84) and [`Peixoto2017.equation33`](../../Asymptotics/Equivalence.lean#L93) (`f` and `g`) and
-[`Peixoto2017.equation34`](../../Asymptotics/Equivalence.lean#L73) (the equation for `v`).
+on it. The paper's restatements are [`Peixoto2017.equation31`](../../Asymptotics/Equivalence.lean#L111) (the formula, with the error term of
+the source), [`Peixoto2017.equation32`](../../Asymptotics/Equivalence.lean#L85) and [`Peixoto2017.equation33`](../../Asymptotics/Equivalence.lean#L94) (`f` and `g`) and
+[`Peixoto2017.equation34`](../../Asymptotics/Equivalence.lean#L74) (the equation for `v`).
 
 ## Proof
 

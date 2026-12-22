@@ -22,6 +22,7 @@ import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
 import Peixoto2017.Basic.Data.Nat
 import NetSciSbm.ForMathlib.Combinatorics.Multichoose
+import NetSciSbm.ForMathlib.Analysis.LogFactorial
 import Peixoto2017.Basic.Topology.Compactness
 
 /-! # Peixoto 2017, Sec. V: the resolution limit (asymptotic claims)
@@ -631,10 +632,37 @@ private theorem stirlingLead_sub_bounds {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
   Real.mul_log_sub_bounds hx hxy
 
 /-- **Stirling's formula at real arguments**: `|ln Γ(x + 1) - (x ln x - x)| ≤ 2 ln(x + 1) + 1` for
-`x ≥ 0` (`Real.abs_log_Gamma_add_one_sub_le`). -/
+`x ≥ 0`. With `n = ⌊x⌋ + 1`, `ln Γ(x + 1)` lies in `[ln n! - ln(x + 1), ln n!]`
+(`Real.log_Gamma_bounds`), `ln n!` in `[S(n), S(n) + (1/2) ln n + 1]` with `S(t) = t ln t - t`
+(Stirling's formula at `n`: `Stirling.log_factorial_sub_nonneg_le`,
+`Stirling.log_factorial_le_stirling`), and `S(n) - S(x)` in `[-1, ln(x + 1)]`
+(`Real.mul_log_sub_bounds`). -/
+theorem abs_log_Gamma_add_one_sub_le {x : ℝ} (hx : 0 ≤ x) :
+    |Real.log (Real.Gamma (x + 1)) - (x * Real.log x - x)| ≤ 2 * Real.log (x + 1) + 1 := by
+  set n := ⌊x⌋₊ + 1 with hn
+  have hn1 : 1 ≤ n := by omega
+  have hnx : (n : ℝ) ≤ x + 1 := by
+    rw [hn, Nat.cast_add, Nat.cast_one]
+    linarith [Nat.floor_le hx]
+  have hxn : x < n := by
+    rw [hn, Nat.cast_add, Nat.cast_one]
+    exact Nat.lt_floor_add_one x
+  obtain ⟨hG1, hG2⟩ := Real.log_Gamma_bounds hn1 hnx (by linarith)
+  have hF1 := (Stirling.log_factorial_sub_nonneg_le n).1
+  have hF2 := Stirling.log_factorial_le_stirling (Nat.one_le_iff_ne_zero.1 hn1)
+  obtain ⟨hS1, hS2⟩ := Real.mul_log_sub_bounds hx hxn.le
+  have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  have hlogn : 0 ≤ Real.log n := Real.log_nonneg hn1'
+  have hlogn' : Real.log n ≤ Real.log (x + 1) := Real.log_le_log (by linarith) hnx
+  have hlogx : 0 ≤ Real.log (x + 1) := Real.log_nonneg (by linarith)
+  rw [abs_le]
+  constructor <;> nlinarith
+
+/-- **Stirling's formula at real arguments** for `realLogFactorial` and `stirlingLead`
+(`abs_log_Gamma_add_one_sub_le`). -/
 private theorem abs_realLogFactorial_sub_le {x : ℝ} (hx : 0 ≤ x) :
     |realLogFactorial x - stirlingLead x| ≤ 2 * Real.log (x + 1) + 1 :=
-  Real.abs_log_Gamma_add_one_sub_le hx
+  abs_log_Gamma_add_one_sub_le hx
 
 /-- The bound of `abs_realLogFactorial_sub_le` at any `X ≥ x`. -/
 private theorem abs_realLogFactorial_sub_le' {x X : ℝ} (hx : 0 ≤ x) (hxX : x ≤ X) :

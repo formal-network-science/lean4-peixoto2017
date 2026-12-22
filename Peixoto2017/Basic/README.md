@@ -14,8 +14,8 @@ this repository requires.
   (`Order/Antidiag`).
 - [`Analysis/SpecialFunctions/`](Analysis/SpecialFunctions): inequalities for `e^x - 1` (`Exp`); inequalities for the
   logarithm and its limits at infinity (`Log`); the power `3/2` (`Pow`); bounds on `ln m!` and on
-  the logarithm of a multiset coefficient from Stirling's formula (`Stirling`); and Stirling's
-  formula at real arguments, through the log-convexity of `Γ` (`Gamma`).
+  the logarithm of a multiset coefficient (`Stirling`); and `ln Γ` between consecutive factorials,
+  through the log-convexity of `Γ` (`Gamma`).
 - [`Data/`](Data): factorials and multiset coefficients (`Nat`); finite sets of natural numbers
   (`Finset`); a fixed point in `ℝ≥0∞` (`ENNReal`).
 - `MeasureTheory/Integral`: an integral over `(0, ∞)` compared with a series, interval by interval,

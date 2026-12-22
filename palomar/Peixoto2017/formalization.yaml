@@ -407,6 +407,6 @@ acknowledgements: >-
   and the library of the community-detection hub. The library of the family of the stochastic
   block model, lean4-netsci-sbm (NetSciSbm), for the numbers of multigraphs with given block
   counts, the factorization of the canonical DC-SBM, the Dirichlet integral on the simplices of the
-  groups, and the method of types. The package IntegerPartitions for the
+  groups, the method of types and Stirling's upper bound on ln n!. The package IntegerPartitions for the
   asymptotics of restricted partitions. The package MarkovChains (lean4-markov-chains) for the
   convergence of regular finite chains.

@@ -9,9 +9,9 @@ import Mathlib.Data.Nat.Factorial.BigOperators
 
 /-! # Bounds on `ln m!` and on `ln ((m E))`
 
-Bounds on `ln m!` from Stirling's formula, `m ln m - m + ½ ln m ≤ ln m! ≤ m ln m - m + ½ ln m + 1`
-for `m ≥ 1`, and `ln m! ≥ m ln m - m`, `ln m! ≤ m ln m` for every `m`; and the bounds on
-`ln ((m E))` that follow from `E^E/E! ≤ C(m + E - 1, E) ≤ (m + E - 1)^E/E!`. -/
+Bounds on `ln m!`: `m ln m - m + ½ ln m ≤ ln m!` for `m ≥ 1`, from Stirling's formula, and
+`ln m! ≤ m ln m` for every `m`; and the bounds on `ln ((m E))` that follow from
+`m^E/E! ≤ C(m + E - 1, E) ≤ (m + E - 1)^E/E!` and `C(m + E - 1, m - 1) ≤ (m + E - 1)^{m - 1}`. -/
 
 @[expose] public section
 
@@ -19,23 +19,6 @@ open Finset
 open scoped Nat
 
 namespace Stirling
-
-/-- **Stirling's upper bound** `ln m! ≤ m ln m - m + ½ ln m + 1` for `m ≥ 1`: the sequence
-`m!/(√(2m) (m/exp 1)^m)` decreases from its value `exp 1/√2` at `m = 1`. -/
-theorem log_factorial_le {m : ℕ} (hm : 1 ≤ m) :
-    Real.log (m ! : ℝ) ≤ m * Real.log m - m + Real.log m / 2 + 1 := by
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-  have hanti : Stirling.stirlingSeq (j + 1) ≤ Stirling.stirlingSeq 1 :=
-    Stirling.stirlingSeq'_antitone (Nat.zero_le j)
-  have hlog := Real.log_le_log (Stirling.stirlingSeq'_pos j) hanti
-  rw [Stirling.log_stirlingSeq_formula, Stirling.stirlingSeq_one,
-    Real.log_div (Real.exp_pos 1).ne' (by positivity), Real.log_exp, Real.log_sqrt (by norm_num)]
-    at hlog
-  have hj : (0 : ℝ) < (j + 1 : ℕ) := by positivity
-  rw [Real.log_mul (by norm_num) hj.ne', Real.log_div hj.ne' (Real.exp_pos 1).ne',
-    Real.log_exp] at hlog
-  push_cast at hlog ⊢
-  nlinarith
 
 /-- **Stirling's lower bound** `ln m! ≥ m ln m - m + ½ ln m` for `m ≥ 1`
 (`Stirling.le_log_factorial_stirling`, dropping `½ ln 2π > 0`). -/
@@ -47,12 +30,6 @@ theorem le_log_factorial {m : ℕ} (hm : 1 ≤ m) :
     have := Real.log_nonneg this
     linarith
   linarith
-
-/-- `ln m! ≥ m ln m - m` for every `m` (`Real.le_sum_log_nat`, with
-`Real.sum_log_eq_log_factorial`). -/
-theorem mul_log_sub_le_log_factorial (m : ℕ) :
-    m * Real.log m - m ≤ Real.log (m ! : ℝ) :=
-  Real.sum_log_eq_log_factorial m ▸ Real.le_sum_log_nat m
 
 end Stirling
 
@@ -94,18 +71,6 @@ theorem log_multichoose_le_mul_log_sub_log_factorial {m E : ℕ} (hm : 1 ≤ m) 
   · rw [Real.log_div hmE.ne' (by positivity), Real.log_pow] at this
     linarith
   · simp [Nat.multichoose_zero_right]
-
-/-- `(m - 1) ln(E + 1) - ln (m - 1)! ≤ ln ((m  E))` for `m ≥ 1`. -/
-theorem mul_log_succ_sub_log_factorial_le_log_multichoose {m E : ℕ} (hm : 1 ≤ m) :
-    ((m - 1 : ℕ) : ℝ) * Real.log ((E + 1 : ℕ) : ℝ) - Real.log ((m - 1)! : ℝ) ≤
-      Real.log (Nat.multichoose m E : ℝ) := by
-  have h := Nat.pow_le_choose (α := ℝ) (m - 1) (m + E - 1)
-  rw [show m + E - 1 + 1 - (m - 1) = E + 1 by omega, show m + E - 1 = (m - 1) + E by omega,
-    Nat.choose_symm_add, show m - 1 + E = m + E - 1 by omega, ← Nat.multichoose_eq] at h
-  have hpos : (0 : ℝ) < ((E + 1 : ℕ) : ℝ) ^ (m - 1) / ((m - 1)! : ℝ) := by positivity
-  have := Real.log_le_log hpos h
-  rw [Real.log_div (by positivity) (by positivity), Real.log_pow] at this
-  linarith
 
 /-- `ln ((m  E)) ≤ (m - 1) ln(m + E - 1)` for `m ≥ 1`. -/
 theorem log_multichoose_le_mul_log {m E : ℕ} (hm : 1 ≤ m) :

@@ -2,14 +2,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
-import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
 
-/-! # Stirling's formula at real arguments
+/-! # `ln Γ` between factorials
 
-Stirling's formula at real arguments: `ln Γ(y)` between consecutive factorials for
-`y ∈ [n, n + 1)`, by the log-convexity of `Γ` (Bohr-Mollerup);
-`ln Γ(y + n) = ln Γ(y) + ∑_{j < n} ln(y + j)`; and `|ln Γ(x + 1) - (x ln x - x)| ≤ 2 ln(x + 1) + 1` for `x ≥ 0`. -/
+`ln Γ(y)` between consecutive factorials for `y ∈ [n, n + 1)`, by the log-convexity of `Γ`
+(Bohr-Mollerup), and `ln Γ(y + n) = ln Γ(y) + ∑_{j < n} ln(y + j)`. -/
 
 @[expose] public section
 
@@ -75,30 +72,5 @@ theorem log_Gamma_add_nat {y : ℝ} (hy : 0 < y) (n : ℕ) :
     rw [Nat.cast_succ, ← add_assoc, Real.Gamma_add_one (by positivity),
       Real.log_mul (by positivity) (Real.Gamma_pos_of_pos (by positivity)).ne', ih, sum_range_succ]
     ring
-
-/-- **Stirling's formula at real arguments**: `|ln Γ(x + 1) - (x ln x - x)| ≤ 2 ln(x + 1) + 1` for
-`x ≥ 0`. With `n = ⌊x⌋ + 1`, `ln Γ(x + 1)` lies in `[ln n! - ln(x + 1), ln n!]`
-(`Real.log_Gamma_bounds`), `ln n!` in `[S(n), S(n) + (1/2) ln n + 1]` with `S(t) = t ln t - t`
-(Stirling's formula at `n`), and `S(n) - S(x)` in `[-1, ln(x + 1)]` (`Real.mul_log_sub_bounds`). -/
-theorem abs_log_Gamma_add_one_sub_le {x : ℝ} (hx : 0 ≤ x) :
-    |Real.log (Real.Gamma (x + 1)) - (x * Real.log x - x)| ≤ 2 * Real.log (x + 1) + 1 := by
-  set n := ⌊x⌋₊ + 1 with hn
-  have hn1 : 1 ≤ n := by omega
-  have hnx : (n : ℝ) ≤ x + 1 := by
-    rw [hn, Nat.cast_add, Nat.cast_one]
-    linarith [Nat.floor_le hx]
-  have hxn : x < n := by
-    rw [hn, Nat.cast_add, Nat.cast_one]
-    exact Nat.lt_floor_add_one x
-  obtain ⟨hG1, hG2⟩ := Real.log_Gamma_bounds hn1 hnx (by linarith)
-  have hF1 := Stirling.mul_log_sub_le_log_factorial n
-  have hF2 := Stirling.log_factorial_le hn1
-  obtain ⟨hS1, hS2⟩ := Real.mul_log_sub_bounds hx hxn.le
-  have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
-  have hlogn : 0 ≤ Real.log n := Real.log_nonneg hn1'
-  have hlogn' : Real.log n ≤ Real.log (x + 1) := Real.log_le_log (by linarith) hnx
-  have hlogx : 0 ≤ Real.log (x + 1) := Real.log_nonneg (by linarith)
-  rw [abs_le]
-  constructor <;> nlinarith
 
 end Real

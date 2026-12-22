@@ -31,6 +31,7 @@ import Peixoto2017.Basic.Data.Nat
 import Peixoto2017.Basic.Data.Finset
 import NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
 import NetSciSbm.ForMathlib.Combinatorics.Multichoose
+import NetSciSbm.ForMathlib.Analysis.LogFactorial
 
 /-! # Peixoto 2017, Secs. II and III: the asymptotic claims on the model and its priors
 
@@ -1346,14 +1347,14 @@ theorem equation18 (b : Fin N → Fin B) :
     have hup : ∑ r ∈ K, R (n r) ≤ -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k := by
       calc ∑ r ∈ K, R (n r) ≤ ∑ r ∈ K, (-(n r : ℝ) + Real.log (n r) / 2 + 1) :=
             sum_le_sum fun r hr => by
-              have := Stirling.log_factorial_le (hposK r hr)
+              have := Stirling.log_factorial_le_stirling (Nat.one_le_iff_ne_zero.1 (hposK r hr))
               simp only [hR]
               linarith
         _ = -(N : ℝ) + (∑ r ∈ K, Real.log (n r)) / 2 + k := by
             rw [sum_add_distrib, sum_add_distrib, sum_neg_distrib, hsumKR, sum_div, sum_const,
               nsmul_eq_mul, mul_one]
     have hRN : R N ≤ -(N : ℝ) + Real.log N / 2 + 1 := by
-      have := Stirling.log_factorial_le hN1
+      have := Stirling.log_factorial_le_stirling (Nat.one_le_iff_ne_zero.1 hN1)
       simp only [hR]
       linarith
     have hl2pi : 1 + Real.log 2 ≤ Real.log (2 * Real.pi) := by
@@ -1423,7 +1424,7 @@ theorem equation18 (b : Fin N → Fin B) :
                 nsmul_eq_mul, nsmul_eq_mul, mul_one]
               field_simp
               ring
-      have hMf := Stirling.log_factorial_le hM1
+      have hMf := Stirling.log_factorial_le_stirling (Nat.one_le_iff_ne_zero.1 hM1)
       have hMNf := Stirling.le_log_factorial_stirling (n := M + N) (by omega)
       -- `k ≤ N`: every nonempty group has a node
       have hkN : k ≤ N :=
@@ -2233,7 +2234,7 @@ private theorem model_sum_log_le (η : ℕ → ℕ) {S : Finset ℕ} (h0 : 0 ∉
   have hsum := sum_le_sum htan
   rw [sum_sub_distrib, sum_add_distrib, sum_sub_distrib, ← sum_div, sum_const, sum_const,
     nsmul_eq_mul, nsmul_eq_mul, mul_one] at hsum
-  have hst := Stirling.mul_log_sub_le_log_factorial #S
+  have hst := (Stirling.log_factorial_sub_nonneg_le #S).1
   have hxlog := Real.mul_log_div_le (Nat.cast_nonneg #S) ht
   have hlog : (#S : ℝ) * Real.log t - #S * Real.log #S ≤ (#S : ℝ) * Real.log (t / #S) := by
     rcases Nat.eq_zero_or_pos #S with h | h
@@ -2266,7 +2267,7 @@ private theorem model_types_excess {m n e : ℕ} (η : ℕ → ℕ) (hn : 1 ≤ 
     rcases Nat.eq_zero_or_pos (η d) with h | h
     · simp [h]
     · rw [ite_eq_left (by omega)]
-      exact Stirling.log_factorial_le h
+      exact Stirling.log_factorial_le_stirling h.ne'
   have hlow := Stirling.le_log_factorial hn
   have hsumR : ∑ d ∈ R, (η d : ℝ) = n := by exact_mod_cast hsum
   have hD' : ∑ d ∈ R, (if η d ≠ 0 then (1 : ℝ) else 0) = D := by

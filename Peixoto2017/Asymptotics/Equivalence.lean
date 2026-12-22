@@ -24,6 +24,7 @@ import Peixoto2017.Basic.Analysis.SpecialFunctions.Exp
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
 import Peixoto2017.Basic.Data.Nat
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 
 /-! # Peixoto 2017: the asymptotic claims of Sec. IV, the cost of the edge prior in Sec. V, and
 the cited asymptotics of `q(m, n)` and `p(m)` in Sec. III C
@@ -952,10 +953,10 @@ theorem sec5_costPe {B : ℕ} (hB : 2 ≤ B) :
   · filter_upwards [eventually_ge_atTop 2] with E hE
     have hE' : (2 : ℝ) ≤ E := by exact_mod_cast hE
     have hlog : 0 < Real.log (E : ℝ) := Real.log_pos (by linarith)
-    have h1 := Real.mul_log_succ_sub_log_factorial_le_log_multichoose (E := E) hm1
+    have h1 := (Real.log_multichoose_bounds hm1 E).1
     rw [ha] at h1
-    have h2 : Real.log (E : ℝ) ≤ Real.log ((E + 1 : ℕ) : ℝ) :=
-      Real.log_le_log (by linarith) (by push_cast; linarith)
+    have h2 : Real.log (E : ℝ) ≤ Real.log ((E : ℝ) + 1) :=
+      Real.log_le_log (by linarith) (by linarith)
     rw [le_div_iff₀ (mul_pos ha_pos hlog)]
     have : (1 - c / a * (Real.log E)⁻¹) * (a * Real.log E) = a * Real.log E - c := by
       field_simp
@@ -1019,9 +1020,9 @@ theorem sec5_costPe_largeB {ι : Type*} {l : Filter ι} {B E : ι → ℕ}
       rw [Nat.cast_sub hm1, hmR]; simp
     have hlog : 0 < Real.log (e : ℝ) := Real.log_pos (by linarith)
     have hlogb : 0 < Real.log (b : ℝ) := Real.log_pos (by linarith)
-    have h1 := Real.mul_log_succ_sub_log_factorial_le_log_multichoose (E := e) hm1
-    have h2 : Real.log (e : ℝ) ≤ Real.log ((e + 1 : ℕ) : ℝ) :=
-      Real.log_le_log (by linarith) (by push_cast; linarith)
+    have h1 := (Real.log_multichoose_bounds hm1 e).1
+    have h2 : Real.log (e : ℝ) ≤ Real.log ((e : ℝ) + 1) :=
+      Real.log_le_log (by linarith) (by linarith)
     have h3 := Real.log_factorial_le_mul_log (m - 1)
     have hlog2 : 2 * Real.log (b : ℝ) = Real.log ((b : ℝ) ^ 2) := by
       rw [Real.log_pow]; norm_num
