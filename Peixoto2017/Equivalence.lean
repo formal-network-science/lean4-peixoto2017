@@ -21,9 +21,9 @@ import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Data.Nat
-import Peixoto2017.Basic.MeasureTheory.Integral
 import NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
 import NetSciSbm.ForMathlib.Topology.HasSumPi
+import NetSciSbm.ForMathlib.MeasureTheory.ExpDensity
 
 /-! # Peixoto 2017, Sec. IV: ensemble equivalence (exact parts)
 
@@ -428,6 +428,17 @@ private theorem lamOfPairs_symm (y : GroupPair B → ℝ) (r s : Fin B) :
     lamOfPairs y r s = lamOfPairs y s r := by
   simp [lamOfPairs, min_comm, max_comm]
 
+/-- The Gamma integral against an exponential density:
+`∫_0^∞ t^m e^{-a t} e^{-t/β}/β dt = m! β^m / (a β + 1)^{m+1}`
+(`Real.integral_pow_mul_exp_neg_mul_mul_exp_neg_div_Ioi`). -/
+private theorem integral_pow_mul_exp_neg_mul_exp_density (m : ℕ) {a β : ℝ} (ha : 0 ≤ a)
+    (hβ : 0 < β) :
+    ∫ t in Set.Ioi (0 : ℝ), t ^ m * Real.exp (-(t * a)) * (Real.exp (-t / β) / β) =
+      (m ! : ℝ) * β ^ m / (a * β + 1) ^ (m + 1) := by
+  simp_rw [mul_comm _ a, Real.integral_pow_mul_exp_neg_mul_mul_exp_neg_div_Ioi m ha hβ]
+  rw [show a + 1 / β = (a * β + 1) / β by field_simp, div_pow, pow_succ β m]
+  field_simp
+
 open MeasureTheory in
 /-- **The marginal likelihood of the canonical DC-SBM with exponential priors**, by the
 computation of Sec. IV: by Eq. (46) the likelihood is the product of a part in `λ`, which
@@ -508,10 +519,10 @@ private theorem canonicalMarginal_exponential (A : Fin N → Fin N → ℕ) (hA 
     · refine prod_congr rfl fun r _ => prod_congr rfl fun s hs => ?_
       have hne : r ≠ s := (mem_Ioi.mp hs).ne
       simp only [g', hne, ite_false, mul_assoc _ (c r) (c s)]
-      exact Real.integral_pow_mul_exp_neg_mul_exp_density _ (mul_pos (hc r) (hc s)).le hβo
+      exact integral_pow_mul_exp_neg_mul_exp_density _ (mul_pos (hc r) (hc s)).le hβo
     · refine prod_congr rfl fun r _ => ?_
       simp only [g', ite_true, mul_div_assoc _ (c r ^ 2) (2 : ℝ)]
-      exact Real.integral_pow_mul_exp_neg_mul_exp_density _ (by positivity) hβd
+      exact integral_pow_mul_exp_neg_mul_exp_density _ (by positivity) hβd
   calc _ = (∏ r, ((blockSize b r - 1)! : ℝ) / c r ^ (blockSize b r - 1)) *
         ∫ x in freeSimplex b c, (∏ i, thetaOfFree b c x i ^ degree A i) / D * Ilam := by
         unfold canonicalMarginal

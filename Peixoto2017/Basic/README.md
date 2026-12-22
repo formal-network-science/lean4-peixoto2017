@@ -18,8 +18,7 @@ this repository requires.
   through the log-convexity of `Γ` (`Gamma`).
 - [`Data/`](Data): factorials and multiset coefficients (`Nat`); finite sets of natural numbers
   (`Finset`); a fixed point in `ℝ≥0∞` (`ENNReal`).
-- `MeasureTheory/Integral`: an integral over `(0, ∞)` compared with a series, interval by interval,
-  and a Gamma integral against an exponential density.
+- `MeasureTheory/Integral`: an integral over `(0, ∞)` compared with a series, interval by interval.
 - [`Topology/`](Topology): sums of nonnegative real families over products and sigma types
   (`Algebra/InfiniteSum`); the maximizers of functions that converge uniformly on a compact set
   (`Compactness`).
