@@ -10,7 +10,6 @@ import Mathlib.Algebra.Order.Antidiag.Pi
 import Mathlib.Data.Sym.Card
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Peixoto2017.Basic.Data.Nat
 import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import Peixoto2017.Basic.Data.ENNReal
 import NetSciSbm.ForMathlib.Combinatorics.Multichoose

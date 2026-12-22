@@ -16,8 +16,6 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 import Mathlib.Data.Nat.Choose.Cast
-import Peixoto2017.Basic.Algebra.Order.Antidiag
-import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Data.Nat

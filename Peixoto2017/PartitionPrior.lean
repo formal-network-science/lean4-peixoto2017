@@ -8,7 +8,6 @@ import Mathlib.Data.Sym.Card
 import NetworkScience.Partition.Basic
 import NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
 import NetworkScience.ForMathlib.Probability.PoissonSplitting
-import Peixoto2017.Basic.Data.Nat
 import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 
 /-! # Peixoto 2017, Sec. III B: the prior of the node partition

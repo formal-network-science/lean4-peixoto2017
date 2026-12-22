@@ -16,9 +16,9 @@ partitions de n*, C. R. Acad. Sci. Paris 164 (1917), 35-38.
 Eq. (38) quotes the formula; the paper's restatement is [`Peixoto2017.equation38`](../../Asymptotics/Equivalence.lean#L537), with
 `p(m) = q(m, m)`. The paper uses it, with Eq. (36), to estimate `log q(e_r, n_r)` in Eq. (39). The
 formalization's Eq. (39) uses it with `q(m, n) ≤ q(m, m) = p(m)` in place of Eq. (36)
-([`Peixoto2017.equation39_log_q_bigO`](../../Asymptotics/Model.lean#L2386)): for large `m` the formula gives `p(m) ≤ e^{π √(2m/3)}`, and
+([`Peixoto2017.equation39_log_q_bigO`](../../Asymptotics/Model.lean#L2385)): for large `m` the formula gives `p(m) ≤ e^{π √(2m/3)}`, and
 the finitely many other `m` add a constant that the formula does not make explicit. The forms with
-explicit constants ([`Peixoto2017.equation39_log_q`](../../Asymptotics/Model.lean#L2465) and the theorems built on it) use the elementary
+explicit constants ([`Peixoto2017.equation39_log_q`](../../Asymptotics/Model.lean#L2464) and the theorems built on it) use the elementary
 bound `p(m) ≤ e^{π √(2m/3)}` for every `m` ([`Nat.partitionNumberAtMost_le_exp`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/UpperBound/Basic.lean#L207)), whose exponent is
 that of the formula, in place of the formula: an alternative to the paper's route, which no proof
 of a result of the paper uses.

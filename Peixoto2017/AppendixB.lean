@@ -7,7 +7,6 @@ import Mathlib.GroupTheory.Perm.DomMulAct
 import NetSciSbm.Count.Directed
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Peixoto2017.DegreePrior
-import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import NetSciSbm.ForMathlib.Topology.HasSumPi
 
 /-! # Peixoto 2017, Appendix B: directed networks (exact parts)

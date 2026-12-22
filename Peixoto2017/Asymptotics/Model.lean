@@ -27,7 +27,6 @@ import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Algebra.Order.Antidiag
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
-import Peixoto2017.Basic.Data.Nat
 import Peixoto2017.Basic.Data.Finset
 import NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
 import NetSciSbm.ForMathlib.Combinatorics.Multichoose
