@@ -90,6 +90,7 @@ PRIVATE = ('notes',)
 LIBRARIES = {'NetworkScience': 'https://github.com/formal-network-science/lean4-netsci/blob/',
              'NetSciCommunityDetection':
                  'https://github.com/formal-network-science/lean4-netsci-community-detection/blob/',
+             'NetSciSbm': 'https://github.com/formal-network-science/lean4-netsci-sbm/blob/',
              'IntegerPartitions': 'https://github.com/vltanh/lean4-integer-partitions/blob/'}
 # ---------------------------------------------------------------------------------------------
 

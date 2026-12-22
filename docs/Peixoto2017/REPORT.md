@@ -86,7 +86,7 @@ requires prove, or that this library proves where the paper uses them.
 | The limit law of the number of parts | Eq. (36), used in Eq. (39) | Erdős and Lehner (1941), Theorem 1.1 | [`External.ErdosLehner1941.limitLaw`](../../Peixoto2017/External/ErdosLehner1941/Basic.lean#L53) | the source's proof: a sieve over the parts larger than `n`, Bonferroni's inequalities, the Hardy-Ramanujan formula ([`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/ErdosLehner/LimitLaw.lean#L89)) |
 | The Hardy-Ramanujan formula `p(m) ~ e^{π√(2m/3)}/(4√3 m)` | Eq. (38), used in Eq. (39) | Hardy and Ramanujan (1918), (1.41) | [`External.HardyRamanujan1918.partitionNumber_isEquivalent`](../../Peixoto2017/External/HardyRamanujan1918/Basic.lean#L32) | Flajolet and Sedgewick's saddle-point method (2009, Section VIII.6), not Hardy and Ramanujan's ([`Nat.isEquivalent_partitionNumber`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/HardyRamanujan/Basic.lean#L160)) |
 | The numbers of multigraphs and of directed multigraphs with given block counts | Eq. (42) ("basic enumeration"), and Eq. (40) as its case of one group; Eq. (B2) | Peixoto (2012), Eqs. (22)-(23) and (27) | [`NetworkScience.Multigraph.card_blockEdges_eq`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/Count/Multigraphs.lean#L61), [`NetworkScience.Multigraph.Directed.card_blockEdges_eq`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/Count/Directed.lean#L73) (lean4-netsci), through [`equation42_card`](../../Peixoto2017/Hierarchy.lean#L93) | Peixoto (2012)'s enumeration, formalized in `NetworkScience.Count` |
-| The marginal likelihood of option 1 | Eq. (51), "as computed in" the source | Newman and Reinert (2016) | [`equation51`](../../Peixoto2017/Equivalence.lean#L908), in this library | Eq. (46), Gamma integrals in the `λ_rs` and Dirichlet integrals on the simplices of the groups; the paper performs "the same integral" for Eq. (55), [`equation55`](../../Peixoto2017/Equivalence.lean#L982) |
+| The marginal likelihood of option 1 | Eq. (51), "as computed in" the source | Newman and Reinert (2016) | [`equation51`](../../Peixoto2017/Equivalence.lean#L550), in this library | Eq. (46), Gamma integrals in the `λ_rs` and Dirichlet integrals on the simplices of the groups; the paper performs "the same integral" for Eq. (55), [`equation55`](../../Peixoto2017/Equivalence.lean#L624) |
 
 The paper uses each of these through its statement: Eq. (39) uses Eqs. (36) and (38) only to bound
 `ln q(e_r, n_r)` by `O(√n_r)`, which the formalization obtains from `q(m, n) ≤ p(m)` and Eq. (38)
@@ -97,8 +97,10 @@ it from the elementary bound `p(m) ≤ e^{π√(2m/3)}` ([`Nat.partitionNumberAt
 The model of Sec. II is the configuration model (the paper cites Bollobás 1980 and Fosdick et al.
 2016) with the pairings constrained by the block counts, and Eq. (46) is the canonical DC-SBM of
 Karrer and Newman (2011). The paper restates both, and the formalization defines them as printed
-([`likelihood`](../../palomar/Peixoto2017/Challenge.lean#L156), the law of the multigraph of a uniformly random pairing; [`canonicalLikelihood`](../../palomar/Peixoto2017/Challenge.lean#L290)); no
-theorem of these sources is used. The limit of the probability that a configuration is simple,
+([`likelihood`](../../palomar/Peixoto2017/Challenge.lean#L156), the law of the multigraph of a uniformly random pairing; [`canonicalLikelihood`](../../palomar/Peixoto2017/Challenge.lean#L290)) and
+proves the second line of Eq. (46) by the factorization of the Poisson likelihood in NetSciSbm,
+the library of the family of the stochastic block model ([`NetSciSbm.poissonLikelihood_eq`](https://github.com/formal-network-science/lean4-netsci-sbm/blob/967f4399ed0006bd66c94fb46847e32ad3811b14/NetSciSbm/Likelihood/Poisson.lean#L150), through
+[`canonicalLikelihood_eq_poissonLikelihood`](../../Peixoto2017/Bridges.lean#L193)); no theorem of these sources is used. The limit of the probability that a configuration is simple,
 which bears on E1, is cited in the docstring of [`sec2_multiedge_cubic`](../../Peixoto2017/Asymptotics/Model.lean#L869) and not used by any proof.
 
 ### Assumed (a conditional formalization only)
@@ -133,7 +135,7 @@ for the chain as printed this law is not the posterior.
 | The recurrence `q(m, n) = q(m, n - 1) + q(m - n, n)` | Eq. (30) | [`Nat.partitionNumberAtMost_eq_add`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/Recurrence/Basic.lean#L167) (IntegerPartitions, by Canfield's Comment 1) |
 | Euler's pentagonal recurrence for `p(m)` | Eq. (37) | [`Nat.partitionNumber_eq_sum_pentagonal`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/EulerRecurrence/Basic.lean#L150) (IntegerPartitions, from Mathlib's pentagonal number theorem) |
 | The dilogarithm: its series and Landen's identity | Eq. (34) | [`Real.hasSum_dilog`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/Dilogarithm/Basic.lean#L47), [`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](https://github.com/vltanh/lean4-integer-partitions/blob/9b89f6faea7d8b9a3f90796396a93f8319edfe2f/IntegerPartitions/Dilogarithm/Basic.lean#L203) (IntegerPartitions) |
-| The Dirichlet integral | Eqs. (19), (50), (51), (54), (55) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) (lean4-netsci) |
+| The Dirichlet integral | Eqs. (19), (50), (51), (54), (55) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) (lean4-netsci); on the product of the simplices of the groups, for Eqs. (50), (51), (54), (55), [`NetSciSbm.IsFree.integral_simplexCoords_prod_pow`](https://github.com/formal-network-science/lean4-netsci-sbm/blob/967f4399ed0006bd66c94fb46847e32ad3811b14/NetSciSbm/Prior/Simplex.lean#L247) (lean4-netsci-sbm), from it |
 | The Gamma integral | Eqs. (51), (55), (A11)-(A14) | `integral_rpow_mul_exp_neg_mul_Ioi` (Mathlib), [`Real.integral_pow_mul_exp_neg_mul_exp_density`](../../Peixoto2017/Basic/MeasureTheory/Integral.lean#L55) (`Basic/`) |
 | Stirling's formula, with bounds | Eqs. (18), (39), (68), (72), Sec. IV | `Stirling.le_log_factorial_stirling`, `Stirling.log_stirlingSeq_sdiff_le`; [`Stirling.log_factorial_le`](../../Peixoto2017/Basic/Analysis/SpecialFunctions/Stirling.lean#L24) and, at real arguments, [`Real.log_Gamma_bounds`](../../Peixoto2017/Basic/Analysis/SpecialFunctions/Gamma.lean#L24) (`Basic/`) |
 | The polylogarithm as the integral `Γ(s)⁻¹ ∫_0^∞ t^{s-1}/(e^t/z - 1) dt`, and `ζ(2) = π²/6` | Eqs. (A11)-(A14) | [`polylog_eq_integral`](../../Peixoto2017/AppendixA.lean#L107), [`polylog_one`](../../Peixoto2017/AppendixA.lean#L155); `hasSum_zeta_two` |
@@ -147,7 +149,7 @@ for the chain as printed this law is not the posterior.
 | --- | --- | --- |
 | Bollobás (1980), Fosdick et al. (2016): the configuration model | Sec. II, l.196-232 | The model is used correctly. The sentence on multiple edges attributes to "the traditional configuration model" a vanishing probability of multiple edges, which the configuration model does not have (E1); the per-edge statement holds for bounded degrees (E2) |
 | Karrer and Newman (2011): the canonical DC-SBM | Eq. (46) | Correct, up to the misprint `A_ij/2` for `A_ii/2` (E25) |
-| Newman and Reinert (2016): the marginal likelihood | Eq. (51) | Correct, up to the misprint `e_rs/2 + 1` for `e_rr/2 + 1` (E25); the formalization computes the integral ([`equation51`](../../Peixoto2017/Equivalence.lean#L908)) |
+| Newman and Reinert (2016): the marginal likelihood | Eq. (51) | Correct, up to the misprint `e_rs/2 + 1` for `e_rr/2 + 1` (E25); the formalization computes the integral ([`equation51`](../../Peixoto2017/Equivalence.lean#L550)) |
 | Andrews (1984): restricted partitions | Eqs. (29)-(30) | Correct as a definition; the boundary conditions printed with the recurrence are wrong (E5) |
 | Szekeres (1951, 1953), Canfield (1996): Eqs. (31)-(34) | Sec. III C | Correct, with the source's range `n ≥ m^{1/6}`; used for computation only |
 | Erdős and Lehner (1941), Theorem 4.1 | Eq. (35) | Applied correctly, misprinted (`m!` for `n!`, E25) |
@@ -410,12 +412,12 @@ hence a situation that favors option 1.
 
 At `n_r = N/B` and `e_rs = p n_r n_s`, each of the `B(B + 1)/2` terms of Eq. (60) is
 `-ln((1 + δ_rs)B/(B + 1))`, and the right-hand side of Eq. (60) is
-`-B ln 2 + (B(B + 1)/2) ln(1 + 1/B) = -B(ln 2 - 1/2) + O(1)` ([`sec4_random`](../../Peixoto2017/Equivalence.lean#L1702),
-[`sec4_random_limit`](../../Peixoto2017/Equivalence.lean#L1751); [`sec4_random_printed_false`](../../Peixoto2017/Equivalence.lean#L1735) refutes the printed limit). The terms
+`-B ln 2 + (B(B + 1)/2) ln(1 + 1/B) = -B(ln 2 - 1/2) + O(1)` ([`sec4_random`](../../Peixoto2017/Equivalence.lean#L1340),
+[`sec4_random_limit`](../../Peixoto2017/Equivalence.lean#L1389); [`sec4_random_printed_false`](../../Peixoto2017/Equivalence.lean#L1373) refutes the printed limit). The terms
 `ln(1 + 1/B) ≈ 1/B`, small one by one, add up to about `B/2`. Values: `-1.689` at `B = 10`,
 `-19.07` at `B = 100`, `-192.9` at `B = 1000`, against `-B ln 2 = -6.93`, `-69.3`, `-693.1`. The
 paper's own Eq. (62) at `c = 1/B`, which l.1062 identifies with the fully random network, gives the
-same `-1.689` at `B = 10`; the exact log-ratio of Eqs. (55) and (51) ([`equation60_exact`](../../Peixoto2017/Equivalence.lean#L1399)) at
+same `-1.689` at `B = 10`; the exact log-ratio of Eqs. (55) and (51) ([`equation60_exact`](../../Peixoto2017/Equivalence.lean#L1041)) at
 `N = 10⁶`, `⟨k⟩ = 10` is `-1.689` at `B = 10` and `-19.04` at `B = 100`. The conclusion stands:
 `ln 2 > 1/2`, so `ln Λ < 0` and option 1 is favoured at the fully random network. By the
 maintainer's decision the corrected limit is formalized with the refutation.
@@ -837,11 +839,11 @@ error, with the counterexample.
 - Eq. (35): `C(m - 1, n - 1)/m!` for `C(m - 1, n - 1)/n!`, the number of orders of `n` distinct
   parts; Erdős and Lehner's (1.5) has `k!`, and graph-tool divides by `n!`. As printed the ratio at
   `n = 1` is `m!` ([`equation35`](../../Peixoto2017/Asymptotics/Equivalence.lean#L125), [`equation35_printed`](../../Peixoto2017/Asymptotics/Equivalence.lean#L133)).
-- Eq. (46): the exponent `A_ij/2` in the self-loop factor for `A_ii/2` ([`equation46`](../../Peixoto2017/Equivalence.lean#L206)).
-- Eq. (51): the exponent `e_rs/2 + 1` in the diagonal factor for `e_rr/2 + 1` ([`equation51`](../../Peixoto2017/Equivalence.lean#L908)).
+- Eq. (46): the exponent `A_ij/2` in the self-loop factor for `A_ii/2` ([`equation46`](../../Peixoto2017/Equivalence.lean#L95)).
+- Eq. (51): the exponent `e_rs/2 + 1` in the diagonal factor for `e_rr/2 + 1` ([`equation51`](../../Peixoto2017/Equivalence.lean#L550)).
 - l.997-1000, Eqs. (57)-(58): "the probability of the degree counts as `B(B+1)/2` independent
   exponential variables": they are the edge counts, geometric (discrete) with mean `λ̄`
-  ([`equation57_mean`](../../Peixoto2017/Equivalence.lean#L1221)). The main text calls the geometric law of Sec. III C "exponential" too
+  ([`equation57_mean`](../../Peixoto2017/Equivalence.lean#L863)). The main text calls the geometric law of Sec. III C "exponential" too
   (l.606, l.712).
 - Eq. (65): the exponent `-1` is missing, `P(e | b) = ((B(B+1)/2, E))⁻¹` ([`equation65`](../../Peixoto2017/Resolution.lean#L106)).
 - Eq. (90), l.1517: the factor of the first level is printed `q_i^1(b_1)`, with a stray node index,
@@ -874,7 +876,7 @@ The Lean statements leave them out.
 | --- | --- | --- |
 | Eq. (18) | `B ≪ N`, and groups large enough for Stirling's approximation | [`equation18`](../../Peixoto2017/Asymptotics/Model.lean#L1326) holds for every `N` and `B`: `-N H(n) - (B - 1) ln(N + 1) ≤ ln P(b, n \| B) ≤ -N H(n)` |
 | Eq. (39) | `n_r ≫ 1` (and `e_r ∝ n_r` is needed only as `e_r ≤ c n_r`) | [`equation39_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2709) holds for every group size, with one constant `K` for each `c`; [`equation39`](../../Peixoto2017/Asymptotics/Model.lean#L2724) with `K = π√(2c/3) + 1` |
-| Sec. IV, l.1060-1061 | `B ≫ 1`, for `c > (2 ln 2)/B` to make `ln Λ > 0` | [`sec4_threshold_printed`](../../Peixoto2017/Equivalence.lean#L1674) holds for every `B ≥ 1` |
+| Sec. IV, l.1060-1061 | `B ≫ 1`, for `c > (2 ln 2)/B` to make `ln Λ > 0` | [`sec4_threshold_printed`](../../Peixoto2017/Equivalence.lean#L1312) holds for every `B ≥ 1` |
 | Eq. (60) | `N ≫ B²` | [`equation60`](../../Peixoto2017/Asymptotics/Equivalence.lean#L732) bounds the error for every multigraph and partition into nonempty groups; `N ≫ B²` is what makes the bound small |
 | Eq. (68) | `N ≫ 1`, `E ∝ N`, `B ≫ 1`, `N ≫ B` | [`equation68`](../../Peixoto2017/Asymptotics/Resolution.lean#L1416) and [`equation68_sharp`](../../Peixoto2017/Asymptotics/Resolution.lean#L1365) hold for `N ≥ 2`, `E ≥ 0` and `1 ≤ q ≤ N/2`, with an explicit error |
 | `B* = min(B, B_max)`, Sec. V | `B ≫ 1` | [`sec5_sqrtN_small`](../../Peixoto2017/Asymptotics/Resolution.lean#L2199) covers `B/√N → 0`, bounded `B` included: the error of Eq. (68), `O(B ln N)`, is `o(N)` there |
@@ -914,7 +916,8 @@ Representation:
   a constant factor ([`sec3d_depthPrior`](../../Peixoto2017/Hierarchy.lean#L738)).
 - Eq. (19)'s density with `δ(1 - ∑_r p_r)` is an integral over the coordinates of all groups but
   the last; the canonical marginals (51), (55) integrate `θ` over the free coordinates of the
-  simplices of the groups ([`canonicalMarginal`](../../palomar/Peixoto2017/Challenge.lean#L332)).
+  simplices of the groups ([`canonicalMarginal`](../../palomar/Peixoto2017/Challenge.lean#L332)), those of NetSciSbm with the last node of each group as
+  its base ([`freeSimplex_eq_simplexCoords`](../../Peixoto2017/Bridges.lean#L209), [`thetaOfFree_eq_completeSimplex`](../../Peixoto2017/Bridges.lean#L215)).
 - The running times are counts of steps (module docstring of [`Peixoto2017/Costs.lean`](../../Peixoto2017/Costs.lean)). An
   algorithm is a program in the state monad [`Costed`](../../Peixoto2017/Costed.lean#L19) ([`Peixoto2017/Costed.lean`](../../Peixoto2017/Costed.lean)), whose state
   counts the steps. A step evaluates a bounded number of arithmetic operations, comparisons,
@@ -960,17 +963,17 @@ Readings of the approximate claims:
   `|ln P(k | e, b) + ∑_r n_r H(η_r)| ≤ K ∑_r √n_r` for every group size with `e_r ≤ c n_r`
   ([`equation39_bigO`](../../Peixoto2017/Asymptotics/Model.lean#L2709)); [`equation39`](../../Peixoto2017/Asymptotics/Model.lean#L2724) gives the explicit `K = π√(2c/3) + 1`.
 - Sec. IV, l.908-915: replacing `ln m!` by `m ln m - m` in the factorials of the block counts and
-  degrees turns the logarithm of Eq. (3) into that of Eq. (46) exactly ([`sec4_stirling`](../../Peixoto2017/Equivalence.lean#L313)); the true
+  degrees turns the logarithm of Eq. (3) into that of Eq. (46) exactly ([`sec4_stirling`](../../Peixoto2017/Equivalence.lean#L174)); the true
   difference is the signed sum of the remainders of Stirling's formula ([`sec4_stirling_remainder`](../../Peixoto2017/Asymptotics/Equivalence.lean#L567)),
   of the order of the sum of the logarithms of the counts, negligible against the log-likelihoods
   only when the counts are large.
 - Sec. IV, l.1006-1015: option 2 is the microcanonical model with the priors (26) and (40) times
-  the probability `P(E | B)` of the number of edges ([`sec4_same`](../../Peixoto2017/Equivalence.lean#L1295)). This factor depends on `B`, so
+  the probability `P(E | B)` of the number of edges ([`sec4_same`](../../Peixoto2017/Equivalence.lean#L937)). This factor depends on `B`, so
   the two models assign proportional probabilities to partitions with the same number of groups,
   and "not distinguishable from data" holds among those.
-- Eq. (60): an explicit error bound ([`equation60`](../../Peixoto2017/Asymptotics/Equivalence.lean#L732)) from the exact identity [`equation60_exact`](../../Peixoto2017/Equivalence.lean#L1399).
+- Eq. (60): an explicit error bound ([`equation60`](../../Peixoto2017/Asymptotics/Equivalence.lean#L732)) from the exact identity [`equation60_exact`](../../Peixoto2017/Equivalence.lean#L1041).
   "`ln Λ = O(B²)`" is the bound `ln Λ ≤ B²` on the right-hand side of Eq. (62) for `c ≤ 1`, with the
-  exact order `cB²/2` ([`sec4_orderB2`](../../Peixoto2017/Equivalence.lean#L1657), [`sec4_orderB2_limit`](../../Peixoto2017/Asymptotics/Equivalence.lean#L884)).
+  exact order `cB²/2` ([`sec4_orderB2`](../../Peixoto2017/Equivalence.lean#L1295), [`sec4_orderB2_limit`](../../Peixoto2017/Asymptotics/Equivalence.lean#L884)).
 - Sec. IV, l.1074-1080: the "terms" of Eqs. (51) and (55) are the factors of the pairs of groups
   and of the groups into which these marginal likelihoods split ([`sec4_cost_option1_factors`](../../Peixoto2017/Costs.lean#L1859),
   [`sec4_cost_option2_factors`](../../Peixoto2017/Costs.lean#L1889)). A move changes at least `B - k_i - 2` and at most `2B + 2` factors
@@ -1087,7 +1090,7 @@ Corrected statements (Section 3):
   into a new group ([`sec3e_locality_newGroup`](../../Peixoto2017/Costs.lean#L1620), [`sec3e_locality_newGroup_unbounded`](../../Peixoto2017/Costs.lean#L1699)).
 - Eqs. (46), (51), (57) (E25): `A_ii/2`, `e_rr/2 + 1`, edge counts with geometric laws.
 - Sec. IV (E10): `ln Λ = -B ln 2 + (B(B+1)/2) ln(1 + 1/B)` at the fully random network
-  ([`sec4_random`](../../Peixoto2017/Equivalence.lean#L1702)).
+  ([`sec4_random`](../../Peixoto2017/Equivalence.lean#L1340)).
 - Eq. (65) (E25): the exponent `-1` ([`equation65`](../../Peixoto2017/Resolution.lean#L106)).
 - Eq. (67) (E11): `q ∣ B` ([`sec5_rescale`](../../Peixoto2017/Resolution.lean#L202)).
 - Eqs. (69)-(70) (E12): `⟨k⟩ > 2` ([`equation70`](../../Peixoto2017/Resolution.lean#L393)).
@@ -1144,7 +1147,7 @@ is a hypothesis, not a theorem.
 | Eq. (1) | [`omega_eq_xi`](../../Peixoto2017/Model.lean#L316) | none |
 | Eq. (1) | [`card_isPairing`](../../Peixoto2017/Model.lean#L324) | none |
 | Eq. (2) | [`equation2`](../../Peixoto2017/Model.lean#L78) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Eq. (3) | [`logLikelihoodWith_logFactorial`](../../Peixoto2017/Equivalence.lean#L286) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
+| Eq. (3) | [`logLikelihoodWith_logFactorial`](../../Peixoto2017/Equivalence.lean#L147) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (3) | [`equation3`](../../Peixoto2017/Model.lean#L240) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (3) | [`equation3_hasSum`](../../Peixoto2017/Model.lean#L271) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Eq. (3) | [`isAdj_pairingAdj`](../../Peixoto2017/Model.lean#L302) | none |
@@ -1237,38 +1240,38 @@ is a hypothesis, not a theorem.
 | Sec. III E, locality of a move | [`sec3e_locality_newGroup`](../../Peixoto2017/Costs.lean#L1620) | none |
 | Sec. III E, locality of a move | [`sec3e_locality_newGroup_unbounded`](../../Peixoto2017/Costs.lean#L1699) | none |
 | Sec. III E, the flat model | [`sec3d_oneLevel_ne`](../../Peixoto2017/Hierarchy.lean#L694) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
-| Eq. (46) | [`equation46`](../../Peixoto2017/Equivalence.lean#L206) | none |
-| Sec. IV, Stirling approach | [`sec4_stirling`](../../Peixoto2017/Equivalence.lean#L313) | none |
+| Eq. (46) | [`equation46`](../../Peixoto2017/Equivalence.lean#L95) | none |
+| Sec. IV, Stirling approach | [`sec4_stirling`](../../Peixoto2017/Equivalence.lean#L174) | none |
 | Sec. IV, Stirling approach | [`sec4_stirling_remainder`](../../Peixoto2017/Asymptotics/Equivalence.lean#L567) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543) |
 | Sec. IV, Stirling approach | [`stirlingRemainder_bounds`](../../Peixoto2017/Asymptotics/Equivalence.lean#L583) | none |
 | Sec. IV, Stirling approach | [`stirlingRemainder_isLittleO`](../../Peixoto2017/Asymptotics/Equivalence.lean#L633) | none |
-| Sec. IV, scale of the parameters | [`sec4_scale`](../../Peixoto2017/Equivalence.lean#L428) | none |
-| Eq. (49) | [`equation49_density`](../../Peixoto2017/Equivalence.lean#L445) | none |
-| Eq. (50) | [`equation50_integral`](../../Peixoto2017/Equivalence.lean#L686) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Eq. (51) | [`equation51`](../../Peixoto2017/Equivalence.lean#L908) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Sec. IV, option 1 not microcanonical | [`sec4_P1noneq`](../../Peixoto2017/Equivalence.lean#L1309) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Eq. (53) | [`equation53_density`](../../Peixoto2017/Equivalence.lean#L723) | none |
-| Eq. (54) | [`equation54_integral`](../../Peixoto2017/Equivalence.lean#L737) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Eq. (55) | [`equation55`](../../Peixoto2017/Equivalence.lean#L982) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Eq. (56) | [`equation56`](../../Peixoto2017/Equivalence.lean#L1083) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Eq. (57) | [`equation57_hasSum`](../../Peixoto2017/Equivalence.lean#L1197) | none |
-| Eq. (57) | [`equation57_mean`](../../Peixoto2017/Equivalence.lean#L1221) | none |
-| Eq. (58) | [`equation58`](../../Peixoto2017/Equivalence.lean#L1056) | none |
-| Sec. IV, option 2 is microcanonical | [`sec4_same_total`](../../Peixoto2017/Equivalence.lean#L1246) | none |
-| Sec. IV, option 2 is microcanonical | [`sec4_same_conditional`](../../Peixoto2017/Equivalence.lean#L1274) | none |
-| Sec. IV, option 2 is microcanonical | [`sec4_same`](../../Peixoto2017/Equivalence.lean#L1295) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Eq. (60) | [`equation60_exact`](../../Peixoto2017/Equivalence.lean#L1399) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Sec. IV, scale of the parameters | [`sec4_scale`](../../Peixoto2017/Equivalence.lean#L289) | none |
+| Eq. (49) | [`equation49_density`](../../Peixoto2017/Equivalence.lean#L306) | none |
+| Eq. (50) | [`equation50_integral`](../../Peixoto2017/Equivalence.lean#L344) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Eq. (51) | [`equation51`](../../Peixoto2017/Equivalence.lean#L550) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Sec. IV, option 1 not microcanonical | [`sec4_P1noneq`](../../Peixoto2017/Equivalence.lean#L951) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Eq. (53) | [`equation53_density`](../../Peixoto2017/Equivalence.lean#L381) | none |
+| Eq. (54) | [`equation54_integral`](../../Peixoto2017/Equivalence.lean#L395) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Eq. (55) | [`equation55`](../../Peixoto2017/Equivalence.lean#L624) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Eq. (56) | [`equation56`](../../Peixoto2017/Equivalence.lean#L725) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Eq. (57) | [`equation57_hasSum`](../../Peixoto2017/Equivalence.lean#L839) | none |
+| Eq. (57) | [`equation57_mean`](../../Peixoto2017/Equivalence.lean#L863) | none |
+| Eq. (58) | [`equation58`](../../Peixoto2017/Equivalence.lean#L698) | none |
+| Sec. IV, option 2 is microcanonical | [`sec4_same_total`](../../Peixoto2017/Equivalence.lean#L888) | none |
+| Sec. IV, option 2 is microcanonical | [`sec4_same_conditional`](../../Peixoto2017/Equivalence.lean#L916) | none |
+| Sec. IV, option 2 is microcanonical | [`sec4_same`](../../Peixoto2017/Equivalence.lean#L937) | [`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543), [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
+| Eq. (60) | [`equation60_exact`](../../Peixoto2017/Equivalence.lean#L1041) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
 | Eq. (60) | [`equation60`](../../Peixoto2017/Asymptotics/Equivalence.lean#L732) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
-| Sec. IV, fully random network | [`sec4_random`](../../Peixoto2017/Equivalence.lean#L1702) | none |
-| Sec. IV, fully random network | [`sec4_random_printed_false`](../../Peixoto2017/Equivalence.lean#L1735) | none |
-| Sec. IV, fully random network | [`sec4_random_limit`](../../Peixoto2017/Equivalence.lean#L1751) | none |
-| Eq. (62) | [`equation62`](../../Peixoto2017/Equivalence.lean#L1587) | none |
-| Sec. IV, threshold in c | [`sec4_threshold`](../../Peixoto2017/Equivalence.lean#L1636) | none |
-| Sec. IV, threshold in c | [`sec4_threshold_printed`](../../Peixoto2017/Equivalence.lean#L1674) | none |
+| Sec. IV, fully random network | [`sec4_random`](../../Peixoto2017/Equivalence.lean#L1340) | none |
+| Sec. IV, fully random network | [`sec4_random_printed_false`](../../Peixoto2017/Equivalence.lean#L1373) | none |
+| Sec. IV, fully random network | [`sec4_random_limit`](../../Peixoto2017/Equivalence.lean#L1389) | none |
+| Eq. (62) | [`equation62`](../../Peixoto2017/Equivalence.lean#L1225) | none |
+| Sec. IV, threshold in c | [`sec4_threshold`](../../Peixoto2017/Equivalence.lean#L1274) | none |
+| Sec. IV, threshold in c | [`sec4_threshold_printed`](../../Peixoto2017/Equivalence.lean#L1312) | none |
 | Sec. IV, threshold in c | [`sec4_threshold_limit`](../../Peixoto2017/Asymptotics/Equivalence.lean#L854) | none |
-| Sec. IV, c = 1/B | [`sec4_randomc`](../../Peixoto2017/Equivalence.lean#L1777) | none |
-| Sec. IV, ln Λ = O(B²) | [`sec4_orderB2`](../../Peixoto2017/Equivalence.lean#L1657) | none |
-| Sec. IV, ln Λ = O(B²) | [`sec4_orderB2_lower`](../../Peixoto2017/Equivalence.lean#L1688) | none |
+| Sec. IV, c = 1/B | [`sec4_randomc`](../../Peixoto2017/Equivalence.lean#L1415) | none |
+| Sec. IV, ln Λ = O(B²) | [`sec4_orderB2`](../../Peixoto2017/Equivalence.lean#L1295) | none |
+| Sec. IV, ln Λ = O(B²) | [`sec4_orderB2_lower`](../../Peixoto2017/Equivalence.lean#L1326) | none |
 | Sec. IV, ln Λ = O(B²) | [`sec4_orderB2_limit`](../../Peixoto2017/Asymptotics/Equivalence.lean#L884) | none |
 | Sec. IV, cost of a move | [`sec4_cost_option1_factors`](../../Peixoto2017/Costs.lean#L1859) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
 | Sec. IV, cost of a move | [`sec4_cost_option2_factors`](../../Peixoto2017/Costs.lean#L1889) | [`MeasureTheory.integral_lowerSimplex_pow`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/MeasureTheory/Integral/Dirichlet.lean#L264) |
@@ -1834,11 +1837,15 @@ from the formalization.
   theorem as a proposition. Other formalizations that cite these sources can reuse the
   restatements; a library of finite Markov chains that proves the convergence theorem turns the
   hypothesis into a theorem.
-- **The model.** The microcanonical likelihood, the priors (23), (24)-(29), (40) and (42), the
-  hierarchical joint and graph-tool's description lengths are the definitions that later papers of
-  the hub can reuse; Zhang and Peixoto (2020), in progress in the collection, builds on this paper.
-  Once a second repository uses them they belong in the hub's library, `NetSciCommunityDetection`,
-  with [`Peixoto2017/Defs.lean`](../../Peixoto2017/Defs.lean) bridged to them.
+- **The model.** NetSciSbm, the library of the family of the stochastic block model, holds what
+  the papers of the family share. The formalization takes from it the factorization of the
+  canonical DC-SBM (46) and the Dirichlet integral on the product of the simplices of the groups,
+  through the bridges of [`Peixoto2017/Bridges.lean`](../../Peixoto2017/Bridges.lean); the microcanonical likelihood (1)-(3) and the
+  partition prior (23), which NetSciSbm also has, are the paper's results and are proved here. The
+  priors (24)-(29), (40) and (42), the hierarchical joint and graph-tool's description lengths are
+  definitions that later papers of the family can reuse; Zhang and Peixoto (2020), formalized in
+  the collection, builds on this paper. Once a second repository uses them they belong in
+  NetSciSbm, with [`Peixoto2017/Defs.lean`](../../Peixoto2017/Defs.lean) bridged to them.
 - **Markov chains.** The stationary laws, detailed balance and the Metropolis-Hastings matrix of
   [`Peixoto2017/Asymptotics/Ergodicity.lean`](../../Peixoto2017/Asymptotics/Ergodicity.lean) are general; with the convergence theorem they form the
   foundation of finite Markov chains that `NetworkScience` lacks.
@@ -1850,6 +1857,7 @@ from the formalization.
 - **graph-tool.** The theorems cover the nested states whose top level has one group; a state with
   `B_top > 1` groups differs by `ln B_top` from the hierarchy with one more level. The directed
   models and the other options of `entropy()` are not covered.
-- **The canonical model.** [`canonicalLikelihood`](../../palomar/Peixoto2017/Challenge.lean#L290) is Eq. (46) as the paper prints it; a bridge to the
-  canonical DC-SBM of the collection's formalization of Karrer and Newman (2011) would connect the
-  two.
+- **The canonical model.** [`canonicalLikelihood`](../../palomar/Peixoto2017/Challenge.lean#L290) is Eq. (46) as the paper prints it, and the Poisson
+  likelihood of NetSciSbm ([`canonicalLikelihood_eq_poissonLikelihood`](../../Peixoto2017/Bridges.lean#L193)); a bridge from the
+  canonical DC-SBM of the collection's formalization of Karrer and Newman (2011) to the library's
+  would connect the two.

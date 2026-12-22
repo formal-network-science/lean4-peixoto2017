@@ -39,6 +39,18 @@
    "configFile": "lakefile.toml"
   },
   {
+   "url": "https://github.com/formal-network-science/lean4-netsci-sbm",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "967f4399ed0006bd66c94fb46847e32ad3811b14",
+   "name": "NetSciSbm",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "967f4399ed0006bd66c94fb46847e32ad3811b14",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/formal-network-science/lean4-netsci",
    "type": "git",
    "subDir": null,

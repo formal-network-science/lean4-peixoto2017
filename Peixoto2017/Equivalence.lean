@@ -7,7 +7,8 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 import Peixoto2017.Model
 import Peixoto2017.Bridges
 import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
-import NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import NetSciSbm.Likelihood.Poisson
+import NetSciSbm.Prior.Simplex
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -82,127 +83,15 @@ private theorem two_mul_sum_pairs {n : ℕ} {A : Fin n → Fin n → ℕ} (hA : 
   rw [h1, h2]
   ring
 
-/-- The weight `1` of the pair of groups `q` for the pair `{r, s}`, `0` for the others. -/
-private def pairWeight (q : {p : Fin B × Fin B // p.1 ≤ p.2}) (r s : Fin B) : ℕ :=
-  if q.1 = (min r s, max r s) then 1 else 0
-
-/-- The weight of a pair of groups is symmetric in the two groups. -/
-private theorem pairWeight_comm (q : {p : Fin B × Fin B // p.1 ≤ p.2}) (r s : Fin B) :
-    pairWeight q r s = pairWeight q s r := by
-  simp only [pairWeight, min_comm, max_comm]
-
-/-- For a symmetric `F`, `F r s ^ n` is the product over the pairs of groups `q` of
-`F q ^ (n [q = {r, s}])`. -/
-private theorem pow_eq_prod_pairWeight {M : Type*} [CommMonoid M] (F : Fin B → Fin B → M)
-    (hF : ∀ r s, F r s = F s r) (r s : Fin B) (n : ℕ) :
-    F r s ^ n = ∏ q : {p : Fin B × Fin B // p.1 ≤ p.2}, F q.1.1 q.1.2 ^ (pairWeight q r s * n) := by
-  rw [Finset.prod_eq_single (⟨(min r s, max r s), min_le_max⟩ : {p : Fin B × Fin B // p.1 ≤ p.2})]
-  · simp only [pairWeight, ite_true, one_mul]
-    rcases le_total r s with h | h
-    · simp [min_eq_left h, max_eq_right h]
-    · simp [min_eq_right h, max_eq_left h, hF r s]
-  · intro q _ hq
-    have : q.1 ≠ (min r s, max r s) := fun h => hq (Subtype.ext h)
-    simp [pairWeight, this]
-  · simp
-
-/-- A product of powers `F_{b_i b_j}^{A_ij}` over the pairs `i < j` and `F_{b_i b_i}^{A_ii/2}`,
-grouped by the pair of groups. -/
-private theorem prod_pow_pairs_eq {M : Type*} [CommMonoid M] (F : Fin B → Fin B → M)
-    (hF : ∀ r s, F r s = F s r) {n : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin B) :
-    (∏ i, ∏ j ∈ Ioi i, F (b i) (b j) ^ A i j) * ∏ i, F (b i) (b i) ^ (A i i / 2) =
-      ∏ q : {p : Fin B × Fin B // p.1 ≤ p.2}, F q.1.1 q.1.2 ^
-        (∑ i, ∑ j ∈ Ioi i, pairWeight q (b i) (b j) * A i j +
-          ∑ i, pairWeight q (b i) (b i) * (A i i / 2)) := by
-  have e1 : ∏ i, ∏ j ∈ Ioi i, F (b i) (b j) ^ A i j =
-      ∏ q : {p : Fin B × Fin B // p.1 ≤ p.2},
-        F q.1.1 q.1.2 ^ (∑ i, ∑ j ∈ Ioi i, pairWeight q (b i) (b j) * A i j) := by
-    calc _ = ∏ i, ∏ j ∈ Ioi i, ∏ q : {p : Fin B × Fin B // p.1 ≤ p.2},
-          F q.1.1 q.1.2 ^ (pairWeight q (b i) (b j) * A i j) :=
-          prod_congr rfl fun i _ => prod_congr rfl fun j _ => pow_eq_prod_pairWeight F hF _ _ _
-      _ = ∏ q : {p : Fin B × Fin B // p.1 ≤ p.2}, ∏ i, ∏ j ∈ Ioi i,
-          F q.1.1 q.1.2 ^ (pairWeight q (b i) (b j) * A i j) := by
-          rw [prod_congr rfl fun i _ => Finset.prod_comm]; exact Finset.prod_comm
-      _ = _ := prod_congr rfl fun q _ => by
-          rw [← prod_pow_eq_pow_sum]
-          exact prod_congr rfl fun i _ => prod_pow_eq_pow_sum _ _ _
-  have e2 : ∏ i, F (b i) (b i) ^ (A i i / 2) =
-      ∏ q : {p : Fin B × Fin B // p.1 ≤ p.2},
-        F q.1.1 q.1.2 ^ (∑ i, pairWeight q (b i) (b i) * (A i i / 2)) := by
-    calc _ = ∏ i, ∏ q : {p : Fin B × Fin B // p.1 ≤ p.2},
-          F q.1.1 q.1.2 ^ (pairWeight q (b i) (b i) * (A i i / 2)) :=
-          prod_congr rfl fun i _ => pow_eq_prod_pairWeight F hF _ _ _
-      _ = _ := by rw [Finset.prod_comm]; exact prod_congr rfl fun q _ => prod_pow_eq_pow_sum _ _ _
-  rw [e1, e2, ← prod_mul_distrib]
-  exact prod_congr rfl fun q _ => (pow_add _ _ _).symm
-
-/-- For a multigraph and a symmetric `F`, the powers `F_{b_i b_j}^{A_ij}` over the pairs of nodes
-regroup into the powers `F_rs^{e_rs}`, `F_rr^{e_rr/2}` over the pairs of groups. -/
-private theorem prod_pow_blockEdges {M : Type*} [CommMonoid M] {A : Fin N → Fin N → ℕ}
-    (hA : IsAdj A) (b : Fin N → Fin B) (F : Fin B → Fin B → M) (hF : ∀ r s, F r s = F s r) :
-    (∏ i, ∏ j ∈ Ioi i, F (b i) (b j) ^ A i j) * ∏ i, F (b i) (b i) ^ (A i i / 2) =
-      (∏ r, ∏ s ∈ Ioi r, F r s ^ blockEdges A b r s) * ∏ r, F r r ^ (blockEdges A b r r / 2) := by
-  have h2 := prod_pow_pairs_eq F hF (blockEdges A b) id
-  simp only [id] at h2
-  rw [prod_pow_pairs_eq F hF A b, h2]
-  refine prod_congr rfl fun q _ => congrArg _ ?_
-  apply Nat.eq_of_mul_eq_mul_left two_pos
-  rw [two_mul_sum_pairs hA (fun i j => pairWeight q (b i) (b j)) (fun i j => pairWeight_comm _ _ _),
-    two_mul_sum_pairs (isAdj_blockEdges_of_isAdj hA b) (fun r s => pairWeight q r s)
-      (fun r s => pairWeight_comm _ _ _)]
-  have := sum_mul_blockEdges (R := ℕ) A b (pairWeight q)
-  simpa using this.symm
-
-/-- `∏_{i<j} θ_i^{A_ij} θ_j^{A_ij} ∏_i θ_i^{A_ii} = ∏_i θ_i^{k_i}`. -/
-private theorem prod_pow_degree {A : Fin N → Fin N → ℕ} (hA : IsAdj A) (θ : Fin N → ℝ) :
-    (∏ i, ∏ j ∈ Ioi i, θ i ^ A i j) * (∏ i, ∏ j ∈ Ioi i, θ j ^ A i j) * ∏ i, θ i ^ A i i =
-      ∏ i, θ i ^ degree A i := by
-  have h := Fin.prod_pairs_split (fun i j => θ i ^ A i j)
-  simp only [filter_lt_eq_Ioi] at h
-  simp only [degree, ← prod_pow_eq_pow_sum, h]
-  congr 2
-  exact prod_congr rfl fun i _ => prod_congr rfl fun j _ => by rw [hA.1]
-
-/-- The exponential factors of Eq. (46): `∑_{i<j} θ_i θ_j λ_{b_i b_j} + ∑_i θ_i² λ_{b_i b_i}/2 =
-∑_{r<s} λ_rs θ̂_r θ̂_s + ∑_r λ_rr θ̂_r²/2`. -/
-private theorem prod_exp_pairs (b : Fin N → Fin B) (θ : Fin N → ℝ) (lam : Fin B → Fin B → ℝ)
-    (hlam : ∀ r s, lam r s = lam s r) :
-    (∏ i, ∏ j ∈ Ioi i, Real.exp (-(θ i * θ j * lam (b i) (b j)))) *
-        ∏ i, Real.exp (-(θ i ^ 2 * lam (b i) (b i) / 2)) =
-      (∏ r, ∏ s ∈ Ioi r, Real.exp (-(lam r s * thetaHat b θ r * thetaHat b θ s))) *
-        ∏ r, Real.exp (-(lam r r * thetaHat b θ r ^ 2 / 2)) := by
-  simp only [← Real.exp_sum, ← Real.exp_add, Finset.sum_neg_distrib, ← neg_add]
-  congr 2
-  have h1 : ∑ i, ∑ j ∈ Ioi i, θ i * θ j * lam (b i) (b j) + ∑ i, θ i ^ 2 * lam (b i) (b i) / 2 =
-      1 / 2 * ∑ i, ∑ j, θ i * θ j * lam (b i) (b j) := by
-    rw [← Fin.sum_lt_add_half_diag (F := fun i j => θ i * θ j * lam (b i) (b j))
-      (fun i j => by rw [hlam]; ring)]
-    simp only [filter_lt_eq_Ioi]
-    congr 1
-    exact sum_congr rfl fun i _ => by ring
-  have h2 : ∑ r, ∑ s ∈ Ioi r, lam r s * thetaHat b θ r * thetaHat b θ s +
-      ∑ r, lam r r * thetaHat b θ r ^ 2 / 2 =
-      1 / 2 * ∑ r, ∑ s, lam r s * thetaHat b θ r * thetaHat b θ s := by
-    rw [← Fin.sum_lt_add_half_diag (F := fun r s => lam r s * thetaHat b θ r * thetaHat b θ s)
-      (fun r s => by rw [hlam]; ring)]
-    simp only [filter_lt_eq_Ioi]
-    congr 1
-    exact sum_congr rfl fun i _ => by ring
-  have h3 : ∑ r, ∑ s, lam r s * thetaHat b θ r * thetaHat b θ s =
-      ∑ i, ∑ j, θ i * θ j * lam (b i) (b j) := by
-    have := Finset.sum_sum_mul_sum_fiber_eq b lam (fun i j => θ i * θ j)
-    simp only [← Finset.sum_mul_sum] at this
-    simp only [thetaHat, mul_assoc, this]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-  rw [h1, h2, h3]
-
 /-- **Eq. (46)** (`peixoto2017:eq:canonical_dcsbm`). The canonical DC-SBM (first line of
 Eq. (46), `canonicalLikelihood`) equals its second line,
 `∏_{r<s} λ_rs^{e_rs} e^{-λ_rs θ̂_r θ̂_s} ∏_r λ_rr^{e_rr/2} e^{-λ_rr θ̂_r²/2} ⋅
 ∏_i θ_i^{k_i} / (∏_{i<j} A_ij! ∏_i A_ii!!)`, with `e = ê(A, b)` and `k = k̂(A)`. The matrix `λ`
 is symmetric, as in the paper (`λ_{b_i b_j}` for `i < j` is `λ_rs` or `λ_sr`). Correction of a
 misprint: the paper prints the exponent `A_ij/2` in the self-loop factor of the first line;
-`canonicalLikelihood` has `A_ii/2`. -/
+`canonicalLikelihood` has `A_ii/2`. The library of the stochastic block model proves the
+factorization (`NetSciSbm.poissonLikelihood_eq`); `canonicalLikelihood` is its likelihood of the
+multigraph `Multigraph.ofAdj A` (`canonicalLikelihood_eq_poissonLikelihood`). -/
 theorem equation46 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
     (θ : Fin N → ℝ) (lam : Fin B → Fin B → ℝ) (hlam : ∀ r s, lam r s = lam s r) :
     canonicalLikelihood A b θ lam =
@@ -212,38 +101,10 @@ theorem equation46 (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → F
           Real.exp (-(lam r r * thetaHat b θ r ^ 2 / 2))) *
         ((∏ i, θ i ^ degree A i) /
           ((∏ i, ∏ j ∈ Ioi i, ((A i j)! : ℝ)) * ∏ i, ((A i i)‼ : ℝ))) := by
-  have hoff : ∀ i j, (θ i * θ j * lam (b i) (b j)) ^ A i j *
-      Real.exp (-(θ i * θ j * lam (b i) (b j))) / ((A i j)! : ℝ) =
-      θ i ^ A i j * θ j ^ A i j * lam (b i) (b j) ^ A i j *
-        Real.exp (-(θ i * θ j * lam (b i) (b j))) / ((A i j)! : ℝ) := by
-    intro i j; rw [mul_pow, mul_pow]
-  have hdiag : ∀ i, (θ i ^ 2 * lam (b i) (b i) / 2) ^ (A i i / 2) *
-      Real.exp (-(θ i ^ 2 * lam (b i) (b i) / 2)) / ((A i i / 2)! : ℝ) =
-      θ i ^ A i i * lam (b i) (b i) ^ (A i i / 2) *
-        Real.exp (-(θ i ^ 2 * lam (b i) (b i) / 2)) / ((A i i)‼ : ℝ) := by
-    intro i
-    obtain ⟨m, hm⟩ := (hA.2 i).two_dvd
-    rw [hm, Nat.mul_div_cancel_left m two_pos, Nat.doubleFactorial_two_mul, pow_mul]
-    push_cast
-    rw [div_pow, mul_pow]
-    field_simp
-  have hT := prod_pow_degree hA θ
-  have hL := prod_pow_blockEdges hA b lam hlam
-  have hX := prod_exp_pairs b θ lam hlam
-  calc canonicalLikelihood A b θ lam
-      = ((∏ i, ∏ j ∈ Ioi i, θ i ^ A i j) * (∏ i, ∏ j ∈ Ioi i, θ j ^ A i j) *
-          ∏ i, θ i ^ A i i) *
-        ((∏ i, ∏ j ∈ Ioi i, lam (b i) (b j) ^ A i j) * ∏ i, lam (b i) (b i) ^ (A i i / 2)) *
-        ((∏ i, ∏ j ∈ Ioi i, Real.exp (-(θ i * θ j * lam (b i) (b j)))) *
-          ∏ i, Real.exp (-(θ i ^ 2 * lam (b i) (b i) / 2))) /
-        ((∏ i, ∏ j ∈ Ioi i, ((A i j)! : ℝ)) * ∏ i, ((A i i)‼ : ℝ)) := by
-        unfold canonicalLikelihood
-        simp only [hoff, hdiag, prod_mul_distrib, prod_div_distrib]
-        ring
-    _ = _ := by
-        rw [hT, hL, hX]
-        simp only [prod_mul_distrib]
-        ring
+  rw [canonicalLikelihood_eq_poissonLikelihood hA, NetSciSbm.poissonLikelihood_eq _ b θ hlam]
+  simp only [adj_ofAdj hA, ← degree_eq_ofAdj hA, ← blockEdges_eq_ofAdj hA, filter_lt_eq_Ioi]
+  rw [mul_comm (∏ i, θ i ^ degree A i), mul_div_assoc]
+  rfl
 
 /-! ## Sec. IV: Stirling's approximation -/
 
@@ -453,222 +314,19 @@ theorem equation49_density {p : ℝ} (hp : 0 < p) :
   simp
 
 open MeasureTheory in
-/-- The Dirichlet integral with natural exponents over the scaled simplex in the coordinates of a
-finite type `ι`, the last coordinate being `c - ∑ x`:
-`∫ ∏_j x_j^{k_j} (c - ∑ x)^L = c^{∑k + L + |ι|} ∏ k_j! L! / (∑k + L + |ι|)!`. -/
-private theorem integral_lowerSimplex_pow_fintype {ι : Type*} [Fintype ι] (k : ι → ℕ) (L : ℕ)
-    {c : ℝ} (hc : 0 < c) :
-    ∫ x in lowerSimplex ι c, (∏ j, x j ^ k j) * (c - ∑ j, x j) ^ L =
-      c ^ (∑ j, k j + L + Fintype.card ι) * ((∏ j, ((k j)! : ℝ)) * (L ! : ℝ)) /
-        ((∑ j, k j + L + Fintype.card ι)! : ℝ) := by
-  set n := Fintype.card ι
-  let e : ι ≃ Fin n := Fintype.equivFin ι
-  let k' : Fin (n + 1) → ℕ := Fin.snoc (α := fun _ => ℕ) (fun j => k (e.symm j)) L
-  let f := MeasurableEquiv.piCongrLeft (fun _ : Fin n => ℝ) e
-  have hf : MeasurePreserving f := volume_measurePreserving_piCongrLeft (fun _ => ℝ) e
-  have hfx : ∀ x j, f x j = x (e.symm j) := by
-    intro x j
-    simp [f, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply]
-  have hsumf : ∀ x : ι → ℝ, ∑ j, x (e.symm j) = ∑ i, x i := fun x => e.symm.sum_comp x
-  have hpre : f ⁻¹' lowerSimplex (Fin n) c = lowerSimplex ι c := by
-    ext x
-    simp only [lowerSimplex, Set.mem_preimage, Set.mem_ofPred_eq, hfx, hsumf]
-    rw [e.symm.surjective.forall]
-  have hG : ∀ x : ι → ℝ, (∏ j : Fin n, f x j ^ k' j.castSucc) *
-      (c - ∑ j, f x j) ^ k' (Fin.last n) = (∏ j, x j ^ k j) * (c - ∑ j, x j) ^ L := by
-    intro x
-    simp only [k', Fin.snoc_castSucc, Fin.snoc_last, hfx, hsumf]
-    rw [e.symm.prod_comp (fun i => x i ^ k i)]
-  have hsum : ∑ j, k' j + n = ∑ j, k j + L + n := by
-    simp only [k', Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
-    rw [e.symm.sum_comp k]
-  have hprod : ∏ j, ((k' j)! : ℝ) = (∏ j, ((k j)! : ℝ)) * (L ! : ℝ) := by
-    simp only [k', Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
-    rw [e.symm.prod_comp (fun i => ((k i)! : ℝ))]
-  simp_rw [← hG, ← hpre]
-  rw [hf.setIntegral_preimage_emb f.measurableEmbedding (fun y : Fin n → ℝ =>
-    (∏ j : Fin n, y j ^ k' j.castSucc) * (c - ∑ j, y j) ^ k' (Fin.last n)),
-    integral_lowerSimplex_pow n k' hc, hsum, hprod]
-
-/-- The free coordinates of the nodes of group `r`. -/
-private abbrev FreeIn (b : Fin N → Fin B) (r : Fin B) : Type :=
-  {j : FreeNode b // b j.1 = r}
-
-/-- The free coordinates of all the nodes, from those of each group. -/
-private noncomputable def freeEquiv (b : Fin N → Fin B) :
-    ((r : Fin B) → FreeIn b r → ℝ) ≃ᵐ (FreeNode b → ℝ) where
-  toFun u j := u (b j.1) ⟨j, rfl⟩
-  invFun x _ j := x j.1
-  left_inv u := by
-    funext r j
-    obtain ⟨j, rfl⟩ := j
-    rfl
-  right_inv _ := rfl
-  measurable_toFun := by
-    change Measurable fun (u : (r : Fin B) → FreeIn b r → ℝ) (j : FreeNode b) =>
-      u (b j.1) ⟨j, rfl⟩
-    fun_prop
-  measurable_invFun := by
-    change Measurable fun (x : FreeNode b → ℝ) (r : Fin B) (j : FreeIn b r) => x j.1
-    fun_prop
-
-/-- The coordinate of a free node of group `r` is read from the coordinates of group `r`. -/
-private theorem freeEquiv_coe (b : Fin N → Fin B) (u : (r : Fin B) → FreeIn b r → ℝ) (r : Fin B)
-    (j : FreeIn b r) : freeEquiv b u j.1 = u r j := by
-  obtain ⟨j, rfl⟩ := j
-  rfl
-
-open MeasureTheory in
-/-- Splitting the free coordinates by group preserves the Lebesgue measure. -/
-private theorem measurePreserving_freeEquiv (b : Fin N → Fin B) :
-    MeasurePreserving (freeEquiv b) volume volume := by
-  refine ⟨(freeEquiv b).measurable, ?_⟩
-  refine (Measure.pi_eq fun s hs => ?_).symm
-  rw [Measure.map_apply (freeEquiv b).measurable (MeasurableSet.univ_pi hs)]
-  have : (freeEquiv b) ⁻¹' Set.univ.pi s =
-      Set.univ.pi fun r => Set.univ.pi fun j : FreeIn b r => s j.1 := by
-    ext u
-    simp only [Set.mem_preimage, Set.mem_univ_pi]
-    constructor
-    · intro h r j
-      rw [← freeEquiv_coe b u r j]
-      exact h j.1
-    · intro h j
-      exact h (b j.1) ⟨j, rfl⟩
-  rw [this, volume_pi, Measure.pi_pi]
-  simp only [volume_pi, Measure.pi_pi]
-  exact Fintype.prod_fiberwise (fun j : FreeNode b => b j.1) (fun j => volume (s j))
-
-/-- A product over the free nodes of group `r` (the nodes of `r` other than its last), as a
-product over their coordinates `FreeIn b r`. -/
-private theorem prod_freeIn {M : Type*} [CommMonoid M] (b : Fin N → Fin B) (r : Fin B)
-    (h : Fin N → M) :
-    ∏ i with b i = r ∧ ∃ j, b j = b i ∧ i < j, h i = ∏ j : FreeIn b r, h j.1.1 := by
-  rw [Finset.prod_subtype (p := fun i => b i = r ∧ ∃ j, b j = b i ∧ i < j) _ (fun i => by simp) h]
-  exact Fintype.prod_equiv ⟨fun a => ⟨⟨a.1, a.2.2⟩, a.2.1⟩, fun j => ⟨j.1.1, j.2, j.1.2⟩,
-    fun a => rfl, fun j => rfl⟩ _ _ (fun a => rfl)
-
-/-- A sum over the free nodes of group `r`, as a sum over their coordinates `FreeIn b r`. -/
-private theorem sum_freeIn {M : Type*} [AddCommMonoid M] (b : Fin N → Fin B) (r : Fin B)
-    (h : Fin N → M) :
-    ∑ i with b i = r ∧ ∃ j, b j = b i ∧ i < j, h i = ∑ j : FreeIn b r, h j.1.1 := by
-  rw [Finset.sum_subtype (p := fun i => b i = r ∧ ∃ j, b j = b i ∧ i < j) _ (fun i => by simp) h]
-  exact Fintype.sum_equiv ⟨fun a => ⟨⟨a.1, a.2.2⟩, a.2.1⟩, fun j => ⟨j.1.1, j.2, j.1.2⟩,
-    fun a => rfl, fun j => rfl⟩ _ _ (fun a => rfl)
-
-/-- A group has at most one last node. -/
-private theorem card_lastIn_le (b : Fin N → Fin B) (r : Fin B) :
-    #{i | b i = r ∧ ¬∃ j, b j = b i ∧ i < j} ≤ 1 := by
-  rw [card_le_one]
-  intro x hx y hy
-  simp only [mem_filter, mem_univ, true_and] at hx hy
-  rcases lt_trichotomy x y with h | h | h
-  · exact absurd ⟨y, by rw [hy.1, hx.1], h⟩ hx.2
-  · exact h
-  · exact absurd ⟨x, by rw [hx.1, hy.1], h⟩ hy.2
-
-/-- A nonempty group has exactly one last node, its largest. -/
-private theorem card_lastIn_eq_one (b : Fin N → Fin B) {r : Fin B} (hr : blockSize b r ≠ 0) :
-    #{i | b i = r ∧ ¬∃ j, b j = b i ∧ i < j} = 1 := by
-  have hne : (univ.filter fun i => b i = r).Nonempty := by
-    rw [← card_pos]; exact Nat.pos_of_ne_zero hr
-  have hm := max'_mem _ hne
-  have hmr : b ((univ.filter fun i => b i = r).max' hne) = r := (mem_filter.mp hm).2
-  refine le_antisymm (card_lastIn_le b r)
-    (card_pos.mpr ⟨(univ.filter fun i => b i = r).max' hne, ?_⟩)
-  simp only [mem_filter, mem_univ, true_and]
-  refine ⟨hmr, ?_⟩
-  rintro ⟨j, hj, hlt⟩
-  exact absurd hlt (not_lt.mpr (le_max' _ j (by simp [hj, hmr])))
-
-/-- The number of free coordinates of group `r` is `n_r - 1`. -/
-private theorem card_freeIn (b : Fin N → Fin B) (r : Fin B) :
-    Fintype.card (FreeIn b r) = blockSize b r - 1 := by
-  have h1 : Fintype.card (FreeIn b r) = #{i | b i = r ∧ ∃ j, b j = b i ∧ i < j} := by
-    rw [Fintype.card_eq_sum_ones, card_eq_sum_ones, sum_freeIn b r (fun _ => 1)]
-  have h2 : blockSize b r = #{i | b i = r ∧ ∃ j, b j = b i ∧ i < j} +
-      #{i | b i = r ∧ ¬∃ j, b j = b i ∧ i < j} := by
-    rw [blockSize, ← card_filter_add_card_filter_not (p := fun i => ∃ j, b j = b i ∧ i < j),
-      filter_filter, filter_filter]
-  rw [h1]
-  by_cases hr : blockSize b r = 0
-  · omega
-  · have := card_lastIn_eq_one b hr
-    omega
-
-/-- The parameters `θ` from the free coordinates of each group: their powers `∏_i θ_i^{k_i}` are,
-group by group, `∏_{j free} x_j^{k_j} (c_r - ∑_{j free} x_j)^{k_last}`. -/
-private theorem prod_thetaOfFree_pow (b : Fin N → Fin B) (c : Fin B → ℝ) (k : Fin N → ℕ)
-    (u : (r : Fin B) → FreeIn b r → ℝ) :
-    ∏ i, thetaOfFree b c (freeEquiv b u) i ^ k i =
-      ∏ r, (∏ j : FreeIn b r, u r j ^ k j.1.1) *
-        (c r - ∑ j, u r j) ^ (∑ i with b i = r ∧ ¬∃ j, b j = b i ∧ i < j, k i) := by
-  rw [← Finset.prod_fiberwise univ b (fun i => thetaOfFree b c (freeEquiv b u) i ^ k i)]
-  refine prod_congr rfl fun r _ => ?_
-  rw [← prod_filter_mul_prod_filter_not (univ.filter (b · = r))
-    (fun i => ∃ j, b j = b i ∧ i < j), filter_filter, filter_filter]
-  congr 1
-  · rw [prod_freeIn b r (fun i => thetaOfFree b c (freeEquiv b u) i ^ k i)]
-    refine Fintype.prod_congr _ _ fun j => ?_
-    rw [thetaOfFree, dite_eq_left j.1.2]
-    exact congrArg (· ^ _) (freeEquiv_coe b u r j)
-  · rw [← prod_pow_eq_pow_sum]
-    refine prod_congr rfl fun i hi => ?_
-    obtain ⟨hir, hfree⟩ := (mem_filter.mp hi).2
-    rw [thetaOfFree, dite_eq_right hfree, hir]
-    congr 2
-    rw [Finset.sum_subtype (p := fun j : FreeNode b => b j.1 = r)
-      (univ.filter fun j : FreeNode b => b j.1 = r) (fun j => by simp)
-      (freeEquiv b u)]
-    exact Fintype.sum_congr _ _ fun j => freeEquiv_coe b u r j
-
-open MeasureTheory in
 /-- **The Dirichlet integral on the product of the simplices of the groups**:
 `∫ ∏_i θ_i^{k_i} = ∏_r c_r^{K_r + n_r - 1} ∏_{i ∈ r} k_i! / (K_r + n_r - 1)!`, with
-`K_r = ∑_{i ∈ r} k_i`, over the free coordinates of the simplices `∑_{i ∈ r} θ_i = c_r`. -/
+`K_r = ∑_{i ∈ r} k_i`, over the free coordinates of the simplices `∑_{i ∈ r} θ_i = c_r`
+(`NetSciSbm.IsFree.integral_simplexCoords_prod_pow`). -/
 private theorem integral_freeSimplex (b : Fin N → Fin B) {c : Fin B → ℝ} (hc : ∀ r, 0 < c r)
     (k : Fin N → ℕ) :
     ∫ x in freeSimplex b c, ∏ i, thetaOfFree b c x i ^ k i =
       ∏ r, c r ^ ((∑ i with b i = r, k i) + (blockSize b r - 1)) *
         (∏ i with b i = r, ((k i)! : ℝ)) /
           (((∑ i with b i = r, k i) + (blockSize b r - 1))! : ℝ) := by
-  rw [← (measurePreserving_freeEquiv b).setIntegral_preimage_emb (freeEquiv b).measurableEmbedding]
-  have hpre : freeEquiv b ⁻¹' freeSimplex b c =
-      Set.univ.pi fun r => lowerSimplex (FreeIn b r) (c r) := by
-    ext u
-    simp only [freeSimplex, lowerSimplex, Set.mem_preimage, Set.mem_univ_pi, Set.mem_ofPred_eq]
-    have hs : ∀ r, ∑ j : FreeNode b with b j.1 = r, freeEquiv b u j = ∑ j, u r j := by
-      intro r
-      rw [Finset.sum_subtype (p := fun j : FreeNode b => b j.1 = r)
-      (univ.filter fun j : FreeNode b => b j.1 = r) (fun j => by simp)
-        (freeEquiv b u)]
-      exact Fintype.sum_congr _ _ fun j => freeEquiv_coe b u r j
-    simp only [hs]
-    constructor
-    · rintro ⟨h0, hsum⟩ r
-      exact ⟨fun j => by rw [← freeEquiv_coe b u r j]; exact h0 _, hsum r⟩
-    · intro h
-      exact ⟨fun j => h (b j.1) |>.1 ⟨j, rfl⟩, fun r => (h r).2⟩
-  rw [hpre]
-  simp_rw [prod_thetaOfFree_pow]
-  rw [volume_pi, Measure.restrict_pi_pi]
-  refine (integral_fintype_prod_eq_prod (fun r (ψ : FreeIn b r → ℝ) =>
-    (∏ j, ψ j ^ k j.1.1) * (c r - ∑ j, ψ j) ^
-      (∑ i with b i = r ∧ ¬∃ j, b j = b i ∧ i < j, k i))).trans ?_
-  refine prod_congr rfl fun r _ => ?_
-  rw [integral_lowerSimplex_pow_fintype _ _ (hc r), card_freeIn]
-  have hK : ∑ j : FreeIn b r, k j.1.1 + ∑ i with b i = r ∧ ¬∃ j, b j = b i ∧ i < j, k i =
-      ∑ i with b i = r, k i := by
-    rw [← sum_freeIn b r k, ← sum_filter_add_sum_filter_not (univ.filter (b · = r))
-      (fun i => ∃ j, b j = b i ∧ i < j), filter_filter, filter_filter]
-  have hF : (∏ j : FreeIn b r, ((k j.1.1)! : ℝ)) *
-      (((∑ i with b i = r ∧ ¬∃ j, b j = b i ∧ i < j, k i)! : ℕ) : ℝ) =
-      ∏ i with b i = r, ((k i)! : ℝ) := by
-    rw [Nat.cast_factorial_sum_of_card_le_one k (card_lastIn_le b r),
-      ← prod_filter_mul_prod_filter_not (univ.filter (b · = r))
-      (fun i => ∃ j, b j = b i ∧ i < j), filter_filter, filter_filter]
-    exact congrArg (· * _) (prod_freeIn b r (fun i => ((k i)! : ℝ))).symm
-  rw [hK, hF]
+  rw [freeSimplex_eq_simplexCoords, thetaOfFree_eq_completeSimplex]
+  exact (isFree_freeNode b).integral_simplexCoords_prod_pow (fun r => (hc r).le)
+    (fun i => hc (b i)) k
 
 /-- The volume of the product of the simplices of the groups, `∏_r c_r^{n_r - 1} / (n_r - 1)!`:
 the Dirichlet integral with all exponents zero. -/
@@ -747,24 +405,8 @@ theorem equation54_integral (b : Fin N → Fin B) :
 /-- `θ̂_r = c_r` for the parameters built from free coordinates, in a nonempty group. -/
 private theorem thetaHat_thetaOfFree (b : Fin N → Fin B) (c : Fin B → ℝ) (x : FreeNode b → ℝ)
     {r : Fin B} (hr : blockSize b r ≠ 0) : thetaHat b (thetaOfFree b c x) r = c r := by
-  rw [thetaHat, ← sum_filter_add_sum_filter_not (univ.filter (b · = r))
-    (fun i => ∃ j, b j = b i ∧ i < j), filter_filter, filter_filter]
-  have hS : ∀ i, b i = r → ∑ j : FreeNode b with b j.1 = b i, x j = ∑ j : FreeIn b r, x j.1 := by
-    intro i hi
-    rw [hi, Finset.sum_subtype (p := fun j : FreeNode b => b j.1 = r)
-      (univ.filter fun j : FreeNode b => b j.1 = r) (fun j => by simp) x]
-  have h1 : ∑ i with b i = r ∧ ∃ j, b j = b i ∧ i < j, thetaOfFree b c x i =
-      ∑ j : FreeIn b r, x j.1 := by
-    rw [sum_freeIn b r]
-    exact Fintype.sum_congr _ _ fun j => by rw [thetaOfFree, dite_eq_left j.1.2]; rfl
-  have h2 : ∑ i with b i = r ∧ ¬∃ j, b j = b i ∧ i < j, thetaOfFree b c x i =
-      c r - ∑ j : FreeIn b r, x j.1 := by
-    rw [sum_congr rfl fun i hi => (show thetaOfFree b c x i = c r - ∑ j : FreeIn b r, x j.1 by
-      obtain ⟨hir, hfree⟩ := (mem_filter.mp hi).2
-      rw [thetaOfFree, dite_eq_right hfree, hS i hir, hir]), sum_const,
-      card_lastIn_eq_one b hr, one_smul]
-  rw [h1, h2]
-  ring
+  rw [thetaHat, thetaOfFree_eq_completeSimplex]
+  exact (isFree_freeNode b).sum_completeSimplex c x hr
 
 /-- A product over the pairs of groups `r ≤ s`, split into the pairs `r < s` and the diagonal. -/
 private theorem prod_groupPair {M : Type*} [CommMonoid M] (f : Fin B → Fin B → M) :
@@ -1490,21 +1132,17 @@ theorem equation60_exact (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N
         (∏ r, ∏ s ∈ Ioi r, (P * n r * n s) ^ e r s) * (∏ r, (P * n r * n r / 2) ^ (e r r / 2)) *
           ∏ r, (2 : ℝ) ^ (e r r / 2) := by
       have hW1 : ∏ r, ∏ s ∈ Ioi r, (P * n r * n s) ^ e r s =
-          (∏ r, ∏ s ∈ Ioi r, P ^ e r s) * ((∏ r, ∏ s ∈ Ioi r, (n r : ℝ) ^ e r s) *
-            ∏ r, ∏ s ∈ Ioi r, (n s : ℝ) ^ e r s) := by
-        simp only [mul_pow, prod_mul_distrib]
-        ring
+          (∏ r, ∏ s ∈ Ioi r, P ^ e r s) * ∏ r, ∏ s ∈ Ioi r, ((n r : ℝ) * n s) ^ e r s := by
+        simp only [← prod_mul_distrib, ← mul_pow, mul_assoc]
       have hW2 : (∏ r, (P * n r * n r / 2) ^ (e r r / 2)) * ∏ r, (2 : ℝ) ^ (e r r / 2) =
-          (∏ r, P ^ (e r r / 2)) * ∏ r, (n r : ℝ) ^ e r r := by
-        rw [← prod_mul_distrib, ← prod_mul_distrib]
-        refine prod_congr rfl fun r _ => ?_
-        obtain ⟨k, hk⟩ := (heA.2 r).two_dvd
-        rw [hk, Nat.mul_div_cancel_left k two_pos, div_pow, mul_pow, mul_pow, pow_mul]
-        field_simp
-        ring
+          (∏ r, P ^ (e r r / 2)) * ∏ r, ((n r : ℝ) ^ 2) ^ (e r r / 2) := by
+        simp only [← prod_mul_distrib, ← mul_pow]
+        exact prod_congr rfl fun r _ => congrArg (· ^ _) (by ring)
       have hPE : (∏ r, ∏ s ∈ Ioi r, P ^ e r s) * ∏ r, P ^ (e r r / 2) = P ^ numEdges A := by
         simp only [prod_pow_eq_pow_sum, ← pow_add, he, sum_pairs_blockEdges_eq_numEdges hA b]
-      have hNn := prod_pow_degree heA (fun r => (n r : ℝ))
+      -- the powers of the group sizes, over the multigraph of the edge counts
+      have hNn := NetSciSbm.prod_mul_pow_adj (NetworkScience.Multigraph.ofAdj e) fun r => (n r : ℝ)
+      simp only [adj_ofAdj heA, ← degree_eq_ofAdj heA, filter_lt_eq_Ioi] at hNn
       have hdeg : ∀ r, degree e r = edgeTotal e r := fun r => rfl
       simp only [hdeg] at hNn
       rw [mul_assoc, hW2, hW1, ← hPE, ← hNn]
