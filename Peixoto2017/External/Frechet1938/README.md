@@ -39,9 +39,9 @@ law.
 
 ## Proof
 
-From the package MarkovChains: [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/603d18726e8967e5b326e56aa240871d9019c531/MarkovChains/Convergence/Basic.lean#L44), whose stationary laws
-([`MarkovChain.IsStationary`](https://github.com/vltanh/lean4-markov-chains/blob/603d18726e8967e5b326e56aa240871d9019c531/MarkovChains/Basic.lean#L33)) are the probability vectors `π` with `π P = π` of the statement. Its
-proof is Doeblin's contraction ([`MarkovChain.tendsto_vecMul_pow_of_sum_eq_zero`](https://github.com/vltanh/lean4-markov-chains/blob/603d18726e8967e5b326e56aa240871d9019c531/MarkovChains/Convergence/Contraction.lean#L45)): some power `P^k`
+From the package MarkovChains: [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Basic.lean#L44), whose stationary laws
+([`MarkovChain.IsStationary`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Basic.lean#L33)) are the probability vectors `π` with `π P = π` of the statement. Its
+proof is Doeblin's contraction ([`MarkovChain.tendsto_vecMul_pow_of_sum_eq_zero`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Contraction.lean#L45)): some power `P^k`
 of a primitive matrix has all its entries at least some `δ > 0`, so it multiplies the sum of the
 absolute values of a row vector of total mass zero by at most `1 - δ`. For the law `μ`
 concentrated at `i`, the vector `μ - π` has total mass zero and `(μ - π) P^N = μ P^N - π`, since `π`
