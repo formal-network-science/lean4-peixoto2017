@@ -3,14 +3,15 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Nat.Factorial.BigOperators
 
 /-! # Bounds on `ln m!` and on `ln ((m E))`
 
 Bounds on `ln m!` from Stirling's formula, `m ln m - m + ½ ln m ≤ ln m! ≤ m ln m - m + ½ ln m + 1`
-for `m ≥ 1`, and `ln m! ≥ m ln m - m`, `ln m! ≤ m ln m` for every `m`; `ln m!` as a sum; and the
-bounds on `ln ((m E))` that follow from `E^E/E! ≤ C(m + E - 1, E) ≤ (m + E - 1)^E/E!`. -/
+for `m ≥ 1`, and `ln m! ≥ m ln m - m`, `ln m! ≤ m ln m` for every `m`; and the bounds on
+`ln ((m E))` that follow from `E^E/E! ≤ C(m + E - 1, E) ≤ (m + E - 1)^E/E!`. -/
 
 @[expose] public section
 
@@ -47,14 +48,11 @@ theorem le_log_factorial {m : ℕ} (hm : 1 ≤ m) :
     linarith
   linarith
 
-/-- `ln m! ≥ m ln m - m` for every `m`. -/
+/-- `ln m! ≥ m ln m - m` for every `m` (`Real.le_sum_log_nat`, with
+`Real.sum_log_eq_log_factorial`). -/
 theorem mul_log_sub_le_log_factorial (m : ℕ) :
-    m * Real.log m - m ≤ Real.log (m ! : ℝ) := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  · have h := Stirling.le_log_factorial hm
-    have : 0 ≤ Real.log m := Real.log_natCast_nonneg m
-    linarith
+    m * Real.log m - m ≤ Real.log (m ! : ℝ) :=
+  Real.sum_log_eq_log_factorial m ▸ Real.le_sum_log_nat m
 
 end Stirling
 
@@ -65,14 +63,6 @@ theorem log_factorial_le_mul_log (n : ℕ) :
     Real.log (n ! : ℝ) ≤ n * Real.log n := by
   rw [← Real.log_pow]
   exact Real.log_le_log (by positivity) (by exact_mod_cast Nat.factorial_le_pow n)
-
-/-- `ln n! = ∑_{j < n} ln(1 + j)`. -/
-theorem log_factorial_eq_sum (n : ℕ) :
-    Real.log (n ! : ℝ) = ∑ j ∈ range n, Real.log (1 + j) := by
-  rw [← Finset.prod_range_add_one_eq_factorial, Nat.cast_prod,
-    Real.log_prod (fun j _ => by positivity)]
-  push_cast
-  exact sum_congr rfl fun j _ => by ring_nf
 
 /-- `E ln m - ln E! ≤ ln ((m  E))` for `m ≥ 1`. -/
 theorem mul_log_sub_log_factorial_le_log_multichoose {m E : ℕ} (hm : 1 ≤ m) :

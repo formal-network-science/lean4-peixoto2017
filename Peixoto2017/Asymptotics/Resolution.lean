@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Algebra.Order.Floor.Semifield
 import IntegerPartitions.Recurrence.Basic
@@ -3424,7 +3425,7 @@ private theorem realLogMultichoose_natCast_left_bounds {m : ℕ} (hm : 1 ≤ m) 
   rw [realLogMultichoose_natCast_left hm hx]
   have hm1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; simp
   constructor
-  · rw [Real.log_factorial_eq_sum, sub_nonneg]
+  · rw [← Real.sum_log_add_one_eq_log_factorial, sub_nonneg]
     exact sum_le_sum fun j _ => Real.log_le_log (by positivity) (by linarith)
   · have h0 : 0 ≤ Real.log ((m - 1)! : ℝ) :=
       Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _))
@@ -3441,11 +3442,11 @@ coefficient is a polynomial of degree `m - 1` in `x`. -/
 private theorem abs_realLogMultichoose_natCast_left_sub_le {m : ℕ} (hm : 1 ≤ m) {x : ℝ}
     (hx : 1 ≤ x) :
     |realLogMultichoose m x - ((m : ℝ) - 1) * Real.log x| ≤ ((m : ℝ) - 1) * Real.log m := by
-  rw [realLogMultichoose_natCast_left hm (by linarith), Real.log_factorial_eq_sum]
+  rw [realLogMultichoose_natCast_left hm (by linarith), ← Real.sum_log_add_one_eq_log_factorial]
   have hm1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; simp
   have hx0 : 0 < x := by linarith
   have hm0 : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  -- each `ln(x + 1 + j) - ln x` and each `ln(1 + j)` is in `[0, ln m]`
+  -- each `ln(x + 1 + j) - ln x` and each `ln(j + 1)` is in `[0, ln m]`
   have h1 : ∀ j ∈ range (m - 1), 0 ≤ Real.log (x + 1 + j) - Real.log x ∧
       Real.log (x + 1 + j) - Real.log x ≤ Real.log m := by
     intro j hj
@@ -3458,7 +3459,7 @@ private theorem abs_realLogMultichoose_natCast_left_sub_le {m : ℕ} (hm : 1 ≤
       refine Real.log_le_log (by positivity) ?_
       rw [div_le_iff₀ hx0]
       nlinarith
-  have h2 : ∀ j ∈ range (m - 1), 0 ≤ Real.log (1 + j) ∧ Real.log (1 + j) ≤ Real.log m := by
+  have h2 : ∀ j ∈ range (m - 1), 0 ≤ Real.log (j + 1) ∧ Real.log (j + 1) ≤ Real.log m := by
     intro j hj
     have hj := mem_range.1 hj
     have hjm : (j : ℝ) + 1 ≤ m := by exact_mod_cast (by omega : j + 1 ≤ m)

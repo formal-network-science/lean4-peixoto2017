@@ -871,10 +871,10 @@ private theorem sum_pi_fin_succ {α : Type*} [Fintype α] {n : ℕ} (f : (Fin (n
   rw [← (Fin.consEquiv fun _ => α).sum_comp, Fintype.sum_prod_type]
   rfl
 
+/-- A sum over the labelings of no node (`Fintype.sum_unique`). -/
 private theorem sum_pi_fin_zero {α : Type*} [Fintype α] (f : (Fin 0 → α) → ℝ) :
-    ∑ x, f x = f ![] := by
-  rw [Fintype.sum_unique]
-  exact congrArg f (Subsingleton.elim _ _)
+    ∑ x, f x = f ![] :=
+  Fintype.sum_unique f
 
 /-- **Eqs. (91) and (95)** (`peixoto2017:eq91`, `peixoto2017:eq95`), off forests. For the
 distribution `q` that gives probability `1/2` to each of the two constant labelings with two
