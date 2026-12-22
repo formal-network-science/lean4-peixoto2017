@@ -13,19 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "f30a273e667a811c7f18eae034a322fc6eee9eca"
+rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
 
 # The hub of this paper: Community detection.
 [[require]]
 name = "NetSciCommunityDetection"
 git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
-rev = "afc10457fd70413e4e20476c2db1871c46a08343"
+rev = "b7f0ef44effb525bab5de07cbf8169f0895d9a41"
 
 # The library of the family of the stochastic block model.
 [[require]]
 name = "NetSciSbm"
 git = "https://github.com/formal-network-science/lean4-netsci-sbm"
-rev = "967f4399ed0006bd66c94fb46847e32ad3811b14"
+rev = "67df6ce4e570d1261fe1878b2ca0fa84a6592713"
 
 # The theorems on integer partitions that Peixoto 2017 cites: restricted partitions, Euler's
 # recurrence, the asymptotics of Hardy-Ramanujan, Szekeres and Erdos-Lehner.

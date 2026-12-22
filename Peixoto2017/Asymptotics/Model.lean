@@ -29,6 +29,8 @@ import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
 import Peixoto2017.Basic.Data.Nat
 import Peixoto2017.Basic.Data.Finset
+import NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 
 /-! # Peixoto 2017, Secs. II and III: the asymptotic claims on the model and its priors
 
@@ -1117,52 +1119,6 @@ private theorem model_mul_groupSizeEntropy (b : Fin N → Fin B) :
   rw [Fintype.card_fin] at h
   exact Real.mul_sum_negMulLog_div_eq univ (blockSize b) h
 
-/-- The method of types for the group sizes, in logarithms: with `M = N!/∏_r n_r!` and
-`S = ∑_r n_r ln n_r`, `ln M + S ≤ N ln N ≤ ln ((B N)) + ln M + S`. -/
-private theorem model_log_multinomial_bounds (b : Fin N → Fin B) :
-    Real.log (Nat.multinomial univ (blockSize b)) +
-        ∑ r, (blockSize b r : ℝ) * Real.log (blockSize b r) ≤ (N : ℝ) * Real.log N ∧
-      (N : ℝ) * Real.log N ≤ Real.log (Nat.multichoose B N) +
-        Real.log (Nat.multinomial univ (blockSize b)) +
-        ∑ r, (blockSize b r : ℝ) * Real.log (blockSize b r) := by
-  have hsum : ∑ r, blockSize b r = N := by
-    have h := NetworkScience.sum_blockSize b
-    rwa [Fintype.card_fin] at h
-  have h1 := Nat.multinomial_mul_prod_pow_le univ (blockSize b)
-  have h2 := Nat.pow_le_card_piAntidiag_mul_multinomial univ (blockSize b)
-  rw [hsum] at h1 h2
-  rw [card_piAntidiag_nat_eq_multichoose, card_univ, Fintype.card_fin] at h2
-  have hM : (0 : ℝ) < Nat.multinomial univ (blockSize b) := by
-    exact_mod_cast Nat.multinomial_pos _ _
-  have hP : (0 : ℝ) < ∏ r, ((blockSize b r : ℝ) ^ blockSize b r) := prod_pos fun r _ => by
-    rcases Nat.eq_zero_or_pos (blockSize b r) with h | h
-    · simp [h]
-    · positivity
-  have hmc : (0 : ℝ) < Nat.multichoose B N := by
-    have : 0 < #(piAntidiag (univ : Finset (Fin B)) N) := by
-      rw [← hsum]
-      exact card_pos.2 ⟨blockSize b, mem_piAntidiag.2 ⟨rfl, by simp⟩⟩
-    rw [card_piAntidiag_nat_eq_multichoose, card_univ, Fintype.card_fin] at this
-    exact_mod_cast this
-  have hNN : Real.log ((N : ℝ) ^ N) = (N : ℝ) * Real.log N := Real.log_pow _ _
-  constructor
-  · have h1' : (Nat.multinomial univ (blockSize b) : ℝ) * ∏ r, ((blockSize b r : ℝ) ^ blockSize b r)
-        ≤ (N : ℝ) ^ N := by exact_mod_cast h1
-    have := Real.log_le_log (mul_pos hM hP) h1'
-    rwa [Real.log_mul hM.ne' hP.ne', Real.log_prod_pow_self, hNN] at this
-  · have h2' : (N : ℝ) ^ N ≤ (Nat.multichoose B N : ℝ) *
-        ((Nat.multinomial univ (blockSize b) : ℝ) *
-          ∏ r, ((blockSize b r : ℝ) ^ blockSize b r)) := by
-      exact_mod_cast h2
-    have hNpos : (0 : ℝ) < (N : ℝ) ^ N := by
-      rcases Nat.eq_zero_or_pos N with h | h
-      · simp [h]
-      · positivity
-    have := Real.log_le_log hNpos h2'
-    rwa [Real.log_mul hmc.ne' (mul_pos hM hP).ne', Real.log_mul hM.ne' hP.ne',
-      Real.log_prod_pow_self,
-      hNN, ← add_assoc] at this
-
 /-- `ln ((B N)) ≤ (B - 1) ln(N + 1)`, also for `B = N = 0`. -/
 private theorem model_log_multichoose_le (b : Fin N → Fin B) :
     Real.log (Nat.multichoose B N) ≤ ((B : ℝ) - 1) * Real.log (N + 1) := by
@@ -1173,15 +1129,8 @@ private theorem model_log_multichoose_le (b : Fin N → Fin B) :
       · exact (b ⟨0, h⟩).elim0
     subst hN
     simp
-  · have h := Nat.multichoose_le_succ_pow hB N
-    have hpos : (0 : ℝ) < Nat.multichoose B N := by
-      rw [Nat.multichoose_eq]
-      exact_mod_cast Nat.choose_pos (by omega)
-    have h' : (Nat.multichoose B N : ℝ) ≤ ((N : ℝ) + 1) ^ (B - 1) := by exact_mod_cast h
-    calc Real.log (Nat.multichoose B N) ≤ Real.log (((N : ℝ) + 1) ^ (B - 1)) :=
-          Real.log_le_log hpos h'
-      _ = ((B : ℝ) - 1) * Real.log (N + 1) := by
-          rw [Real.log_pow, Nat.cast_sub hB, Nat.cast_one]
+  · have h := Real.log_multichoose_le B N
+    rwa [Nat.cast_sub hB, Nat.cast_one] at h
 
 /-- The prior `P(b, n | B)` is `1/(M ((B N)))`, `M = N!/∏_r n_r!`. -/
 private theorem model_partitionPriorGivenB_eq (b : Fin N → Fin B) :
@@ -1502,7 +1451,11 @@ theorem equation18_methodOfTypes (b : Fin N → Fin B) :
     -(N : ℝ) * groupSizeEntropy b - ((B : ℝ) - 1) * Real.log (N + 1) ≤
         Real.log (partitionPriorGivenB b) ∧
       Real.log (partitionPriorGivenB b) ≤ -(N : ℝ) * groupSizeEntropy b := by
-  obtain ⟨h1, h2⟩ := model_log_multinomial_bounds b
+  have hsum : ∑ r, blockSize b r = N := by
+    have h := NetworkScience.sum_blockSize b
+    rwa [Fintype.card_fin] at h
+  obtain ⟨h1, h2⟩ := Real.log_multinomial_bounds univ (blockSize b) hsum
+  rw [card_univ, Fintype.card_fin] at h2
   have hmc := model_log_multichoose_le b
   have hH := model_mul_groupSizeEntropy b
   have hM : (0 : ℝ) < Nat.multinomial univ (blockSize b) := by
@@ -2556,7 +2509,7 @@ private theorem model_const_le : √2 + 3 / 4 ≤ Real.pi * √(2 / 3) := by
 /-- **One group of Eq. (39).** For a group with `e_r ≤ c n_r`, the excess
 `X_r = n_r H(η_r) - ln(n_r!/∏_d η_d^r!)` of the entropy over the logarithm of the number of
 degree sequences with the degree counts `η_r` satisfies `0 ≤ X_r ≤ (π √(2c/3) + 1) √n_r`: the
-lower bound is the method of types (`Nat.multinomial_mul_prod_pow_le`), the upper bound
+lower bound is the method of types (`Real.log_multinomial_bounds`), the upper bound
 `X_r ≤ 1 + (√2 + 3/4) √e_r` is Stirling's (`model_types_excess`). -/
 private theorem model_group_excess {c : ℝ} {e : Fin B → Fin B → ℕ} {b : Fin N → Fin B}
     {k : Fin N → ℕ} (hk : DegreesFit k b e) (r : Fin B)
@@ -2580,20 +2533,11 @@ private theorem model_group_excess {c : ℝ} {e : Fin B → Fin B → ℕ} {b : 
   rw [degreeCountEntropy, hent]
   refine ⟨?_, ?_⟩
   · -- the method of types
-    have h1 := Nat.multinomial_mul_prod_pow_le (range (m + 1)) η
-    rw [hsum] at h1
+    have hlog := (Real.log_multinomial_bounds (range (m + 1)) η hsum).1
     have hspec := Nat.multinomial_spec (range (m + 1)) η
     rw [hsum] at hspec
     have hM : (0 : ℝ) < Nat.multinomial (range (m + 1)) η := by
       exact_mod_cast Nat.multinomial_pos _ _
-    have hP : (0 : ℝ) < ∏ d ∈ range (m + 1), ((η d : ℝ) ^ η d) := prod_pos fun d _ => by
-      rcases Nat.eq_zero_or_pos (η d) with h | h
-      · simp [h]
-      · positivity
-    have h1' : (Nat.multinomial (range (m + 1)) η : ℝ) *
-        ∏ d ∈ range (m + 1), ((η d : ℝ) ^ η d) ≤ (n : ℝ) ^ n := by exact_mod_cast h1
-    have hlog := Real.log_le_log (mul_pos hM hP) h1'
-    rw [Real.log_mul hM.ne' hP.ne', Real.log_prod_pow_self, Real.log_pow] at hlog
     have hfact : Real.log (n ! : ℝ) = ∑ d ∈ range (m + 1), Real.log ((η d)! : ℝ) +
         Real.log (Nat.multinomial (range (m + 1)) η) := by
       rw [← hspec, Nat.cast_mul, Nat.cast_prod, Real.log_mul (prod_ne_zero_iff.2 fun d _ => by

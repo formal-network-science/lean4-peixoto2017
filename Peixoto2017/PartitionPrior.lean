@@ -9,6 +9,7 @@ import NetworkScience.Partition.Basic
 import NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
 import NetworkScience.ForMathlib.Probability.PoissonSplitting
 import Peixoto2017.Basic.Data.Nat
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 
 /-! # Peixoto 2017, Sec. III B: the prior of the node partition
 
@@ -544,7 +545,7 @@ theorem sec3b_footnote (kind : DegreePriorKind) (E : ℕ) (A : Fin N → Fin N �
     have hlt : Nat.multichoose B N < Nat.multichoose (B + 1) N := by
       obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 := ⟨N - 1, by omega⟩
       rw [Nat.multichoose_succ_succ]
-      have := Nat.multichoose_pos (n := B + 1) (by omega) m
+      have := Nat.multichoose_pos (K := B + 1) (by omega) m
       omega
     have hN : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
     refine div_lt_div_of_pos_right (div_lt_div_of_pos_left (by positivity) ?_ ?_) hN

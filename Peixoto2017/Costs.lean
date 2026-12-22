@@ -9,6 +9,7 @@ import Peixoto2017.Hierarchy
 import Peixoto2017.Equivalence
 import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Data.Nat
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic

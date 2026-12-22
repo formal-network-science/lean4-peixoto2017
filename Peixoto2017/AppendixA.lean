@@ -20,6 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
+import NetSciSbm.ForMathlib.Topology.HasSumPi
 
 /-! # Peixoto 2017, Appendix A: degree distributions of the uniform priors (exact parts)
 

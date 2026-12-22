@@ -24,7 +24,7 @@ Metropolis-Hastings acceptance, "guarantee that hierarchical partitions are even
 the correct posterior distribution" (Sec. VI), and cites no convergence theorem for it. The
 statements whose proofs use [`External.Frechet1938.convergence`](Basic.lean#L49) are:
 
-- [`Peixoto2017.sec6_ergodic`](../../Asymptotics/Ergodicity.lean#L980): the Metropolis-Hastings chain on the labelled hierarchies whose
+- [`Peixoto2017.sec6_ergodic`](../../Asymptotics/Ergodicity.lean#L981): the Metropolis-Hastings chain on the labelled hierarchies whose
   proposal, on the labelled states with their own transition probabilities, is positive on every
   move converges to the posterior of Eq. (74);
 - [`Peixoto2017.sec6_ergodic_printedChain_tendsto`](../../Asymptotics/Chain.lean#L911): the chain of Sec. VI as printed converges to

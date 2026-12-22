@@ -5,7 +5,7 @@ import Peixoto2017.Model
 import Peixoto2017.DegreePrior
 import Peixoto2017.PartitionPrior
 import Peixoto2017.Bridges
-import NetworkScience.Count.Multigraphs
+import NetSciSbm.Count.Multigraphs
 import Mathlib.Algebra.Order.Antidiag.Pi
 import Mathlib.Data.Sym.Card
 import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -13,6 +13,7 @@ import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Peixoto2017.Basic.Data.Nat
 import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
 import Peixoto2017.Basic.Data.ENNReal
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 
 /-! # Peixoto 2017, Sec. III D-E: the edge prior and the nested hierarchy
 
@@ -88,8 +89,8 @@ private theorem hierarchyPrior_top_eq (E : ℕ) (e : Fin 1 → Fin 1 → ℕ) :
 056122), from which the paper obtains Eq. (42) "via basic enumeration": the multigraphs on `n`
 nodes with edge counts `e` between the groups of `b` number
 `∏_{r<s} ((n_r n_s  e_rs)) ∏_r ((n_r(n_r+1)/2  e_rr/2))`. Stated here in this paper's terms; its
-proof is the count of `NetworkScience.Count` (`NetworkScience.Multigraph.card_blockEdges_eq`,
-which acknowledges Peixoto 2012), through `card_multigraph_eq_networkScience`. -/
+proof is the count of `NetSciSbm.Count` (`NetworkScience.Multigraph.card_blockEdges_eq`, which
+acknowledges Peixoto 2012), through `card_multigraph_eq_networkScience`. -/
 theorem equation42_card {n m : ℕ} (b : Fin n → Fin m) (e : Fin m → Fin m → ℕ) (he : IsAdj e) :
     Nat.card {G : Fin n → Fin n → ℕ // IsAdj G ∧ blockEdges G b = e} =
       (∏ r, ∏ s ∈ Ioi r, Nat.multichoose (blockSize b r * blockSize b s) (e r s)) *
@@ -109,7 +110,7 @@ open scoped Classical in
 /-- **Eq. (42)** (`peixoto2017:eq:multi_sbm`). The uniform multigraph SBM `P(e_{l-1} | e_l, b_l)`
 is a probability distribution over the multigraphs `G` on `n` nodes with the edge counts `e`
 between the groups of `b`, when every empty group has no edges (otherwise no multigraph has these
-counts). It rests on the count of `equation42_card` (`NetworkScience.Count`, which acknowledges
+counts). It rests on the count of `equation42_card` (`NetSciSbm.Count`, which acknowledges
 Peixoto 2012). -/
 theorem equation42_hasSum {n m : ℕ} (b : Fin n → Fin m) (e : Fin m → Fin m → ℕ) (he : IsAdj e)
     (hemp : ∀ r, blockSize b r = 0 → edgeTotal e r = 0) :

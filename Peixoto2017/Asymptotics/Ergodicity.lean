@@ -12,6 +12,7 @@ import Peixoto2017.Model
 import Peixoto2017.Sampling
 import Peixoto2017.Basic.Data.Finset
 import Peixoto2017.Basic.Data.Nat
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 import MarkovChains.Period.Basic
 
 /-! # Peixoto 2017, Sec. VI: irreducibility and convergence of the Markov chain

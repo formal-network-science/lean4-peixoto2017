@@ -8,22 +8,15 @@ public import Mathlib.Basic.Real.Basic
 
 /-! # The functions to `ℕ` with a given sum
 
-Stars and bars for `Finset.piAntidiag`: the functions `κ : ι → ℕ` with support in `s` and sum `m`
-number `((|s| m))`, the multisets of size `m` on `s`; the functions on a finite type with sum `m`
-are those with values in `{0, …, m}` and sum `m`; and those with a given value `d` at `i₀` are the
-functions on the other points with sum `m - d`. -/
+The functions on a finite type with sum `m` are those with values in `{0, …, m}` and sum `m`
+(`Finset.piAntidiag`); and those with a given value `d` at `i₀` are the functions on the other
+points with sum `m - d`. -/
 
 @[expose] public section
 
 namespace Finset
 
 variable {ι : Type*} [DecidableEq ι]
-
-/-- **Stars and bars.** The functions `κ : ι → ℕ` with support in `s` and `∑ κ = m` number
-`((|s| m))`: they are the multisets of size `m` on `s`. -/
-theorem card_piAntidiag_nat_eq_multichoose (s : Finset ι) (m : ℕ) :
-    #(s.piAntidiag m) = (#s).multichoose m := by
-  rw [← card_finsuppAntidiag_nat_eq_multichoose, finsuppAntidiag, card_map, card_attach]
 
 /-- The functions `κ : ι → ℕ` with `∑ κ = m` have their values in `{0, …, m}`: they are the
 antidiagonal `piAntidiag univ m`. -/

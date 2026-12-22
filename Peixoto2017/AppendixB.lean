@@ -4,10 +4,11 @@ public import Peixoto2017.Defs
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import NetworkScience.Multigraph.Directed
 import Mathlib.GroupTheory.Perm.DomMulAct
-import NetworkScience.Count.Directed
+import NetSciSbm.Count.Directed
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Peixoto2017.DegreePrior
 import Peixoto2017.Basic.Topology.Algebra.InfiniteSum
+import NetSciSbm.ForMathlib.Topology.HasSumPi
 
 /-! # Peixoto 2017, Appendix B: directed networks (exact parts)
 
@@ -471,8 +472,8 @@ directed multigraphs with edge counts `e` between the groups of `b` number
 `∏_{rs} ((n_r n_s  e_rs))`, placing the `e_rs` edges from `r` to `s` on the `n_r n_s` ordered
 pairs of nodes. A matrix `G` is the directed multigraph `Multigraph.Directed.mk G` of
 `NetworkScience`, with the same edge counts between groups, and the count is that of
-`NetworkScience.Count` (`NetworkScience.Multigraph.Directed.card_blockEdges_eq`, which
-acknowledges Peixoto 2012). -/
+`NetSciSbm.Count` (`NetworkScience.Multigraph.Directed.card_blockEdges_eq`, which acknowledges
+Peixoto 2012). -/
 theorem appendixB_card_dirMultigraphs {n m : ℕ} (b : Fin n → Fin m) (e : Fin m → Fin m → ℕ) :
     Nat.card {G : Fin n → Fin n → ℕ // blockEdges G b = e} =
       ∏ r, ∏ s, Nat.multichoose (blockSize b r * blockSize b s) (e r s) := by

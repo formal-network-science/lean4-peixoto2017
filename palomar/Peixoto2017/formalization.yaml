@@ -130,7 +130,7 @@ sources:
     relationship: "background"
     note: >-
       Its counts of multigraphs with given block counts, used by Eqs. (42) and (B2), from the
-      collection's root library NetworkScience (NetworkScience.Count).
+      collection's library of the stochastic block model NetSciSbm (NetSciSbm.Count).
   - title: "A probabilistic proof of an asymptotic formula for the number of labelled regular graphs"
     authors:
       - "Bela Bollobas"
@@ -405,7 +405,8 @@ acknowledgements: >-
   functions, Mellin transforms, measure theory, finite combinatorics). The multigraphs,
   partitions and pairing counts of the collection's root library, lean4-netsci (NetworkScience),
   and the library of the community-detection hub. The library of the family of the stochastic
-  block model, lean4-netsci-sbm (NetSciSbm), for the factorization of the canonical DC-SBM and the
-  Dirichlet integral on the simplices of the groups. The package IntegerPartitions for the
+  block model, lean4-netsci-sbm (NetSciSbm), for the numbers of multigraphs with given block
+  counts, the factorization of the canonical DC-SBM, the Dirichlet integral on the simplices of the
+  groups, and the method of types. The package IntegerPartitions for the
   asymptotics of restricted partitions. The package MarkovChains (lean4-markov-chains) for the
   convergence of regular finite chains.

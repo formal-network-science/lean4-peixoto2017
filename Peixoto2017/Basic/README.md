@@ -10,20 +10,21 @@ them. They import only Mathlib and one another, never the paper's library or the
 this repository requires.
 
 - [`Algebra/`](Algebra): sums over the fibres of a map and over the pairs of `Fin B` (`BigOperators`),
-  weighted geometric sums (`GeomSum`), and stars and bars for the functions to `ℕ` with a given
-  sum (`Order/Antidiag`).
+  weighted geometric sums (`GeomSum`), and the functions to `ℕ` with a given sum
+  (`Order/Antidiag`).
 - [`Analysis/SpecialFunctions/`](Analysis/SpecialFunctions): inequalities for `e^x - 1` (`Exp`); inequalities for the
   logarithm and its limits at infinity (`Log`); the power `3/2` (`Pow`); bounds on `ln m!` and on
   the logarithm of a multiset coefficient from Stirling's formula (`Stirling`); and Stirling's
   formula at real arguments, through the log-convexity of `Γ` (`Gamma`).
-- [`Data/`](Data): factorials, multinomial and multiset coefficients, with the bounds of the method of
-  types (`Nat`); finite sets of natural numbers (`Finset`); a fixed point in `ℝ≥0∞` (`ENNReal`).
+- [`Data/`](Data): factorials and multiset coefficients (`Nat`); finite sets of natural numbers
+  (`Finset`); a fixed point in `ℝ≥0∞` (`ENNReal`).
 - `MeasureTheory/Integral`: an integral over `(0, ∞)` compared with a series, interval by interval,
   and a Gamma integral against an exponential density.
-- [`Topology/`](Topology): sums of nonnegative real families over finite products, products and sigma types
+- [`Topology/`](Topology): sums of nonnegative real families over products and sigma types
   (`Algebra/InfiniteSum`); the maximizers of functions that converge uniformly on a compact set
   (`Compactness`).
 
-Before adding a lemma, search Mathlib and lean4-netsci (`NetworkScience/ForMathlib/`). A lemma that
-a second repository of the collection needs moves to `NetworkScience/ForMathlib/` (lean4-netsci,
-docs/CONVENTIONS.md, Section 4).
+Before adding a lemma, search Mathlib, lean4-netsci (`NetworkScience/ForMathlib/`) and
+lean4-netsci-sbm (`NetSciSbm/ForMathlib/`). A lemma that a second repository of the collection
+needs moves to `NetworkScience/ForMathlib/`, or to `NetSciSbm/ForMathlib/` when only the papers of
+the stochastic block model use it (lean4-netsci, docs/CONVENTIONS.md, Section 4).

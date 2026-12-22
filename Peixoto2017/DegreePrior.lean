@@ -10,6 +10,7 @@ public import IntegerPartitions.EulerRecurrence.Basic
 public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 import Peixoto2017.Basic.Algebra.BigOperators
 import Peixoto2017.Basic.Algebra.Order.Antidiag
+import NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
 
 /-! # Peixoto 2017, Sec. III C: the prior of the degrees
 

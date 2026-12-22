@@ -3,7 +3,7 @@ module
 public import Peixoto2017.Defs
 public import NetworkScience.Multigraph.Blocks
 public import NetworkScience.ForMathlib.Combinatorics.Pairing
-public import NetworkScience.Count.Multigraphs
+public import NetSciSbm.Count.Multigraphs
 public import NetworkScience.Multigraph.Directed
 public import IntegerPartitions.Basic
 public import IntegerPartitions.Dilogarithm.Basic

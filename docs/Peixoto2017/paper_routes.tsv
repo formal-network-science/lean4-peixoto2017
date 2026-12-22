@@ -5,8 +5,8 @@
 # is named in the docstring of its Lean result. A row lists the results that the paper's derivation
 # uses; proved = 0 marks a claim the paper states without derivation or takes from a cited work.
 # An equation that defines an object (a prior, the joint, Lambda) is cited only where the derivation
-# uses it as a result. The counts of Peixoto 2012 that Eqs. (42) and (B2) use are NetworkScience's
-# (NetworkScience.Count), which carry no label of this paper.
+# uses it as a result. The counts of Peixoto 2012 that Eqs. (42) and (B2) use are NetSciSbm's
+# (NetSciSbm.Count), which carry no label of this paper.
 # (eq:omega_multi is its Eq. (23), eq:omega_multi_dir its Eq. (27)).
 peixoto2017:eq:omega	equation	1	
 peixoto2017:eq:xi	equation	1	

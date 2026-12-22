@@ -5,6 +5,7 @@ import Peixoto2017.Model
 import Peixoto2017.Bridges
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Data.Nat
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 
 /-! # graph-tool's description lengths
 

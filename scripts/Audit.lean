@@ -70,19 +70,24 @@ import all MarkovChains.Reversible.Basic
 import all MarkovChains.Stationary.Basic
 import all NetSciCommunityDetection
 import all NetSciSbm
+import all NetSciSbm.Count.Basic
+import all NetSciSbm.Count.Configurations
+import all NetSciSbm.Count.Directed
+import all NetSciSbm.Count.Multigraphs
+import all NetSciSbm.Count.SimpleGraphs
 import all NetSciSbm.ForMathlib.Algebra.OrderedPairs
+import all NetSciSbm.ForMathlib.Analysis.LogFactorial
 import all NetSciSbm.ForMathlib.Combinatorics.Compositions
+import all NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
+import all NetSciSbm.ForMathlib.Combinatorics.Multichoose
 import all NetSciSbm.ForMathlib.MeasureTheory.DirichletFintype
+import all NetSciSbm.ForMathlib.MeasureTheory.ExpDensity
+import all NetSciSbm.ForMathlib.Topology.HasSumPi
 import all NetSciSbm.Likelihood.Microcanonical
 import all NetSciSbm.Likelihood.Poisson
 import all NetSciSbm.Prior.Partition
 import all NetSciSbm.Prior.Simplex
 import all NetworkScience
-import all NetworkScience.Count.Basic
-import all NetworkScience.Count.Configurations
-import all NetworkScience.Count.Directed
-import all NetworkScience.Count.Multigraphs
-import all NetworkScience.Count.SimpleGraphs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
@@ -178,8 +183,8 @@ general, in `Basic/`, and, in a conditional formalization, the propositions assu
 The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("Pairing count (NetworkScience)", ``Equiv.Perm.card_isPairing_classPairCount_mul),
-   ("Multigraphs with block counts (Peixoto 2012, NetworkScience.Count)", ``NetworkScience.Multigraph.card_blockEdges_eq),
-   ("Directed multigraphs with block counts (Peixoto 2012, NetworkScience.Count)", ``NetworkScience.Multigraph.Directed.card_blockEdges_eq),
+   ("Multigraphs with block counts (Peixoto 2012, NetSciSbm.Count)", ``NetworkScience.Multigraph.card_blockEdges_eq),
+   ("Directed multigraphs with block counts (Peixoto 2012, NetSciSbm.Count)", ``NetworkScience.Multigraph.Directed.card_blockEdges_eq),
    ("Dirichlet integral (NetworkScience)", ``MeasureTheory.integral_lowerSimplex_pow),
    ("Maps with given fibre sizes (NetworkScience)", ``ProbabilityTheory.card_countVec_eq),
    ("Recurrence of q(m, n) (IntegerPartitions)", ``Nat.partitionNumberAtMost_eq_add),

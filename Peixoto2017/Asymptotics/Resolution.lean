@@ -21,6 +21,7 @@ import Peixoto2017.Basic.Analysis.SpecialFunctions.Gamma
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Log
 import Peixoto2017.Basic.Analysis.SpecialFunctions.Stirling
 import Peixoto2017.Basic.Data.Nat
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 import Peixoto2017.Basic.Topology.Compactness
 
 /-! # Peixoto 2017, Sec. V: the resolution limit (asymptotic claims)

@@ -26,7 +26,7 @@ the scale `n = (√(6m)/(2π)) log m + x √m`, which is the form of the paper's
 [`Peixoto2017.equation36`](../../Asymptotics/Equivalence.lean#L163); at `n = ⌊√m⌋` the ratio of the two sides tends to `0`
 ([`Peixoto2017.equation36_printed`](../../Asymptotics/Equivalence.lean#L453)). The paper uses Eq. (36), with Eq. (38), to estimate
 `log q(e_r, n_r)` in Eq. (39), where `n_r` is proportional to `e_r`, outside the window of
-Theorem 1.1. The formalization's Eq. (39) ([`Peixoto2017.equation39_log_q_bigO`](../../Asymptotics/Model.lean#L2432)) uses in its place
+Theorem 1.1. The formalization's Eq. (39) ([`Peixoto2017.equation39_log_q_bigO`](../../Asymptotics/Model.lean#L2385)) uses in its place
 `q(m, n) ≤ p(m)`, the inequality that Eq. (36) refines, with Eq. (38); this is its departure from
 the paper's derivation.
 

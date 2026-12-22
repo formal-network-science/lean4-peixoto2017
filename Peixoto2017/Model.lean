@@ -3,6 +3,7 @@ module
 public import Peixoto2017.Defs
 import Peixoto2017.Bridges
 import Peixoto2017.Basic.Data.Nat
+import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 
 /-! # Peixoto 2017, Sec. II: the microcanonical DC-SBM
 

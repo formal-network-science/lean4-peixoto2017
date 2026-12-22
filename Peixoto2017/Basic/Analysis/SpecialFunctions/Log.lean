@@ -13,9 +13,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Inequalities and limits for the logarithm: `t - t²/2 ≤ ln(1 + t) ≤ t` and
 `1/(B + 1) < ln(1 + 1/B) ≤ 1/B`; `x ln x - x` between its tangents; `x ln(t/x) ≤ t/e`;
-`(ln y)² ≤ 4y`; the monotonicity of `u ln(1 + c/u)`; `ln n‼` for even `n`;
-`n H = n ln n - ∑ f_i ln f_i` for the entropy `H` of counts `f`; the elementary Gibbs inequality
-`-x ln x ≤ -x ln y + y - x`, with equality only at `x = y`; and the limits of `ln x/√x`,
+`(ln y)² ≤ 4y`; the monotonicity of `u ln(1 + c/u)`; `ln n‼` for even `n`; the elementary Gibbs
+inequality `-x ln x ≤ -x ln y + y - x`, with equality only at `x = y`; and the limits of `ln x/√x`,
 `ln(1 + x)/√x`, `(c + ln x)/x`, `ln(ln x)/ln x` and `ln(A ln x + c)/ln x` at infinity, with the
 eventual inequalities between `x √N`, `N/2`, `√N` and `N/ln N` that follow. -/
 
@@ -87,36 +86,6 @@ theorem mul_log_div_le {x t : ℝ} (hx : 0 ≤ x) (ht : 0 < t) :
       _ = t / Real.exp 1 := by field_simp
   · simp only [zero_mul]
     positivity
-
-/-- `n H = n ln n - ∑_i f_i ln f_i` for counts `f` adding up to `n`, `H` the entropy of `f/n`. -/
-theorem mul_sum_negMulLog_div_eq {ι : Type*} (s : Finset ι) (f : ι → ℕ) {n : ℕ}
-    (hn : ∑ i ∈ s, f i = n) :
-    (n : ℝ) * ∑ i ∈ s, Real.negMulLog ((f i : ℝ) / n) =
-      (n : ℝ) * Real.log n - ∑ i ∈ s, (f i : ℝ) * Real.log (f i) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hN
-  · have h0 : ∀ i ∈ s, f i = 0 := (sum_eq_zero_iff.1 hn)
-    have h1 : ∑ i ∈ s, (f i : ℝ) * Real.log (f i) = 0 :=
-      sum_eq_zero fun i hi => by simp [h0 i hi]
-    rw [h1]
-    simp
-  have hsum : ∑ i ∈ s, (f i : ℝ) = n := by exact_mod_cast hn
-  have hN' : (n : ℝ) ≠ 0 := by positivity
-  rw [mul_sum, ← hsum, sum_mul, ← sum_sub_distrib]
-  refine sum_congr rfl fun i _ => ?_
-  rcases Nat.eq_zero_or_pos (f i) with h0 | h0
-  · simp [h0]
-  · rw [hsum, Real.negMulLog, Real.log_div (by positivity) hN']
-    field_simp
-    ring
-
-/-- `ln ∏_r n_r^{n_r} = ∑_r n_r ln n_r`. -/
-theorem log_prod_pow_self {ι : Type*} (s : Finset ι) (f : ι → ℕ) :
-    Real.log (∏ i ∈ s, ((f i : ℝ) ^ f i)) = ∑ i ∈ s, (f i : ℝ) * Real.log (f i) := by
-  rw [Real.log_prod fun i _ => ?_]
-  · exact sum_congr rfl fun i _ => Real.log_pow _ _
-  · rcases Nat.eq_zero_or_pos (f i) with h | h
-    · simp [h]
-    · positivity
 
 /-- `φ(u) = u ln(1 + c/u)` is strictly increasing on `(0, ∞)` for `c > 0`: its derivative
 `ln(1 + c/u) - c/(u + c)` is positive, by `ln x < x - 1` at `x = u/(u + c)`. -/
