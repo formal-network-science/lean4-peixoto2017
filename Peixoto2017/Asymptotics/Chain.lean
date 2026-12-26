@@ -596,10 +596,6 @@ section Average
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-private theorem mhMatrix_apply_ne {π : S → ℝ} {Q : Matrix S S ℝ} {x y : S} (h : x ≠ y) :
-    mhMatrix π Q x y = mhStep π Q x y := by
-  simp [mhMatrix, h]
-
 /-- The kernel chosen uniformly among `N` kernels is row-stochastic. -/
 private theorem smul_sum_mem_rowStochastic (hN : 0 < N) {M : Fin N → Matrix S S ℝ}
     (hM : ∀ i, M i ∈ Matrix.rowStochastic ℝ S) :
@@ -665,7 +661,7 @@ theorem printedKernel_apply_of_ne (J : LevelJoint N) (q : MoveProposal N) (i : F
           (P.joint J * q #P.parts P.labelling i s)) := by
   obtain ⟨h1, s', hs', h2⟩ := moveProposalMatrix_apply_of_ne q i hs hne
   refine ⟨s', hs', ?_⟩
-  rw [printedKernel, mhMatrix_apply_ne (Ne.symm hne)]
+  rw [printedKernel, mhMatrix_of_ne (Ne.symm hne)]
   unfold mhStep
   rw [h1, h2]
 
@@ -805,7 +801,7 @@ private theorem randomScan_isPrimitive (hN : 0 < N) {π : UnlabelledPartition N 
     have hpos : ∀ x y, x ≠ y → 0 < moveProposalMatrix q i x y →
         0 < moveProposalMatrix q i y x → 0 < mhMatrix π (moveProposalMatrix q i) x y := by
       intro x y hxy hxy' hyx
-      rw [mhMatrix_apply_ne hxy]
+      rw [mhMatrix_of_ne hxy]
       exact mul_pos hxy' (lt_min one_pos (div_pos (mul_pos (hπ y) hyx) (mul_pos (hπ x) hxy')))
     exact ⟨(mul_pos (by positivity) (hpos _ _ (Ne.symm hne) hq₁ hq₂)).trans_le (hle i _ _),
       (mul_pos (by positivity) (hpos _ _ hne hq₂ hq₁)).trans_le (hle i _ _)⟩
@@ -984,7 +980,7 @@ private theorem lump_of_ne {J : LevelJoint N} (hJ : J.RelabelInvariant)
     intro y hy
     have hxy : x ≠ y := fun h => hne (by rw [← (mem_filter.1 hy).2, ← h])
     simp only [printedLabelledKernel, Matrix.of_apply, hxy, ite_false]
-  rw [printedKernel, mhMatrix_apply_ne (Ne.symm hne), sum_congr rfl hy]
+  rw [printedKernel, mhMatrix_of_ne (Ne.symm hne), sum_congr rfl hy]
   unfold mhStep printedLabelledStep
   rw [Finset.sum_comm]
   simp only [sum_ite_eq, mem_filter, mem_univ, true_and, R.forgetLabels_next]
@@ -1649,7 +1645,7 @@ private theorem mhMatrix_twoParts_onePart {π : UnlabelledPartition 2 → ℝ} (
     h1 ▸ hqpos _ _ _ _ onePart.labelling_surjective
   have hq₂ : 0 < moveProposalMatrix q i twoParts onePart :=
     h2 ▸ hqpos _ _ _ _ twoParts.labelling_surjective
-  rw [mhMatrix_apply_ne onePart_ne_twoParts.symm]
+  rw [mhMatrix_of_ne onePart_ne_twoParts.symm]
   exact mul_pos hq₂ (lt_min one_pos (div_pos (mul_pos (hπ _) hq₁) (mul_pos (hπ _) hq₂)))
 
 /-- On the two partitions of two nodes, a kernel whose rows sum to one, in detailed balance with
@@ -2023,7 +2019,7 @@ theorem correctedKernel_apply_of_ne (J : LevelJoint N) (q : MoveProposal N) (i :
           (P.joint J * q #P.parts P.labelling i s))) := by
   obtain ⟨h1, s', hs', h2⟩ := moveProposalMatrix_apply_of_ne q i hs hne
   refine ⟨s', hs', ?_⟩
-  rw [correctedKernel, mhMatrix_apply_ne (Ne.symm hne)]
+  rw [correctedKernel, mhMatrix_of_ne (Ne.symm hne)]
   unfold mhStep
   rw [h1, h2, mul_assoc, mul_assoc, mul_div_mul_comm]
 

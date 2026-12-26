@@ -8,6 +8,7 @@ import Peixoto2017.DegreePrior
 import Peixoto2017.Hierarchy
 import Peixoto2017.Equivalence
 import Peixoto2017.Basic.Algebra.BigOperators
+import NetSciSbm.Blocks.Move
 import NetSciSbm.ForMathlib.Combinatorics.Multichoose
 import NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import Mathlib.MeasureTheory.Measure.Prod
@@ -638,70 +639,18 @@ private theorem scan_spec (A : Fin N → Fin N → ℕ) (adj : List (Fin N)) (b 
   refine ⟨hcount, by rw [hb, hadj]; simp, hdeg, hc, fun t => ?_⟩
   rw [hd, hcount]
 
-/-- The edge counts between groups split by the node `i`: the pairs of other nodes, the edges
-from `i` to the other nodes, and the self-loops of `i`. -/
-private theorem costs_blockEdges_split (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
+/-- The edges of the node `i` are among the edge counts between groups: those from `i` to the other
+nodes and the self-loops of `i`. -/
+private theorem costs_le_blockEdges (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
     (i : Fin N) (t u : Fin B) :
-    blockEdges A b t u = (∑ x ∈ ({i}ᶜ : Finset (Fin N)), ∑ y ∈ ({i}ᶜ : Finset (Fin N)),
-        if b x = t ∧ b y = u then A x y else 0) +
-      ((if b i = t then costsCount A b i u else 0) + (if b i = u then costsCount A b i t else 0) +
-        (if b i = t ∧ b i = u then A i i else 0)) := by
-  have h0 : blockEdges A b t u = ∑ x, ∑ y, if b x = t ∧ b y = u then A x y else 0 := by
-    simp only [blockEdges, sum_filter]
-    refine sum_congr rfl fun x _ => ?_
-    split_ifs with hx
-    · exact sum_congr rfl fun y _ => by simp [hx]
-    · simp [hx]
-  rw [h0, Fintype.sum_eq_add_sum_compl i (fun x => ∑ y, if b x = t ∧ b y = u then A x y else 0)]
-  have h1 : ∀ x, ∑ y, (if b x = t ∧ b y = u then A x y else 0) =
-      (if b x = t ∧ b i = u then A x i else 0) +
-        ∑ y ∈ ({i}ᶜ : Finset (Fin N)), if b x = t ∧ b y = u then A x y else 0 :=
-    fun x => Fintype.sum_eq_add_sum_compl i (fun y => if b x = t ∧ b y = u then A x y else 0)
-  simp_rw [h1, sum_add_distrib]
-  have h2 : ∑ y ∈ ({i}ᶜ : Finset (Fin N)), (if b i = t ∧ b y = u then A i y else 0) =
-      if b i = t then costsCount A b i u else 0 := by
-    split_ifs with h
-    · rw [costsCount, sum_filter, ← sum_subset (subset_univ ({i}ᶜ : Finset (Fin N)))
-        (fun y _ hy => by simp only [mem_compl, mem_singleton, not_not] at hy; simp [hy])]
-      refine sum_congr rfl fun y hy => ?_
-      simp only [mem_compl, mem_singleton] at hy
-      simp [h, hy]
-    · exact sum_eq_zero fun y _ => by simp [h]
-  have h3 : ∑ x ∈ ({i}ᶜ : Finset (Fin N)), (if b x = t ∧ b i = u then A x i else 0) =
-      if b i = u then costsCount A b i t else 0 := by
-    split_ifs with h
-    · rw [costsCount, sum_filter, ← sum_subset (subset_univ ({i}ᶜ : Finset (Fin N)))
-        (fun y _ hy => by simp only [mem_compl, mem_singleton, not_not] at hy; simp [hy])]
-      refine sum_congr rfl fun y hy => ?_
-      simp only [mem_compl, mem_singleton] at hy
-      simp [h, hy, hA.1 y i]
-    · exact sum_eq_zero fun y _ => by simp [h]
-  rw [h2, h3]
-  ring
+    (if b i = t then costsCount A b i u else 0) + (if b i = u then costsCount A b i t else 0) +
+      (if b i = t ∧ b i = u then A i i else 0) ≤ blockEdges A b t u := by
+  have h := (⟨A⟩ : NetworkScience.Multigraph.Directed (Fin N)).blockEdges_eq_add_sum_erase b i t u
+  rw [NetworkScience.Multigraph.Directed.edgesFromBlock_eq_edgesToBlock hA.1] at h
+  exact (Nat.le_add_right _ _).trans_eq h.symm
 
-/-- Moving node `i` to `s` leaves the pairs of other nodes and the counts `c_t` as they are. -/
-private theorem costs_split_update (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (i : Fin N)
-    (s : Fin B) :
-    (∀ t u, (∑ x ∈ ({i}ᶜ : Finset (Fin N)), ∑ y ∈ ({i}ᶜ : Finset (Fin N)),
-        if Function.update b i s x = t ∧ Function.update b i s y = u then A x y else 0) =
-      ∑ x ∈ ({i}ᶜ : Finset (Fin N)), ∑ y ∈ ({i}ᶜ : Finset (Fin N)),
-        if b x = t ∧ b y = u then A x y else 0) ∧
-    costsCount A (Function.update b i s) i = costsCount A b i := by
-  refine ⟨fun t u => sum_congr rfl fun x hx => sum_congr rfl fun y hy => ?_, ?_⟩
-  · simp only [mem_compl, mem_singleton] at hx hy
-    rw [Function.update_of_ne hx, Function.update_of_ne hy]
-  · funext t
-    unfold costsCount
-    congr 1
-    ext j
-    simp only [mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨hj, h⟩
-      exact ⟨hj, by rwa [Function.update_of_ne hj] at h⟩
-    · rintro ⟨hj, h⟩
-      exact ⟨hj, by rwa [Function.update_of_ne hj]⟩
-
-/-- The edge counts after moving node `i` from `b i` to `s`: the identity of the two splits. -/
+/-- The edge counts after moving node `i` from `b i` to `s`, and those before
+(`NetworkScience.Multigraph.Directed.blockEdges_update_add`). -/
 private theorem costs_blockEdges_move (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b : Fin N → Fin B)
     (i : Fin N) (s : Fin B) (t u : Fin B) :
     blockEdges A (Function.update b i s) t u +
@@ -710,9 +659,8 @@ private theorem costs_blockEdges_move (A : Fin N → Fin N → ℕ) (hA : IsAdj 
       blockEdges A b t u +
         ((if s = t then costsCount A b i u else 0) + (if s = u then costsCount A b i t else 0) +
           (if s = t ∧ s = u then A i i else 0)) := by
-  rw [costs_blockEdges_split A hA b i t u, costs_blockEdges_split A hA _ i t u,
-    (costs_split_update A b i s).1, (costs_split_update A b i s).2, Function.update_self]
-  ring
+  have h := (⟨A⟩ : NetworkScience.Multigraph.Directed (Fin N)).blockEdges_update_add b i s t u
+  rwa [NetworkScience.Multigraph.Directed.edgesFromBlock_eq_edgesToBlock hA.1] at h
 
 /-- The change of the terms `∑_{t<u} ln e_tu! + ∑_t ln e_tt!!` of `ln P` (Eq. (3)) when node `i`
 moves from group `r` to group `s ≠ r`, from the statistics and the scan of `i`: one step for each of
@@ -796,20 +744,6 @@ noncomputable def moveDelta (kind : DegreePriorKind) (tab : LogTables) (st : Gro
 
 /-! ### The change of the log-joint, term by term -/
 
-/-- A sum over a group after moving node `i` to `s`: node `i` leaves `b i` and joins `s`. -/
-private theorem costs_sum_update (b : Fin N → Fin B) (i : Fin N) (s t : Fin B) (w : Fin N → ℕ) :
-    (∑ x with Function.update b i s x = t, w x) + (if b i = t then w i else 0) =
-      (∑ x with b x = t, w x) + (if s = t then w i else 0) := by
-  simp only [sum_filter]
-  rw [Fintype.sum_eq_add_sum_compl i,
-      Fintype.sum_eq_add_sum_compl i (fun x => if b x = t then w x else 0),
-    Function.update_self]
-  have : ∑ x ∈ ({i}ᶜ : Finset (Fin N)), (if Function.update b i s x = t then w x else 0) =
-      ∑ x ∈ ({i}ᶜ : Finset (Fin N)), (if b x = t then w x else 0) :=
-    sum_congr rfl fun x hx => by rw [Function.update_of_ne (by simpa using hx)]
-  rw [this]
-  split_ifs <;> omega
-
 /-- The sizes, the numbers of half-edges and the degree counts of the groups after moving node `i`
 from `b i` to `s`. -/
 private theorem costs_stats_update (A : Fin N → Fin N → ℕ) (b : Fin N → Fin B) (i : Fin N)
@@ -822,12 +756,10 @@ private theorem costs_stats_update (A : Fin N → Fin N → ℕ) (b : Fin N → 
           (if b i = t ∧ degree A i = d then 1 else 0) =
         degreeCount (degree A) b t d + (if s = t ∧ degree A i = d then 1 else 0) := by
   refine ⟨?_, ?_, fun d => ?_⟩
-  · have := costs_sum_update b i s t (fun _ => 1)
-    rw [blockSize, blockSize, card_eq_sum_ones, card_eq_sum_ones]
-    exact this
+  · exact NetworkScience.blockSize_update_add b i s t
   · rw [edgeTotal_blockEdges_eq_degreeTotal, edgeTotal_blockEdges_eq_degreeTotal]
-    exact costs_sum_update b i s t (degree A)
-  · have := costs_sum_update b i s t (fun x => if degree A x = d then 1 else 0)
+    exact NetworkScience.sum_filter_update_add b i s t (degree A)
+  · have := NetworkScience.sum_filter_update_add b i s t (fun x => if degree A x = d then 1 else 0)
     simp only [degreeCount, card_filter] at this ⊢
     simp only [sum_filter] at this
     rw [show (∑ x, if Function.update b i s x = t ∧ degree A x = d then 1 else 0) =
@@ -1079,7 +1011,7 @@ private theorem costs_entries_move (A : Fin N → Fin N → ℕ) (hA : IsAdj A) 
     e' (b i) s = e (b i) s - c s + c (b i) ∧ e' s (b i) = e s (b i) - c s + c (b i) := by
   dsimp only
   have hm := costs_blockEdges_move A hA b i s
-  have hsp := costs_blockEdges_split A hA b i
+  have hsp := costs_le_blockEdges A hA b i
   refine ⟨fun t u h1 h2 h3 h4 => ?_, fun u h1 h2 => ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
   · have := hm t u
     simp only [Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4, false_and, ite_false] at this
@@ -1540,16 +1472,6 @@ theorem sec3e_moveDelta_steps (kind : DegreePriorKind) (tab : LogTables) (st : G
       exact ((scanNeighbours_runs st.scratch b i (adj i)).bind_within hin).mono (by omega)
   exact ((Costed.within_step _).bind hrest).mono (by omega)
 
-/-- Merging the groups of `b` by `f` adds up their edge counts: `ê(A, f ∘ b) = ê(ê(A, b), f)`. -/
-private theorem costs_blockEdges_comp {n m q : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m)
-    (f : Fin m → Fin q) : blockEdges A (f ∘ b) = blockEdges (blockEdges A b) f := by
-  funext t u
-  simp only [blockEdges, Function.comp_apply]
-  rw [← Finset.sum_filter_sum_filter_comp b f t (fun i => ∑ j with f (b j) = u, A i j)]
-  refine sum_congr rfl fun r _ => ?_
-  conv_rhs => rw [sum_comm]
-  exact sum_congr rfl fun i _ => (Finset.sum_filter_sum_filter_comp b f u (A i)).symm
-
 /-- The multiset coefficient `((a  e))` grows strictly with `a` when `e ≥ 1`. -/
 private theorem costs_multichoose_lt {a a' e : ℕ} (ha : a < a') (he : 1 ≤ e) :
     Nat.multichoose a e < Nat.multichoose a' e := by
@@ -1565,14 +1487,8 @@ private theorem costs_multichoose_lt {a a' e : ℕ} (ha : a < a') (he : 1 ≤ e)
 /-- Moving node `i` out of its group removes one node from it. -/
 private theorem costs_blockSize_update_self (b : Fin N → Fin B) (i : Fin N) (s : Fin B)
     (hs : b i ≠ s) : blockSize (Function.update b i s) (b i) + 1 = blockSize b (b i) := by
-  have h : ({x | Function.update b i s x = b i} : Finset (Fin N)) =
-      ({x | b x = b i} : Finset (Fin N)).erase i := by
-    ext x
-    by_cases hx : x = i
-    · subst hx
-      simp [Function.update_self, Ne.symm hs]
-    · simp [hx]
-  rw [blockSize, blockSize, h, card_erase_add_one (by simp)]
+  have h := NetworkScience.blockSize_update_add b i s (b i)
+  rwa [ite_eq_left rfl, ite_eq_right hs.symm] at h
 
 /-- The factor of the pair of groups `R ≤ S` of level 2 in Eq. (42), for the matrix `G` of edge
 counts between the `n` groups of level 1 and their partition `c` into the groups of level 2:
@@ -1628,7 +1544,7 @@ theorem sec3e_locality_newGroup (A : Fin N → Fin N → ℕ) (hA : IsAdj A) (b 
   set R := c (b i) with hR
   -- the edge counts of level 2 do not change: `c' ∘ b' = c ∘ b`
   have hcomp : blockEdges (blockEdges A b') c' = blockEdges (blockEdges A b) c := by
-    rw [← costs_blockEdges_comp, ← costs_blockEdges_comp]
+    rw [← blockEdges_comp, ← blockEdges_comp]
     congr 1
     funext x
     by_cases hx : x = i
@@ -1765,7 +1681,7 @@ theorem sec3e_locality_newGroup_unbounded (M : ℕ) (hM : 1 ≤ M) :
       rcases Nat.eq_zero_or_pos S.val with h | h
       · exact absurd (Fin.ext h) hS
       · exact h
-    rw [← costs_blockEdges_comp]
+    rw [← blockEdges_comp]
     have hx : (⟨1, by omega⟩ : Fin (2 * M + 1)) ∈
         ({x | (c ∘ b) x = ⟨0, by omega⟩} : Finset (Fin (2 * M + 1))) := by
       simp [b, c]
@@ -2925,7 +2841,7 @@ private theorem costs_keeps_of_parent (A : Fin N → Fin N → ℕ) (b : Fin N �
     simp only [Hierarchy.parent] at hp
     have hc : c (b i) = c s := Fin.ext hp
     show blockEdges (blockEdges A (Function.update b i s)) c = blockEdges (blockEdges A b) c
-    rw [← costs_blockEdges_comp, ← costs_blockEdges_comp]
+    rw [← blockEdges_comp, ← blockEdges_comp]
     congr 1
     funext x
     by_cases hx : x = i
@@ -3336,8 +3252,9 @@ private theorem costs_proposalProbs_value (A : Fin N → Fin N → ℕ) (hA : Is
       exact ht (List.mem_toFinset.2 ((hv5 t).2 h)))
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := costs_entries_move A hA b i s hs
   have hup := costs_stats_update A b i s
-  rw [costs_smartProposal, costs_smartProposal, (costs_split_update A b i s).2,
-      Function.update_self]
+  have hcount : costsCount A (Function.update b i s) i = costsCount A b i :=
+    (⟨A⟩ : NetworkScience.Multigraph.Directed (Fin N)).edgesToBlock_update b i s
+  rw [costs_smartProposal, costs_smartProposal, hcount, Function.update_self]
   simp only [Prod.mk.injEq, zero_add]
   constructor
   · rw [hext _ fun t ht => by simp [ht]]

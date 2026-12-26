@@ -259,23 +259,6 @@ theorem equation26 (b : Fin N → Fin B) (r : Fin B) (m : ℕ) :
   rw [filter_piFinset_range_sum_eq_piAntidiag, card_piAntidiag_nat_eq_multichoose, card_univ,
     Fintype.card_subtype, blockSize]
 
-/-- The maps from a finite type `T` to `C` that send `k_s` elements to each `s`, when
-`∑_s k_s = |T|`, number `|T|!/∏_s k_s!`: through an enumeration of `T`, they are the words of
-length `|T|` with `k_s` letters `s` (`ProbabilityTheory.card_countVec_eq`). -/
-private theorem card_fiber_eq_multinomial {T C : Type*} [Fintype T] [DecidableEq T] [Fintype C]
-    [DecidableEq C] (k : C → ℕ) (hk : ∑ s, k s = Fintype.card T) :
-    Nat.card {f : T → C // ∀ s, #{t | f t = s} = k s} = Nat.multinomial univ k := by
-  have h := ProbabilityTheory.card_countVec_eq (Fintype.card T) k
-  rw [ite_eq_left hk] at h
-  rw [← h, ← Nat.card_eq_finsetCard]
-  refine Nat.card_congr (Equiv.subtypeEquiv ((Fintype.equivFin T).arrowCongr (Equiv.refl C))
-    fun f => ?_)
-  simp only [mem_filter, mem_univ, true_and, funext_iff, ProbabilityTheory.countVec,
-    Equiv.arrowCongr_apply, Equiv.coe_refl, Function.comp_apply, id]
-  refine forall_congr' fun s => ?_
-  rw [card_equiv (Fintype.equivFin T) (t := {m | f ((Fintype.equivFin T).symm m) = s})
-    fun t => by simp]
-
 /-- **Eq. (28)** (`peixoto2017:eq28`). The number of degree sequences of the `n_r` nodes of group
 `r`, with degrees at most `m`, in which `η_d` nodes have degree `d`, is `n_r!/∏_d η_d!`, when
 `∑_d η_d = n_r`: `P(k | η)` is the uniform distribution on them. These degree sequences are the
@@ -288,7 +271,8 @@ theorem equation28 (b : Fin N → Fin B) (r : Fin B) (m : ℕ) (η : ℕ → ℕ
       ((blockSize b r)! : ℝ) / ∏ d ∈ range (m + 1), ((η d)! : ℝ) := by
   have hsum : ∑ d : Fin (m + 1), η d = Fintype.card {i // b i = r} := by
     rw [Fin.sum_univ_eq_sum_range η, hη, Fintype.card_subtype, blockSize]
-  have hc := card_fiber_eq_multinomial (T := {i // b i = r}) (fun d : Fin (m + 1) => η d) hsum
+  have hc := Fintype.natCard_card_fiber_eq_multinomial (α := {i // b i = r})
+    (fun d : Fin (m + 1) => η d) hsum
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at hc
   have hset : #{κ ∈ Fintype.piFinset (fun _ : {i // b i = r} => range (m + 1)) |
       ∀ d ∈ range (m + 1), #{i | κ i = d} = η d} =

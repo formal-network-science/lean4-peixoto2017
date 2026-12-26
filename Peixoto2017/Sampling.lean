@@ -3,6 +3,7 @@ module
 public import Peixoto2017.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import NetSciSbm.ForMathlib.Probability.MetropolisHastings
 import Peixoto2017.Bridges
 import Peixoto2017.Model
 
@@ -641,19 +642,8 @@ Metropolis et al. (1953) and Hastings (1970); the standard argument: both sides 
 `min(π x Q x y, π y Q y x)`, and both are `0` when one of the two proposals vanishes. -/
 theorem sec6_detailedBalance {α : Type*} (π : α → ℝ) (Q : α → α → ℝ) (hπ : ∀ x, 0 < π x)
     (hQ : ∀ x y, 0 ≤ Q x y) (x y : α) :
-    π x * mhStep π Q x y = π y * mhStep π Q y x := by
-  unfold mhStep
-  rcases (hQ x y).eq_or_lt with hxy | hxy
-  · rw [← hxy]
-    simp
-  rcases (hQ y x).eq_or_lt with hyx | hyx
-  · rw [← hyx]
-    simp
-  -- both sides are `min(π x Q x y, π y Q y x)`
-  have ha : 0 < π x * Q x y := mul_pos (hπ x) hxy
-  have hb : 0 < π y * Q y x := mul_pos (hπ y) hyx
-  rw [← mul_assoc, ← mul_assoc, mul_min_of_nonneg _ _ ha.le, mul_min_of_nonneg _ _ hb.le,
-    mul_one, mul_one, mul_div_cancel₀ _ ha.ne', mul_div_cancel₀ _ hb.ne', min_comm]
+    π x * mhStep π Q x y = π y * mhStep π Q y x :=
+  ProbabilityTheory.MetropolisHastings.mul_mul_acceptance_comm hπ hQ x y
 
 /-! ## The move proposals, Eqs. (79)-(80) -/
 

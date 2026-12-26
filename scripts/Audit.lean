@@ -70,6 +70,7 @@ import all MarkovChains.Reversible.Basic
 import all MarkovChains.Stationary.Basic
 import all NetSciCommunityDetection
 import all NetSciSbm
+import all NetSciSbm.Blocks.Move
 import all NetSciSbm.Count.Basic
 import all NetSciSbm.Count.Configurations
 import all NetSciSbm.Count.Directed
@@ -77,24 +78,39 @@ import all NetSciSbm.Count.Multigraphs
 import all NetSciSbm.Count.SimpleGraphs
 import all NetSciSbm.ForMathlib.Algebra.OrderedPairs
 import all NetSciSbm.ForMathlib.Analysis.LogFactorial
+import all NetSciSbm.ForMathlib.Combinatorics.BinaryEntropy
 import all NetSciSbm.ForMathlib.Combinatorics.Compositions
 import all NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
 import all NetSciSbm.ForMathlib.Combinatorics.Multichoose
 import all NetSciSbm.ForMathlib.MeasureTheory.DirichletFintype
 import all NetSciSbm.ForMathlib.MeasureTheory.ExpDensity
+import all NetSciSbm.ForMathlib.Probability.MetropolisHastings
 import all NetSciSbm.ForMathlib.Topology.HasSumPi
 import all NetSciSbm.Likelihood.Microcanonical
 import all NetSciSbm.Likelihood.Poisson
 import all NetSciSbm.Prior.Partition
 import all NetSciSbm.Prior.Simplex
 import all NetworkScience
+import all NetworkScience.ForMathlib.Algebra.BigOperators.DyadSum
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
+import all NetworkScience.ForMathlib.Analysis.GeneralizedIterativeScaling
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
 import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.SupEdge
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
+import all NetworkScience.ForMathlib.Data.Multiset.MapEq
+import all NetworkScience.ForMathlib.Data.Nat.DigitsUnique
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Spectrum
 import all NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import all NetworkScience.ForMathlib.Order.EventuallyConst
+import all NetworkScience.ForMathlib.Probability.Binomial
+import all NetworkScience.ForMathlib.Probability.ChiSquared
+import all NetworkScience.ForMathlib.Probability.FiniteExponentialFamily
 import all NetworkScience.ForMathlib.Probability.Poisson
 import all NetworkScience.ForMathlib.Probability.PoissonSplitting
+import all NetworkScience.ForMathlib.Probability.SetBernoulli
 import all NetworkScience.Multigraph.Basic
 import all NetworkScience.Multigraph.Blocks
 import all NetworkScience.Multigraph.Configuration
@@ -186,7 +202,8 @@ meta def externalResults : List (String × Name) :=
    ("Multigraphs with block counts (Peixoto 2012, NetSciSbm.Count)", ``NetworkScience.Multigraph.card_blockEdges_eq),
    ("Directed multigraphs with block counts (Peixoto 2012, NetSciSbm.Count)", ``NetworkScience.Multigraph.Directed.card_blockEdges_eq),
    ("Dirichlet integral (NetworkScience)", ``MeasureTheory.integral_lowerSimplex_pow),
-   ("Maps with given fibre sizes (NetworkScience)", ``ProbabilityTheory.card_countVec_eq),
+   ("Words with given letter counts (NetworkScience)", ``ProbabilityTheory.card_countVec_eq),
+   ("Maps with given fibre sizes (NetworkScience)", ``Fintype.natCard_card_fiber_eq_multinomial),
    ("Recurrence of q(m, n) (IntegerPartitions)", ``Nat.partitionNumberAtMost_eq_add),
    ("Euler's recurrence (IntegerPartitions)", ``Nat.partitionNumber_eq_sum_pentagonal),
    ("Real dilogarithm series (IntegerPartitions)", ``Real.hasSum_dilog),

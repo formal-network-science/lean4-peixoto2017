@@ -109,18 +109,18 @@ theorem isAdj_blockEdges_of_isAdj {n m : ℕ} {A : Fin n → Fin n → ℕ} (hA 
 /-- The number `e_r` of half-edges of group `r` is the sum of the degrees of its nodes. -/
 theorem edgeTotal_blockEdges_eq_degreeTotal {n m : ℕ} (A : Fin n → Fin n → ℕ)
     (b : Fin n → Fin m) (r : Fin m) :
-    edgeTotal (blockEdges A b) r = degreeTotal (degree A) b r := by
-  simp only [edgeTotal, blockEdges, degreeTotal, degree]
-  rw [sum_comm]
-  exact sum_congr rfl fun i _ => sum_fiberwise univ b (A i)
+    edgeTotal (blockEdges A b) r = degreeTotal (degree A) b r :=
+  NetworkScience.Multigraph.Directed.blockOutDegree_eq_sum ⟨A⟩ b r
 
 /-- Merging nodes into groups keeps the total of the counts: `∑_rs ê_rs(A, b) = ∑_ij A_ij`. -/
 theorem sum_sum_blockEdges {n m : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m) :
-    ∑ r, ∑ s, blockEdges A b r s = ∑ i, ∑ j, A i j := by
-  have h := fun r => edgeTotal_blockEdges_eq_degreeTotal A b r
-  simp only [edgeTotal] at h
-  simp only [h, degreeTotal, degree]
-  exact sum_fiberwise univ b _
+    ∑ r, ∑ s, blockEdges A b r s = ∑ i, ∑ j, A i j :=
+  NetworkScience.Multigraph.Directed.sum_blockOutDegree ⟨A⟩ b
+
+/-- Merging the groups of `b` by `f` adds up their edge counts: `ê(A, f ∘ b) = ê(ê(A, b), f)`. -/
+theorem blockEdges_comp {n m q : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m)
+    (f : Fin m → Fin q) : blockEdges A (f ∘ b) = blockEdges (blockEdges A b) f :=
+  funext fun t => funext fun u => NetworkScience.Multigraph.Directed.blockEdges_comp ⟨A⟩ b f t u
 
 /-- The handshake lemma: `∑_ij A_ij = 2E` for a multigraph with `E` edges. -/
 theorem sum_sum_eq_two_mul_numEdges {n : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :

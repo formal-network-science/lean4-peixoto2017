@@ -12,6 +12,7 @@ import Peixoto2017.Model
 import Peixoto2017.Sampling
 import Peixoto2017.Basic.Data.Finset
 import NetSciSbm.ForMathlib.Combinatorics.Multichoose
+import NetSciSbm.ForMathlib.Probability.MetropolisHastings
 import MarkovChains.Period.Basic
 
 /-! # Peixoto 2017, Sec. VI: irreducibility and convergence of the Markov chain
@@ -81,7 +82,7 @@ distribution of the level given the others, Eq. (76) (`sec6_levelConditional`,
 
 namespace Peixoto2017
 
-open Finset Filter Topology
+open Finset Filter Topology ProbabilityTheory
 
 /-! ## Labelled hierarchies of fixed depth -/
 
@@ -800,67 +801,39 @@ rejected proposals and of the proposals that stay, `1 - ∑_{y ≠ x} P x y`. -/
 noncomputable def mhMatrix (π : S → ℝ) (Q : Matrix S S ℝ) : Matrix S S ℝ :=
   Matrix.of fun x y => if x = y then 1 - ∑ z ∈ univ.erase x, mhStep π Q x z else mhStep π Q x y
 
-omit [Fintype S] [DecidableEq S] in
-/-- The Metropolis-Hastings step is nonnegative. -/
-private theorem mhStep_nonneg {π : S → ℝ} (hπ : ∀ x, 0 < π x) {Q : Matrix S S ℝ}
-    (hQ : ∀ x y, 0 ≤ Q x y) (x y : S) : 0 ≤ mhStep π Q x y :=
-  mul_nonneg (hQ x y) (le_min zero_le_one
-    (div_nonneg (mul_nonneg (hπ y).le (hQ y x)) (mul_nonneg (hπ x).le (hQ x y))))
-
-/-- The accepted mass of the proposals that leave a row is at most the mass of those proposals,
-`1 - Q x x`. -/
-private theorem sum_mhStep_le {π : S → ℝ} {Q : Matrix S S ℝ}
-    (hQ : Q ∈ Matrix.rowStochastic ℝ S) (x : S) :
-    ∑ z ∈ univ.erase x, mhStep π Q x z ≤ 1 - Q x x := by
-  have h := Matrix.sum_row_of_mem_rowStochastic hQ x
-  rw [← add_sum_erase _ _ (mem_univ x)] at h
-  have hle : ∑ z ∈ univ.erase x, mhStep π Q x z ≤ ∑ z ∈ univ.erase x, Q x z :=
-    sum_le_sum fun z _ => mul_le_of_le_one_right (hQ.1 x z) (min_le_left _ _)
-  linarith
+/-- `mhMatrix` is the Metropolis-Hastings kernel of NetSciSbm. -/
+private theorem mhMatrix_eq_kernel (π : S → ℝ) (Q : Matrix S S ℝ) :
+    mhMatrix π Q = MetropolisHastings.kernel π Q := rfl
 
 private theorem mhMatrix_self {π : S → ℝ} {Q : Matrix S S ℝ} (x : S) :
-    mhMatrix π Q x x = 1 - ∑ z ∈ univ.erase x, mhStep π Q x z := by
-  rw [mhMatrix, Matrix.of_apply, ite_eq_left rfl]
+    mhMatrix π Q x x = 1 - ∑ z ∈ univ.erase x, mhStep π Q x z :=
+  MetropolisHastings.kernel_self π Q x
 
-private theorem mhMatrix_of_ne {π : S → ℝ} {Q : Matrix S S ℝ} {x y : S} (h : x ≠ y) :
-    mhMatrix π Q x y = mhStep π Q x y := by
-  rw [mhMatrix, Matrix.of_apply, ite_eq_right h]
+/-- Off the diagonal, the Metropolis-Hastings matrix is the step of Eq. (77). -/
+theorem mhMatrix_of_ne {π : S → ℝ} {Q : Matrix S S ℝ} {x y : S} (h : x ≠ y) :
+    mhMatrix π Q x y = mhStep π Q x y :=
+  MetropolisHastings.kernel_of_ne π Q h
 
 /-- The Metropolis-Hastings matrix of a row-stochastic proposal is row-stochastic: the acceptance
 is at most `1`, so the accepted mass of a row is at most `1`. -/
 theorem mhMatrix_mem_rowStochastic {π : S → ℝ} (hπ : ∀ x, 0 < π x) {Q : Matrix S S ℝ}
-    (hQ : Q ∈ Matrix.rowStochastic ℝ S) : mhMatrix π Q ∈ Matrix.rowStochastic ℝ S := by
-  rw [Matrix.mem_rowStochastic_iff_sum]
-  refine ⟨fun x y => ?_, fun x => ?_⟩
-  · by_cases hxy : x = y
-    · subst hxy
-      have := sum_mhStep_le (π := π) hQ x
-      rw [mhMatrix_self]
-      linarith [hQ.1 x x]
-    · rw [mhMatrix_of_ne hxy]
-      exact mhStep_nonneg hπ hQ.1 x y
-  · rw [← add_sum_erase _ _ (mem_univ x),
-      sum_congr rfl fun y hy => mhMatrix_of_ne fun h => ne_of_mem_erase hy h.symm, mhMatrix_self]
-    ring
+    (hQ : Q ∈ Matrix.rowStochastic ℝ S) : mhMatrix π Q ∈ Matrix.rowStochastic ℝ S :=
+  MetropolisHastings.kernel_mem_rowStochastic hπ hQ.1
+    fun x => (Matrix.sum_row_of_mem_rowStochastic hQ x).le
 
 /-- **Sec. VI** (`peixoto2017:sec6:ergodic`), detailed balance of the matrix: the
 Metropolis-Hastings matrix is in detailed balance with its positive target, whatever the
 nonnegative proposal (`sec6_detailedBalance` off the diagonal). -/
 theorem mhMatrix_isReversible {π : S → ℝ} (hπ : ∀ x, 0 < π x) {Q : Matrix S S ℝ}
-    (hQ : ∀ x y, 0 ≤ Q x y) : MarkovChain.IsReversible (mhMatrix π Q) π := by
-  intro x y
-  by_cases hxy : x = y
-  · rw [hxy]
-  · simp only [mhMatrix, Matrix.of_apply, hxy, Ne.symm hxy, ↓reduceIte]
-    exact sec6_detailedBalance π Q hπ hQ x y
+    (hQ : ∀ x y, 0 ≤ Q x y) : MarkovChain.IsReversible (mhMatrix π Q) π :=
+  MetropolisHastings.mul_kernel_comm hπ hQ
 
 /-- The diagonal of the Metropolis-Hastings matrix is at least that of the proposal: a proposal
 to stay is always accepted. -/
 theorem le_mhMatrix_self {π : S → ℝ} {Q : Matrix S S ℝ} (hQ : Q ∈ Matrix.rowStochastic ℝ S)
-    (x : S) : Q x x ≤ mhMatrix π Q x x := by
-  have := sum_mhStep_le (π := π) hQ x
-  rw [mhMatrix_self]
-  linarith
+    (x : S) : Q x x ≤ mhMatrix π Q x x :=
+  MetropolisHastings.le_kernel_self hQ.1
+    (fun x => (Matrix.sum_row_of_mem_rowStochastic hQ x).le) x
 
 end Metropolis
 
@@ -901,13 +874,9 @@ theorem sec6_ergodic_irreducible (hπ : ∀ x, 0 < π x) (hQ : Q ∈ Matrix.rowS
   -- a move whose reverse is a move has a positive probability
   have hR : ∀ a b : LabelledHierarchy N L, a.Move b ∧ b.Move a → 0 < mhMatrix π Q a b := by
     rintro a b ⟨hab, hba⟩
-    by_cases h : a = b
-    · subst h
-      exact mhMatrix_self_pos hQ hmove a
-    · rw [mhMatrix_of_ne h]
-      have h1 := hmove a b hab
-      exact mul_pos h1 (lt_min one_pos
-        (div_pos (mul_pos (hπ b) (hmove b a hba)) (mul_pos (hπ a) h1)))
+    rw [mhMatrix_eq_kernel]
+    exact MetropolisHastings.kernel_pos hπ hQ.1
+      (fun x => (Matrix.sum_row_of_mem_rowStochastic hQ x).le) (hmove a b hab) (hmove b a hba)
   rw [Matrix.isIrreducible_iff_exists_pow_pos hP.1]
   intro x y
   -- the moves that join `x` to `y` give a positive entry of a power

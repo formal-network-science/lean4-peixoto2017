@@ -135,16 +135,6 @@ def mergeGroups (B q : ℕ) [NeZero q] (r : Fin B) : Fin q :=
     lt_of_lt_of_le (Nat.sub_lt (Nat.mul_pos r.val.succ_pos (NeZero.pos q)) Nat.one_pos)
       (Nat.mul_le_mul_right q r.isLt)⟩
 
-/-- Merging the groups of `b` by `f` adds up their edge counts: `ê(A, f ∘ b) = ê(ê(A, b), f)`. -/
-private theorem blockEdges_comp {n m q : ℕ} (A : Fin n → Fin n → ℕ) (b : Fin n → Fin m)
-    (f : Fin m → Fin q) : blockEdges A (f ∘ b) = blockEdges (blockEdges A b) f := by
-  funext t u
-  simp only [blockEdges, Function.comp_apply]
-  rw [← Finset.sum_filter_sum_filter_comp b f t (fun i => ∑ j with f (b j) = u, A i j)]
-  refine sum_congr rfl fun r _ => ?_
-  conv_rhs => rw [sum_comm]
-  exact sum_congr rfl fun i _ => (Finset.sum_filter_sum_filter_comp b f u (A i)).symm
-
 /-- The planted edge counts of `n = q d` groups, merged by a map `f` with `d` groups in each
 fiber, are the planted edge counts of `q` groups, when `n` divides `2E`. -/
 private theorem blockEdges_plantedEdges {n q d : ℕ} (hn : n = q * d) (hq : 0 < q) (E : ℕ)

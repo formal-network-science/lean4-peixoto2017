@@ -15,10 +15,10 @@ import Mathlib.Algebra.Order.Field.Basic
 
 A sum over the functions `k` on `Fin N` with `k i ∈ t (b i)` of a product over `r` of factors that
 depend only on the restriction of `k` to the fibre `b⁻¹(r)` is the product over `r` of the sums of
-the factors over the functions on that fibre; double sums regrouped by the fibres of a map, and
-sums over the fibres of a composite. Sums over the pairs `s ≤ r` of `Fin B`: of a symmetric
-function, as the pairs `r < s` and the diagonal; of a function with one value on the diagonal and
-one off it; and the numbers `B(B + 1)/2` and `B(B - 1)/2` of the pairs `r ≤ s` and `r < s`. -/
+the factors over the functions on that fibre; double sums regrouped by the fibres of a map. Sums
+over the pairs `s ≤ r` of `Fin B`: of a symmetric function, as the pairs `r < s` and the diagonal;
+of a function with one value on the diagonal and one off it; and the numbers `B(B + 1)/2` and
+`B(B - 1)/2` of the pairs `r ≤ s` and `r < s`. -/
 
 @[expose] public section
 
@@ -68,21 +68,6 @@ theorem sum_sum_mul_sum_fiber_eq {N B : ℕ} {R : Type*} [CommSemiring R] (b : F
   rw [← Finset.sum_fiberwise univ b (fun j => f (b i) (b j) * g i j)]
   refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun j hj => ?_
   rw [hi, (Finset.mem_filter.mp hj).2]
-
-/-- Composing the fibres: the sum over the `r` with `f r = t` of the sums over the fibres
-`b⁻¹(r)` is the sum over the fibre of `t` under `f ∘ b`. -/
-theorem sum_filter_sum_filter_comp {n m q : ℕ} (b : Fin n → Fin m) (f : Fin m → Fin q) (t : Fin q)
-    (g : Fin n → ℕ) : ∑ r with f r = t, ∑ i with b i = r, g i = ∑ i with f (b i) = t, g i := by
-  rw [← sum_fiberwise_of_maps_to (s := {i | f (b i) = t}) (t := {r | f r = t}) (g := b)
-    (fun i hi => by simpa using hi)]
-  refine sum_congr rfl fun r hr => ?_
-  congr 1
-  ext i
-  simp only [mem_filter, mem_univ, true_and] at hr ⊢
-  constructor
-  · rintro rfl
-    exact ⟨hr, rfl⟩
-  · exact fun h => h.2
 
 end Finset
 
